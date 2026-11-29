@@ -26,14 +26,18 @@ test('rear view factors: flat rows see only ground, the three views never exceed
   assert.ok(Math.abs(lone.sky - (1 - c) / 2) < 1e-3 && Math.abs(lone.ground - (1 + c) / 2) < 1e-3);
 });
 
-test("the ground's sky view: open between sparse rows, closed under touching flat rows, the same at any height", () => {
-  // Averaged over the pitch of infinite rows it does not depend on the height: pvlib's
-  // vf_ground_sky_2d_integ gives 0.6223444302115 at 30°, GCR 0.4 for heights 0.4–4 alike.
-  for (const h of [0.4, 1.2, 4]) assert.ok(Math.abs(M.groundSkyView(30, 0.4, h) - 0.6223444302115) < 5e-5, `${h}`);
-  assert.ok(M.groundSkyView(30, 0.01, 1) > 0.97);
-  assert.ok(M.groundSkyView(0, 1, 0.5) < 0.01);
-  assert.ok(M.groundSkyView(30, 0.3, 1) > M.groundSkyView(30, 0.6, 1)); // denser rows hide more sky
-  assert.throws(() => M.groundSkyView(30, 0.4, 0.2), /clear the ground/); // sin 30° / 2 = 0.25
+test("the ground's sky view in closed form: pvlib's integral to machine precision, no height", () => {
+  // Issue #73: 1 − GCR·(F_front→sky + F_rear→sky), by reciprocity. pvlib 0.16.1
+  // vf_ground_sky_2d_integ(tilt, gcr, height, 1/gcr) at heights 1.2, 0.6, 2, 1.5 and 3:
+  const PVLIB = [[30, 0.4, 0.6223444302115222], [10, 0.7, 0.3136515588831643], [60, 0.3, 0.7339010269933595],
+    [45, 0.9, 0.344366402863743], [80, 0.2, 0.8192344904437393]];
+  for (const [tilt, gcr, v] of PVLIB) assert.ok(Math.abs(M.groundSkyView(tilt, gcr) - v) < 1e-12, `${tilt}° ${gcr}`);
+  // Flat rows hide exactly their own share of the sky (pvlib, counting a finite number of
+  // rows, gives 0.4994 at height 1 and 0.4950 at height 3).
+  assert.ok(Math.abs(M.groundSkyView(0, 0.5) - 0.5) < 1e-12);
+  assert.ok(M.groundSkyView(0, 1) < 1e-12); // touching flat rows: no sky
+  assert.ok(M.groundSkyView(30, 0.01) > 0.99);
+  assert.ok(M.groundSkyView(30, 0.3) > M.groundSkyView(30, 0.6)); // denser rows hide more sky
 });
 
 test('the rear irradiation matches pvlib infinite sheds within 0.1 % at seven sites', () => {
@@ -46,7 +50,7 @@ test('the rear irradiation matches pvlib infinite sheds within 0.1 % at seven si
     const H = cl.ghi[c.month], Hd = Math.min(cl.diffuse[c.month], H), H0 = M.extraterrestrialDaily(lat, n);
     const A = H0 > 0 ? Math.min(1, (H - Hd) / H0) : 0;
     const r = M.rearDayIrradiation(lat, tilt, lat >= 0 ? 180 : 0, n, { H, Hd, profile: 'collares-pereira-rabl' },
-      { gcr: c.gcr, height: c.height }, c.albedo, A);
+      { gcr: c.gcr }, c.albedo, A);
     const key = `${c.name} ${c.gcr} ${c.height} ${c.albedo}`;
     const s = sums.get(key) ?? { js: { total: 0, sky: 0, ground: 0, beam: 0 }, py: { total: 0, sky: 0, ground: 0, beam: 0 } };
     for (const k of ['sky', 'ground', 'beam']) { s.js[k] += r[k]; s.py[k] += c[k]; }
@@ -62,13 +66,13 @@ test('the rear irradiation matches pvlib infinite sheds within 0.1 % at seven si
 
 const lisbon = clim('lisbon');
 const yieldWith = (o) => M.monthlyYield(lisbon, 38.72, 30, 180, o);
-const base = { bifaciality: 0.8, bifacialGcr: 0.4, bifacialHeight: 1.2 };
+const base = { bifaciality: 0.8, bifacialGcr: 0.4 };
 
 test('bifacial yield: monofacial unchanged, more light from a brighter ground and sparser rows', () => {
   const mono = yieldWith({}), bi = yieldWith(base);
   assert.equal(mono.rearAnnual, 0);
   assert.equal(mono.annual, M.monthlyYield(lisbon, 38.72, 30, 180).annual);
-  // When written: +8.0 % at Lisbon, 30°, GCR 0.4, centre 1.2 slant widths up, albedo 0.2.
+  // When written: +8.0 % at Lisbon, 30°, GCR 0.4, albedo 0.2.
   const gain = bi.annual / mono.annual - 1;
   assert.ok(gain > 0.05 && gain < 0.12, `${gain}`);
   // The rear adds in proportion to the bifaciality and to 1 − the racking loss.
@@ -85,7 +89,7 @@ test('a skyline that hides the sun also darkens the ground and the rear', () => 
 });
 
 test('bifacial inputs are checked', () => {
-  assert.throws(() => yieldWith({ ...base, mounting: 'single-axis' }), /fixed rows only/);
+  assert.throws(() => yieldWith({ ...base, mounting: 'single-axis' }), /set trackerGcr/);
   assert.throws(() => yieldWith({ ...base, bifaciality: 1.2 }), /bifaciality/);
   assert.throws(() => yieldWith({ ...base, bifacialGcr: 0 }), /GCR/);
   assert.throws(() => yieldWith({ ...base, rearLoss: 1 }), /rear loss/);
@@ -101,7 +105,7 @@ test('bifacial P50/P90: every year gets its own rear side, and the bifacial yiel
   // Issue #69. Same rows as the app: the no-shading GCR at three quarters of the latitude.
   for (const [name, lat] of [['warsaw', 52.23], ['lisbon', 38.72], ['cairo', 30.04], ['oslo', 59.91]]) {
     const years = M.parsePowerMonthly(require(`./fixtures/nasa-power-monthly-${name}.json`));
-    const tilt = Math.round(lat * 0.75), opts = { bifaciality: 0.8, bifacialGcr: C.groundCoverageRatio(lat, tilt), bifacialHeight: 1 };
+    const tilt = Math.round(lat * 0.75), opts = { bifaciality: 0.8, bifacialGcr: C.groundCoverageRatio(lat, tilt) };
     const mono = M.yearlyYields(years, lat, tilt, 180), bi = M.yearlyYields(years, lat, tilt, 180, opts);
     bi.forEach((y, i) => {
       assert.equal(y.annual, M.monthlyYield(years[i], lat, tilt, 180, opts).annual);
@@ -122,7 +126,7 @@ test('bifacial P50/P90: every year gets its own rear side, and the bifacial yiel
 test('ground albedo: the rear and the front are affine in it, grass leaves the results unchanged', () => {
   // Issue #71. Lisbon at 35°, rows at the no-shading GCR.
   const c = clim('lisbon'), gcr = C.groundCoverageRatio(38.72, 35);
-  const opts = (groundAlbedo) => ({ bifaciality: 0.8, bifacialGcr: gcr, bifacialHeight: 1, ...(groundAlbedo == null ? {} : { groundAlbedo }) });
+  const opts = (groundAlbedo) => ({ bifaciality: 0.8, bifacialGcr: gcr, ...(groundAlbedo == null ? {} : { groundAlbedo }) });
   const run = (a) => M.monthlyYield(c, 38.72, 35, 180, opts(a));
   const [r0, r1, r2] = [0.1, 0.25, 0.4].map(run);
   // Equal steps of albedo, equal steps of rear and front irradiation.
@@ -137,4 +141,42 @@ test('ground albedo: the rear and the front are affine in it, grass leaves the r
   // Out of range is refused, also for the tracker.
   assert.throws(() => M.monthlyYield(c, 38.72, 35, 180, { groundAlbedo: 1.2 }), /ground albedo/);
   assert.throws(() => M.monthlyYield(c, 38.72, 0, 180, { mounting: 'single-axis', groundAlbedo: -0.1 }), /ground albedo/);
+});
+
+// ─── Bifacial trackers (issue #73) ───
+const T = require('./fixtures/bifacial-tracker-pvlib.json');
+
+test('the tracker rear matches pvlib infinite sheds within 0.1 % at seven sites, with backtracking', () => {
+  // pvlib 0.16.1 on the app's own moments and tracker rotations (tools/bifacial-tracker-moments.mjs,
+  // make-bifacial-tracker-pvlib.py). When written: within 0.03 % a year, 0.04 % in any month.
+  assert.equal(T.cases.length, 7 * 12 * 4);
+  const sums = new Map();
+  for (const c of T.cases) {
+    const lat = SITES[c.name][0], cl = clim(c.name), n = M.MEAN_DAY[c.month];
+    const H = cl.ghi[c.month], Hd = Math.min(cl.diffuse[c.month], H), H0 = M.extraterrestrialDaily(lat, n);
+    const A = H0 > 0 ? Math.min(1, (H - Hd) / H0) : 0;
+    const r = M.trackerRearDayIrradiation(lat, n, { H, Hd, profile: 'collares-pereira-rabl' }, { gcr: c.gcr, limit: c.limit }, c.albedo, A);
+    const key = `${c.name} ${c.gcr} ${c.albedo} ${c.limit}`;
+    const s = sums.get(key) ?? { js: { total: 0, sky: 0, ground: 0, beam: 0 }, py: { total: 0, sky: 0, ground: 0, beam: 0 } };
+    for (const k of ['sky', 'ground', 'beam']) { s.js[k] += r[k]; s.py[k] += c[k]; }
+    s.js.total += r.total; s.py.total += c.rear;
+    sums.set(key, s);
+  }
+  assert.equal(sums.size, 28);
+  for (const [key, { js, py }] of sums) {
+    assert.ok(Math.abs(js.total / py.total - 1) < 0.001, `${key}: ${js.total} vs ${py.total}`);
+    for (const k of ['sky', 'ground', 'beam']) assert.ok(Math.abs(js[k] - py[k]) < 0.001 * py.total, `${key} ${k}`);
+  }
+});
+
+test('a bifacial tracker: monofacial unchanged, the rear in proportion, denser rows see less', () => {
+  const tr = { mounting: 'single-axis', trackerGcr: 0.33 };
+  const mono = yieldWith(tr), bi = yieldWith({ ...tr, bifaciality: 0.8 });
+  assert.equal(mono.rearAnnual, 0);
+  const gain = bi.annual / mono.annual - 1;
+  assert.ok(gain > 0.03 && gain < 0.12, `${gain}`);
+  const half = yieldWith({ ...tr, bifaciality: 0.4 });
+  assert.ok(Math.abs((bi.annual - mono.annual) / (half.annual - mono.annual) - 2) < 1e-9);
+  assert.ok(yieldWith({ ...tr, trackerGcr: 0.5, bifaciality: 0.8 }).rearAnnual < bi.rearAnnual);
+  assert.ok(yieldWith({ ...tr, bifaciality: 0.8, groundAlbedo: 0.4 }).rearAnnual > bi.rearAnnual);
 });

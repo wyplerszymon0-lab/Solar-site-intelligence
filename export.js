@@ -66,6 +66,9 @@
           tracker_rotation_limit_deg: stats.yieldSource === 'satellite' && stats.tracker ? stats.tracker.limit : null,
           tracker_capacity_kwp: stats.yieldSource === 'satellite' && stats.tracker?.capacity ? Math.round(stats.tracker.capacity.kWp) : null,
           tracker_energy_mwh_per_year: stats.yieldSource === 'satellite' && stats.tracker?.capacity ? Math.round(stats.tracker.capacity.mwh) : null,
+          // Bifacial tracker rows (issue #73); null when monofacial.
+          tracker_bifacial_yield_kwh_per_kwp: stats.yieldSource === 'satellite' && stats.tracker?.bifacial ? stats.tracker.bifacial.yield : null,
+          tracker_bifacial_gain_pct: stats.yieldSource === 'satellite' && stats.tracker?.bifacial ? stats.tracker.bifacial.gainPct : null,
           // Bifacial fixed rows (issue #67); null when monofacial.
           bifacial_yield_kwh_per_kwp: stats.bifacial ? stats.bifacial.yield : null,
           bifacial_gain_pct: stats.bifacial ? stats.bifacial.gainPct : null,
