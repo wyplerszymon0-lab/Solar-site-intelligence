@@ -52,6 +52,13 @@ All notable changes to this project are documented here. The format follows
   fresh grass, bare soil, sand, concrete, urban) or enter a measured value. It applies to every yield, the tracker and
   the P50/P90. The Bifacial card shows what +0.1 of albedo adds. Warsaw at 39°: the bifacial gain goes from +10.3%
   on grass to +17.4% on sand (#71).
+- **Bifacial trackers.**
+  - With a bifaciality set, the tracker rows get a rear side: the infinite-sheds model at each moment's rotation, with
+    backtracking and the limit, within 0.03% of pvlib at 7 sites and 4 settings.
+  - The economics compare a bifacial tracker with bifacial fixed rows.
+  - The AI prompt now also carries the bifacial modules' economics.
+  - The ground's average sky view is now in closed form, 1 − GCR·(F_front→sky + F_rear→sky). It equals pvlib's
+    integral to 1e-15 and removes the unused row height (#73).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:

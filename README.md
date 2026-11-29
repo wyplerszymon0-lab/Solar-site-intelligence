@@ -498,7 +498,7 @@ Enter the modules' **bifaciality**, the rear's efficiency relative to the front 
 
 The rear's irradiation comes from a 2-D model of long, evenly spaced rows on flat ground, the "infinite sheds" of Mikofski et al. (2019) that pvlib implements ([`solar-model.js`](solar-model.js), `rearDayIrradiation`). It is spread over the mean day like the front side. Moment by moment, the rear receives three parts:
 - **Sky:** the isotropic sky through the gap between its row and the row behind. In 2-D the view factor is closed-form, from Hottel's crossed strings.
-- **Ground:** light reflected from the ground between the rows. The ground has a sunlit share, the pitch minus the rows' shadows, and its own view of the sky past the rows. That view is integrated numerically over the pitch, from the angles the rows hide.
+- **Ground:** light reflected from the ground between the rows. The ground has a sunlit share, the pitch minus the rows' shadows, and its own view of the sky past the rows, averaged over the pitch. That view was integrated numerically at first; since #73 it is in closed form (see [Bifacial trackers](#bifacial-trackers-issue-73)).
 - **Beam from behind:** when the sun is behind the rows, early and late in summer, minus the part of the rear that the row behind shades.
 
 With the Hay–Davies sky, the circumsolar share counts as beam. Yield = front + bifaciality × (1 − 2% for the racking behind the modules, pvlib's default) × rear, with the same losses and temperature as the front.
@@ -512,11 +512,34 @@ With the Hay–Davies sky, the circumsolar share counts as beam. Yield = front +
 | Cairo | 27° | 0.66 | +4.5% |
 
 **Limits.**
-- **The ground is averaged.** Like pvlib's, the model takes the ground's brightness as uniform across the pitch. In an infinite array, the average sky view of the ground then does not depend on the rows' height: pvlib gives the same value to 10⁻¹² for heights from 0.4 to 4 row widths. So the height does not enter the model, although real rows mounted higher get a more evenly lit ground under them. There is therefore no height setting.
-- **Not modelled:** light reflected by other rows, the rear's glass reflection loss, row ends, trackers and sloping ground.
+- **The ground is averaged.** Like pvlib's, the model takes the ground's brightness as uniform across the pitch. In an infinite array, the average sky view of the ground then does not depend on the rows' height: pvlib gives the same value to 10⁻¹² for heights from 0.4 to 4 row widths, and the closed form of #73 shows why. So the height does not enter the model, although real rows mounted higher get a more evenly lit ground under them. There is therefore no height setting.
+- **Not modelled:** light reflected by other rows, the rear's glass reflection loss, row ends and sloping ground.
 - **Albedo:** a typical value for the chosen ground, not a measurement (see [Ground albedo](#ground-albedo-issue-71)).
 - **No field data.** The check is against pvlib only, so it shows that the geometry is computed right, not that the gain is what a real plant measures.
-- **Fixed rows only:** the tracker stays monofacial.
+- **Trackers:** see [Bifacial trackers](#bifacial-trackers-issue-73).
+
+### Bifacial trackers (issue #73)
+
+With a bifaciality set, the [tracker card](#tracker-rows-and-backtracking-issue-53) gets a rear side too. At each moment of the mean day, the tracker row is a fixed row at that moment's rotation, with backtracking and the rotation limit, facing east or west. Its rear is computed with the same three parts as above (`trackerRearDayIrradiation`).
+
+**Checked against pvlib 0.16.1** `infinite_sheds.get_irradiance_poa`, given the app's moments and tracker rotations ([`tools/bifacial-tracker-moments.mjs`](tools/bifacial-tracker-moments.mjs), [`make-bifacial-tracker-pvlib.py`](test/fixtures/make-bifacial-tracker-pvlib.py)). The comparison covers 7 sites × 12 months × 4 settings: GCR 0.3 and 0.45, albedo 0.2 and 0.4, no limit and ±60°. The yearly rear agrees within 0.03 %, and the worst month within 0.04 %. In none of these cases does beam reach the rear: a tracker keeps the sun in front, even at its rotation limit.
+
+**The ground's sky view in closed form.** At every moment the tilt changes, so #67's numeric average over the pitch would have been far too slow. The closed form follows from reciprocity: the isotropic sky light reaching the ground in one pitch is all of it minus what the row's two faces intercept. So the ground's average sky view is **1 − GCR · (F_front→sky + F_rear→sky)**, both from Hottel's crossed strings. It matches pvlib's integral (`vf_ground_sky_2d_integ`) to 10⁻¹⁵ on tilted rows. It also shows why the height did not enter in #67: nothing in it depends on the height. On flat rows pvlib counts a finite number of rows and comes out 0.03–1 % lower, depending on the height.
+
+| Bifaciality 0.8, albedo 0.2 | Tracker, GCR 0.33: mono → bifacial | Gain | Fixed rows at ¾ latitude: mono → bifacial | Gain | Tracker over fixed: mono | Tracker over fixed: bifacial |
+|---|---:|---:|---:|---:|---:|---:|
+| Warsaw | 1132 → 1227 | +8.4% | 1041 → 1149 | +10.3% | +8.7% | +6.8% |
+| Lisbon | 1860 → 1992 | +7.1% | 1592 → 1681 | +5.6% | +16.8% | +18.5% |
+| Cairo | 2125 → 2278 | +7.2% | 1760 → 1831 | +4.0% | +20.7% | +24.5% |
+| Oslo | 1083 → 1166 | +7.7% | 1028 → 1164 | +13.2% | +5.3% | +0.1% |
+
+(kWh/kWp a year, from the climatology fixtures.) Bifacial modules change the case for a tracker:
+- **Far north:** the fixed rows stand far apart, because they are spaced for the low winter sun, so their rear sees much more ground than the tracker's. Most of the tracker's lead disappears: at Oslo it falls from +5.3 % to +0.1 %.
+- **South:** the dense fixed rows leave their rear little light, and the tracker's lead grows.
+
+In the economics table, a bifacial tracker is then compared with the bifacial fixed rows. The modules' extra cost is common to both and cancels out of the break-even.
+
+**Limits.** The torque tube and other structure behind the modules have no allowance beyond the 2 % rear loss. The tracker still has no P90.
 
 ### Bifacial P50 / P90 and economics (issue #69)
 
