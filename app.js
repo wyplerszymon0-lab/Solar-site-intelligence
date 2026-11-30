@@ -109,7 +109,7 @@ const I18N = {
     'stat.p90Years': 'P50 / P90, kWh/kWp per year ({first}–{last})',
     'stat.p90Title': 'Same model run on each year {first}–{last}. P50 is the average year. P90 is exceeded in 9 years out of 10, counting the weather (σ {cov}%) and the {est}% uncertainty of the estimate itself, measured against PVGIS. Weather alone: {weather} (empirical: {emp}). Average of 10 years: {longTerm}.',
     'stat.tracker': 'Single-axis tracker (N–S axis, backtracking): kWh/kWp per year · gain over the best fixed array · capacity · MWh per year',
-    'stat.trackerTitle': 'Tracker rows on a horizontal north–south axis at ground coverage {gcr}, {limit}, on flat ground. At low sun the rows turn back towards flat so they do not shade each other (backtracking): {loss}% against an ideal tracker without neighbours ({ideal} kWh/kWp). Compared with a fixed array at the optimal {tilt}° tilt: {fixed} kWh/kWp. Capacity: {area} ha × {share}% usable × {gcr} × {eff}% module efficiency = {kwp} kWp, {haPerMWp} ha per MWp. Against PVGIS (ideal tracker, seven sites) the model is {unc}% off (RMS) and overrates the gain by about 3 points, and too much beam at low sun also overstates the backtracking loss: read the yield as uncertain in both directions by several percent. Economics and P90 above are for the fixed array.',
+    'stat.trackerTitle': 'Tracker rows on a horizontal north–south axis at ground coverage {gcr}, {limit}, on flat ground. At low sun the rows turn back towards flat so they do not shade each other (backtracking): {loss}% against an ideal tracker without neighbours ({ideal} kWh/kWp). Compared with a fixed array at the optimal {tilt}° tilt: {fixed} kWh/kWp. Capacity: {area} ha × {share}% usable × {gcr} × {eff}% module efficiency = {kwp} kWp, {haPerMWp} ha per MWp. Against PVGIS (ideal tracker, seven sites) the model is {unc}% off (RMS) and overrates the gain by about 3 points, and too much beam at low sun also overstates the backtracking loss: read the yield as uncertain in both directions by several percent. The P50 / P90 and the economics of the tracker are below the card and in the economics table.',
     'stat.trackerNoLimit': 'no rotation limit',
     'stat.trackerLimit': 'rotation limit ±{limit}°',
     'cfg.bifaciality': 'BIFACIALITY (BLANK = MONOFACIAL)',
@@ -151,16 +151,18 @@ const I18N = {
     'econ.never': 'not within lifetime',
     'econ.trackerCapex': 'TRACKER: EXTRA INVESTMENT / kWp',
     'econ.trackerOm': 'TRACKER: EXTRA O&M / kWp / YEAR',
-    'econ.trackerCol': 'Tracker',
+    'econ.trackerCol': 'Tracker {p}',
     'econ.breakEven': 'Tracker pays off against the fixed array (same NPV)',
-    'econ.trackerBifacialCol': 'Tracker, bifacial',
+    'econ.trackerBifacialCol': 'Tracker, bifacial {p}',
     'econ.breakEvenBifacial': 'Bifacial tracker pays off against bifacial fixed rows (same NPV)',
     'econ.trackerBifacialNote': 'With a bifaciality set, the tracker is bifacial too and is compared with the bifacial fixed rows: the modules\' extra cost is common to both and cancels out of the break-even; its priced column needs both extra investments.',
     'stat.trackerBifacial': ' With bifacial modules (bifaciality {bf}): {yield} kWh/kWp, +{gain}% over monofacial tracker rows. The rear gets {rear} kWh/m² a year, {ratio}% of the front, from the fixed rows\' view-factor model at each moment\'s rotation, within 0.1% of pvlib.',
     'stat.trackerBifacialVsFixed': ' Against the bifacial fixed rows of the Bifacial card: {pct}%.',
+    'stat.trackerP90': ' P50 / P90 ({first}–{last}): {p50} / {p90} kWh/kWp, the year-to-year spread (σ {cov}%) with the tracker\'s {est}% estimate uncertainty.',
+    'stat.trackerBifacialP90': ' Bifacial P50 / P90: {p50} / {p90} kWh/kWp.',
     'econ.breakEvenUpTo': 'if it costs at most {v} per kWp more',
     'econ.breakEvenNever': 'never: even at no extra cost it is {v} per kWp worse',
-    'econ.trackerNote': 'Tracker: its P50 yield with backtracking from the tracker card, which is uncertain by several percent either way, and no P90. Enter its extra investment to see its LCOE, payback and NPV; the break-even needs none. Whole site: each layout at its own MWp on the same land.',
+    'econ.trackerNote': 'Tracker: its yield with backtracking from the tracker card. Its P90 uses the estimate uncertainty of the tracker (5.6% against PVGIS, measured on the ideal tracker), larger than that of the fixed array; set against the fixed P90 as if the two errors were independent, which is cautious for the tracker, since both come from the same data. Enter its extra investment to see its LCOE, payback and NPV; the break-even needs none. Whole site: each layout at its own MWp on the same land.',
     'econ.years': '{n} yr',
     'econ.bifacialCapex': 'BIFACIAL: EXTRA INVESTMENT / kWp',
     'econ.bifacialCol': 'Bifacial {p}',
@@ -341,7 +343,7 @@ const I18N = {
     'stat.p90Years': 'P50 / P90, kWh/kWp rocznie ({first}–{last})',
     'stat.p90Title': 'Ten sam model policzony dla każdego roku {first}–{last}. P50 to przeciętny rok. P90 jest przekraczany w 9 latach na 10, licząc pogodę (σ {cov}%) i {est}% niepewności samego szacunku, zmierzonej względem PVGIS. Sama pogoda: {weather} (empirycznie: {emp}). Średnia z 10 lat: {longTerm}.',
     'stat.tracker': 'Tracker jednoosiowy (oś N–S, backtracking): kWh/kWp rocznie · zysk względem najlepszego układu stałego · moc · MWh rocznie',
-    'stat.trackerTitle': 'Rzędy trackerów na poziomej osi północ–południe przy pokryciu terenu {gcr}, {limit}, na płaskim terenie. Przy niskim słońcu rzędy wracają w stronę poziomu, żeby się nie zacieniać (backtracking): {loss}% względem idealnego trackera bez sąsiadów ({ideal} kWh/kWp). Porównanie z układem stałym o optymalnym nachyleniu {tilt}°: {fixed} kWh/kWp. Moc: {area} ha × {share}% użytecznej części × {gcr} × sprawność modułów {eff}% = {kwp} kWp, {haPerMWp} ha na MWp. Względem PVGIS (idealny tracker, siedem miejsc) model myli się o {unc}% (RMS) i zawyża zysk o około 3 punkty, a za dużo promieniowania bezpośredniego przy niskim słońcu zawyża też stratę z backtrackingu: uzysk jest niepewny o kilka procent w obie strony. Ekonomia i P90 powyżej dotyczą układu stałego.',
+    'stat.trackerTitle': 'Rzędy trackerów na poziomej osi północ–południe przy pokryciu terenu {gcr}, {limit}, na płaskim terenie. Przy niskim słońcu rzędy wracają w stronę poziomu, żeby się nie zacieniać (backtracking): {loss}% względem idealnego trackera bez sąsiadów ({ideal} kWh/kWp). Porównanie z układem stałym o optymalnym nachyleniu {tilt}°: {fixed} kWh/kWp. Moc: {area} ha × {share}% użytecznej części × {gcr} × sprawność modułów {eff}% = {kwp} kWp, {haPerMWp} ha na MWp. Względem PVGIS (idealny tracker, siedem miejsc) model myli się o {unc}% (RMS) i zawyża zysk o około 3 punkty, a za dużo promieniowania bezpośredniego przy niskim słońcu zawyża też stratę z backtrackingu: uzysk jest niepewny o kilka procent w obie strony. P50 / P90 i ekonomia trackera są niżej w podpowiedzi i w tabeli ekonomii.',
     'stat.trackerNoLimit': 'bez limitu obrotu',
     'stat.trackerLimit': 'limit obrotu ±{limit}°',
     'cfg.bifaciality': 'BIFACJALNOŚĆ (PUSTE = MODUŁY JEDNOSTRONNE)',
@@ -383,16 +385,18 @@ const I18N = {
     'econ.never': 'nie w okresie życia',
     'econ.trackerCapex': 'TRACKER: DOPŁATA DO INWESTYCJI / kWp',
     'econ.trackerOm': 'TRACKER: DOPŁATA DO EKSPLOATACJI / kWp / ROK',
-    'econ.trackerCol': 'Tracker',
+    'econ.trackerCol': 'Tracker {p}',
     'econ.breakEven': 'Tracker opłaca się względem układu stałego (to samo NPV)',
-    'econ.trackerBifacialCol': 'Tracker bifacjalny',
+    'econ.trackerBifacialCol': 'Tracker bifacjalny {p}',
     'econ.breakEvenBifacial': 'Tracker bifacjalny opłaca się względem bifacjalnych rzędów stałych (to samo NPV)',
     'econ.trackerBifacialNote': 'Przy wpisanej bifacjalności tracker też ma moduły bifacjalne i jest porównywany z bifacjalnymi rzędami stałymi: dopłata za moduły jest wspólna i znosi się w progu opłacalności; kolumna z ceną wymaga obu dopłat.',
     'stat.trackerBifacial': ' Z modułami bifacjalnymi (bifacjalność {bf}): {yield} kWh/kWp, +{gain}% względem trackera z modułami jednostronnymi. Tył dostaje {rear} kWh/m² rocznie, {ratio}% tego co przód, z modelu współczynników widoku rzędów stałych przy chwilowym kącie obrotu, w granicach 0,1% od pvlib.',
     'stat.trackerBifacialVsFixed': ' Względem bifacjalnych rzędów stałych z karty modułów bifacjalnych: {pct}%.',
+    'stat.trackerP90': ' P50 / P90 ({first}–{last}): {p50} / {p90} kWh/kWp, zmienność między latami (σ {cov}%) z {est}% niepewności szacunku trackera.',
+    'stat.trackerBifacialP90': ' Bifacjalne P50 / P90: {p50} / {p90} kWh/kWp.',
     'econ.breakEvenUpTo': 'jeśli kosztuje najwyżej {v} na kWp więcej',
     'econ.breakEvenNever': 'nigdy: nawet bez dopłaty jest o {v} na kWp gorszy',
-    'econ.trackerNote': 'Tracker: jego uzysk P50 z backtrackingiem z karty trackera, niepewny o kilka procent w obie strony, bez P90. Wpisz dopłatę do inwestycji, żeby zobaczyć jego LCOE, zwrot i NPV; próg opłacalności jej nie wymaga. Cały teren: każdy układ przy własnej mocy MWp na tym samym terenie.',
+    'econ.trackerNote': 'Tracker: jego uzysk z backtrackingiem z karty trackera. Jego P90 ma własną niepewność szacunku trackera (5,6% względem PVGIS, zmierzoną dla idealnego trackera), większą niż układ stały; porównanie z P90 układu stałego traktuje oba błędy jak niezależne, co jest ostrożne dla trackera, bo oba szacunki pochodzą z tych samych danych. Wpisz dopłatę do inwestycji, żeby zobaczyć jego LCOE, zwrot i NPV; próg opłacalności jej nie wymaga. Cały teren: każdy układ przy własnej mocy MWp na tym samym terenie.',
     'econ.years': '{n} lat',
     'econ.bifacialCapex': 'BIFACJALNE: DOPŁATA DO INWESTYCJI / kWp',
     'econ.bifacialCol': 'Bifacjalne {p}',
@@ -793,13 +797,21 @@ function economicsFor(stats) {
     // With bifacial modules on both (issue #73), bifacial tracker against bifacial fixed rows:
     // the modules' extra cost is common to both and cancels out of the break-even, but the
     // priced column needs it too.
+    // At P50 and, with the yearly series (issue #75), at the 10-year P90 of each.
     const bt = stats.tracker.bifacial, bf = stats.bifacial, both = !!(bt && bf);
-    const base = both ? (bf.variability ? bf.variability.p50 : bf.yield) : p50Yield;
+    const fixedSide = both ? bf : { yield: stats.yieldEst, variability: stats.variability };
+    const trackerSide = both ? bt : stats.tracker;
+    const levels = [{
+      yieldKwh: fixedSide.variability ? fixedSide.variability.p50 : fixedSide.yield,
+      altYieldKwh: trackerSide.variability ? trackerSide.variability.p50 : trackerSide.yield,
+    }];
+    if (fixedSide.variability && trackerSide.variability) {
+      levels.push({ yieldKwh: fixedSide.variability.p90LongTerm, altYieldKwh: trackerSide.variability.p90LongTerm });
+    }
     const extraCapex = inputs.trackerExtraCapex == null || (both && inputs.bifacialExtraCapex == null)
       ? null : inputs.trackerExtraCapex + (both ? inputs.bifacialExtraCapex : 0);
-    [tracker] = SolarEconomics.compareAlternative(inputs, [{ yieldKwh: base, altYieldKwh: both ? bt.yield : stats.tracker.yield }],
-      { extraCapex, extraOm: inputs.trackerExtraOm });
-    tracker = { ...tracker, bifacial: both, extraCapex };
+    const [p50, p90 = null] = SolarEconomics.compareAlternative(inputs, levels, { extraCapex, extraOm: inputs.trackerExtraOm });
+    tracker = { ...p50, p90, bifacial: both, extraCapex };
   }
   // Bifacial modules on the same rows (issue #69), at P50 and the 10-year P90 when the
   // yearly series is in; same O&M as monofacial modules.
@@ -1029,6 +1041,7 @@ function computeSiteStats(data) {
   let climPeriod = null;
   let horizonLossPct = null;
   let tracker = null;
+  let trackerRunOptions = null; // the tracker rows' model options, for its yearly runs
   if (clim && typeof clim === 'object') {
     const opt = optimalTiltFor(clim, centerLat, modelOptions);
     optTilt = opt.tilt;
@@ -1047,7 +1060,8 @@ function computeSiteStats(data) {
     const trackerGcr = currentTrackerGcr(), trackerLimit = currentTrackerLimit();
     const trackerOptions = { ...modelOptions, mounting: 'single-axis', trackerLimit };
     const idealYield = SolarModel.monthlyYield(clim, centerLat, 0, facingAz, trackerOptions).annual;
-    const trackerRun = SolarModel.monthlyYield(clim, centerLat, 0, facingAz, { ...trackerOptions, trackerGcr });
+    trackerRunOptions = { ...trackerOptions, trackerGcr };
+    const trackerRun = SolarModel.monthlyYield(clim, centerLat, 0, facingAz, trackerRunOptions);
     const trackerYield = trackerRun.annual;
     tracker = {
       yield: Math.round(trackerYield),
@@ -1056,7 +1070,7 @@ function computeSiteStats(data) {
       gainPct: Math.round((trackerYield / optimalYield - 1) * 1000) / 10,
       gcr: trackerGcr, limit: trackerLimit,
       uncertaintyPct: Math.round(SolarModel.TRACKER_ESTIMATE_UNCERTAINTY * 1000) / 10,
-      bifacial: null,
+      bifacial: null, variability: null,
     };
     // Bifacial tracker rows (issue #73): the same rows and rotations, plus the rear side.
     const trackerBifaciality = currentBifaciality();
@@ -1065,7 +1079,7 @@ function computeSiteStats(data) {
       tracker.bifacial = {
         yield: Math.round(both.annual), gainPct: Math.round((both.annual / trackerYield - 1) * 1000) / 10,
         rear: Math.round(both.rearAnnual), ratioPct: Math.round(both.rearAnnual / trackerRun.poaAnnual * 1000) / 10,
-        bifaciality: trackerBifaciality, vsFixedPct: null, mwh: null,
+        bifaciality: trackerBifaciality, vsFixedPct: null, mwh: null, variability: null,
       };
     }
     yieldSource = 'satellite';
@@ -1098,6 +1112,21 @@ function computeSiteStats(data) {
       estimatePct: Math.round(SolarModel.ESTIMATE_UNCERTAINTY * 1000) / 10,
       covPct: Math.round(e.cov * 1000) / 10, first: years[0].year, last: years.at(-1).year,
     };
+    // The tracker rows on the same years (issue #75), monofacial and bifacial, with the
+    // tracker's own estimate uncertainty (measured on the ideal tracker against PVGIS, #49).
+    if (tracker) {
+      const trackerP = (options) => {
+        const te = SolarModel.exceedance(SolarModel.yearlyYields(series.years, centerLat, 0, facingAz, options).map(y => y.annual));
+        const u = SolarModel.TRACKER_ESTIMATE_UNCERTAINTY;
+        return {
+          p50: Math.round(te.p50), covPct: Math.round(te.cov * 1000) / 10,
+          p90Year: Math.round(SolarModel.exceedanceWithEstimate(te, 1, u).p90),
+          p90LongTerm: Math.round(SolarModel.exceedanceWithEstimate(te, 10, u).p90),
+        };
+      };
+      tracker.variability = trackerP(trackerRunOptions);
+      if (tracker.bifacial) tracker.bifacial.variability = trackerP({ ...trackerRunOptions, bifaciality: tracker.bifacial.bifaciality });
+    }
   }
 
   let hull = [], area;
@@ -1149,7 +1178,11 @@ function computeSiteStats(data) {
   if (tracker && area > 0) {
     const moduleEfficiency = currentModuleEfficiency(), usableShare = currentUsableShare();
     const c = SiteCapacity.siteCapacity({ areaM2: area, gcr: tracker.gcr, moduleEfficiency, usableShare });
-    tracker.capacity = { kWp: c.kWp, haPerMWp: c.haPerMWp, moduleEfficiency, usableShare, mwh: c.kWp * tracker.yield / 1000 };
+    const tv = tracker.variability;
+    tracker.capacity = {
+      kWp: c.kWp, haPerMWp: c.haPerMWp, moduleEfficiency, usableShare,
+      mwh: c.kWp * (tv ? tv.p50 : tracker.yield) / 1000, mwhP90: tv ? c.kWp * tv.p90Year / 1000 : null,
+    };
   }
 
   // Bifacial fixed rows (issue #67): the same array, layout and data, plus the rear side.
@@ -1196,7 +1229,11 @@ function computeSiteStats(data) {
   // The bifacial tracker against the bifacial fixed rows (issue #73), and its site energy.
   if (tracker?.bifacial) {
     if (bifacial) tracker.bifacial.vsFixedPct = Math.round((tracker.bifacial.yield / bifacial.yield - 1) * 1000) / 10;
-    if (tracker.capacity) tracker.bifacial.mwh = tracker.capacity.kWp * tracker.bifacial.yield / 1000;
+    if (tracker.capacity) {
+      const bv = tracker.bifacial.variability;
+      tracker.bifacial.mwh = tracker.capacity.kWp * (bv ? bv.p50 : tracker.bifacial.yield) / 1000;
+      tracker.bifacial.mwhP90 = bv ? tracker.capacity.kWp * bv.p90Year / 1000 : null;
+    }
   }
 
   const benchmarkPct = Math.round((yieldEst - optimalYield) / optimalYield * 100);
@@ -1681,7 +1718,8 @@ function renderStats(data, stats) {
   const trCap = tr && tr.capacity;
   document.getElementById('stat-tracker').textContent = tr
     ? `${tr.yield.toLocaleString()} · ${tr.gainPct >= 0 ? '+' : ''}${tr.gainPct.toLocaleString()}%` +
-      (trCap ? ` · ${mwpLabel(trCap.kWp)} MWp · ${Math.round(trCap.mwh).toLocaleString()} MWh` : '')
+      (trCap ? ` · ${mwpLabel(trCap.kWp)} MWp · ${Math.round(trCap.mwh).toLocaleString()}` +
+        (trCap.mwhP90 != null ? ` / ${Math.round(trCap.mwhP90).toLocaleString()}` : '') + ' MWh' : '')
     : '—';
   document.getElementById('stat-tracker-card').title = tr
     ? t('stat.trackerTitle', {
@@ -1692,11 +1730,16 @@ function renderStats(data, stats) {
       share: trCap ? Math.round(trCap.usableShare * 100) : '—',
       eff: trCap ? (trCap.moduleEfficiency * 100).toLocaleString(undefined, { maximumFractionDigits: 1 }) : '—',
       kwp: trCap ? Math.round(trCap.kWp).toLocaleString() : '—', haPerMWp: trCap && trCap.haPerMWp ? trCap.haPerMWp.toFixed(2) : '—',
-    }) + (tr.bifacial ? t('stat.trackerBifacial', {
+    }) + (tr.variability && v ? t('stat.trackerP90', {
+      first: v.first, last: v.last, p50: tr.variability.p50.toLocaleString(), p90: tr.variability.p90Year.toLocaleString(),
+      cov: tr.variability.covPct, est: tr.uncertaintyPct,
+    }) : '') + (tr.bifacial ? t('stat.trackerBifacial', {
       bf: tr.bifacial.bifaciality, yield: tr.bifacial.yield.toLocaleString(), gain: tr.bifacial.gainPct.toLocaleString(),
       rear: tr.bifacial.rear.toLocaleString(), ratio: tr.bifacial.ratioPct.toLocaleString(),
     }) + (tr.bifacial.vsFixedPct != null ? t('stat.trackerBifacialVsFixed', {
       pct: (tr.bifacial.vsFixedPct >= 0 ? '+' : '') + tr.bifacial.vsFixedPct.toLocaleString(),
+    }) : '') + (tr.bifacial.variability ? t('stat.trackerBifacialP90', {
+      p50: tr.bifacial.variability.p50.toLocaleString(), p90: tr.bifacial.variability.p90Year.toLocaleString(),
     }) : '') : '')
     : '';
 
@@ -1767,7 +1810,8 @@ function renderEconomics(econ, capacity = null, trackerCapacity = null) {
     ...(econ.p90 ? [{ ...econ.p90, head: 'P90', capex: econ.inputs.capex, kWp: capacity?.kWp }] : []),
     ...(bf ? [{ ...bf.p50, head: t('econ.bifacialCol', { p: 'P50' }), capex: bfCapex, kWp: capacity?.kWp }] : []),
     ...(bf?.p90 ? [{ ...bf.p90, head: t('econ.bifacialCol', { p: 'P90' }), capex: bfCapex, kWp: capacity?.kWp }] : []),
-    ...(tr ? [{ ...tr, head: t(tr.bifacial ? 'econ.trackerBifacialCol' : 'econ.trackerCol'), capex: tr.priced ? econ.inputs.capex + tr.extraCapex : null, kWp: trackerCapacity?.kWp }] : []),
+    ...(tr ? [{ ...tr, head: t(tr.bifacial ? 'econ.trackerBifacialCol' : 'econ.trackerCol', { p: 'P50' }), capex: tr.priced ? econ.inputs.capex + tr.extraCapex : null, kWp: trackerCapacity?.kWp }] : []),
+    ...(tr?.p90 ? [{ ...tr.p90, head: t(tr.bifacial ? 'econ.trackerBifacialCol' : 'econ.trackerCol', { p: 'P90' }), capex: tr.priced ? econ.inputs.capex + tr.extraCapex : null, kWp: trackerCapacity?.kWp }] : []),
   ];
   const priced = (c) => c.npv != null; // the tracker without an extra investment has no NPV
   const cell = (c, fn) => (priced(c) ? fn(c) : '—');
@@ -1784,7 +1828,10 @@ function renderEconomics(econ, capacity = null, trackerCapacity = null) {
     row(npvLabel, c => cell(c, c => money(c.npv))) +
     row(t('econ.irr'), c => cell(c, c => (c.irr == null ? '—' : (c.irr * 100).toFixed(1) + '%'))) +
     (tr
-      ? `<tr><td>${t(tr.bifacial ? 'econ.breakEvenBifacial' : 'econ.breakEven')}</td><td colspan="${cols.length}">${t(tr.breakEven >= 0 ? 'econ.breakEvenUpTo' : 'econ.breakEvenNever', { v: money(Math.abs(tr.breakEven)) })}</td></tr>`
+      ? `<tr><td>${t(tr.bifacial ? 'econ.breakEvenBifacial' : 'econ.breakEven')}</td><td colspan="${cols.length}">` +
+        [tr, tr.p90].filter(Boolean).map((x, i) =>
+          `${tr.p90 ? (i ? 'P90: ' : 'P50: ') : ''}${t(x.breakEven >= 0 ? 'econ.breakEvenUpTo' : 'econ.breakEvenNever', { v: money(Math.abs(x.breakEven)) })}`).join('; ') +
+        `</td></tr>`
       : '') +
     (bf
       ? `<tr><td>${t('econ.bifacialBreakEven')}</td><td colspan="${cols.length}">` +
@@ -1923,7 +1970,12 @@ function buildInitialPrompt(stats) {
             `${stats.tracker.bifacial.ratioPct}% of the front; the same 2-D view-factor model as the fixed rows at each moment's rotation)` +
             (stats.tracker.bifacial.vsFixedPct != null ? `, ${stats.tracker.bifacial.vsFixedPct}% against the bifacial fixed rows` : '') + `. `
           : '') +
-        `Economics and P90 are for the fixed array only.\n`
+        (stats.tracker.variability
+          ? `Tracker P50 / 1-year P90: ${stats.tracker.variability.p50} / ${stats.tracker.variability.p90Year} kWh/kWp/yr ` +
+            `(same years as the fixed array, the tracker's ${stats.tracker.uncertaintyPct}% estimate uncertainty, measured on the ideal tracker)` +
+            (stats.tracker.bifacial?.variability ? `; bifacial ${stats.tracker.bifacial.variability.p50} / ${stats.tracker.bifacial.variability.p90Year}` : '') + `. `
+          : '') +
+        `Its economics are under ECONOMICS below when prices are given.\n`
       : '') +
     (stats.horizon && stats.horizonLossPct != null
       ? `TERRAIN HORIZON (Copernicus DEM, 48 directions to 25 km; beam blocked below the skyline, all yields above include it): ` +
@@ -1984,11 +2036,14 @@ function economicsPromptLine(econ) {
       : '') +
     (econ.tracker
       ? `TRACKER ECONOMICS PER kWp (${econ.tracker.bifacial ? 'bifacial tracker against bifacial fixed rows, the modules\' extra cost cancels out; ' : ''}` +
-        `tracker P50 ${econ.tracker.yieldKwh} kWh/kWp, extra O&M ${i.trackerExtraOm} ${cur}/yr): ` +
-        (econ.tracker.breakEven >= 0
-          ? `same NPV as the fixed array if the tracker costs up to ${Math.round(econ.tracker.breakEven)} ${cur}/kWp more`
-          : `worse than the fixed array by ${Math.round(-econ.tracker.breakEven)} ${cur}/kWp in NPV even at no extra investment`) +
-        (econ.tracker.priced ? `; with the user's extra investment of ${econ.tracker.extraCapex} ${cur}/kWp: ${fmt(econ.tracker)}` : '; no tracker extra investment entered') +
+        `extra O&M ${i.trackerExtraOm} ${cur}/yr): ` +
+        [['P50', econ.tracker], ['10-year P90 against the fixed 10-year P90', econ.tracker.p90]].filter(([, x]) => x).map(([label, x]) =>
+          `${label}: tracker ${Math.round(x.yieldKwh)} kWh/kWp, ` + (x.breakEven >= 0
+            ? `same NPV as the fixed array if the tracker costs up to ${Math.round(x.breakEven)} ${cur}/kWp more`
+            : `worse than the fixed array by ${Math.round(-x.breakEven)} ${cur}/kWp in NPV even at no extra investment`) +
+            (x.priced ? ` (with the user's extra investment of ${econ.tracker.extraCapex} ${cur}/kWp: ${fmt(x)})` : '')).join('; ') +
+        (econ.tracker.priced ? '' : '; no tracker extra investment entered') +
+        (econ.tracker.p90 ? '. The P90 comparison treats the two estimate errors as independent, which is cautious for the tracker' : '') +
         `. The tracker yield is uncertain by several percent either way, which moves this break-even.\n`
       : '');
 }

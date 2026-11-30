@@ -59,6 +59,12 @@ All notable changes to this project are documented here. The format follows
   - The AI prompt now also carries the bifacial modules' economics.
   - The ground's average sky view is now in closed form, 1 − GCR·(F_front→sky + F_rear→sky). It equals pvlib's
     integral to 1e-15 and removes the unused row height (#73).
+- **Tracker P50 / P90.**
+  - The tracker rows run on every year since 2001, monofacial and bifacial, with the tracker's own 5.6% estimate
+    uncertainty.
+  - The economics table gets a tracker P90 column and the break-even at P50 and at the 10-year P90.
+  - At P90 the tracker's lead over the fixed array is 2.5–3 points smaller at all seven sites. At Warsaw it goes
+    from +8.8% to +6.3% (#75).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:
