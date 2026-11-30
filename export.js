@@ -66,6 +66,10 @@
           tracker_rotation_limit_deg: stats.yieldSource === 'satellite' && stats.tracker ? stats.tracker.limit : null,
           tracker_capacity_kwp: stats.yieldSource === 'satellite' && stats.tracker?.capacity ? Math.round(stats.tracker.capacity.kWp) : null,
           tracker_energy_mwh_per_year: stats.yieldSource === 'satellite' && stats.tracker?.capacity ? Math.round(stats.tracker.capacity.mwh) : null,
+          // Tracker P50 / 1-year P90 per kWp and the site's P90 energy (issue #75); null without the yearly series.
+          tracker_p50_kwh_per_kwp: stats.tracker?.variability ? stats.tracker.variability.p50 : null,
+          tracker_p90_kwh_per_kwp: stats.tracker?.variability ? stats.tracker.variability.p90Year : null,
+          tracker_energy_mwh_per_year_p90: stats.tracker?.capacity?.mwhP90 != null ? Math.round(stats.tracker.capacity.mwhP90) : null,
           // Bifacial tracker rows (issue #73); null when monofacial.
           tracker_bifacial_yield_kwh_per_kwp: stats.yieldSource === 'satellite' && stats.tracker?.bifacial ? stats.tracker.bifacial.yield : null,
           tracker_bifacial_gain_pct: stats.yieldSource === 'satellite' && stats.tracker?.bifacial ? stats.tracker.bifacial.gainPct : null,

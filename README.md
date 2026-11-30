@@ -427,7 +427,27 @@ For example, at Warsaw (fixed P50 1043, tracker 1138 kWh/kWp at GCR 0.33) the br
 
 **With the actual extra investment** entered, the tracker gets its own column: LCOE, payback, NPV and IRR. The whole-site rows compare each layout at its own MWp on the same land, because a tracker layout fits a different capacity (GCR 0.33 against the fixed rows' GCR). So a tracker can win per kWp and lose per site, or the reverse.
 
-**How far to trust it.** The tracker yield is uncertain by several percent in either direction (the ideal tracker overrates the gain, and backtracking overrates the loss; see [Single-axis tracker](#single-axis-tracker-issue-49)). In the example, 1% more tracker yield raises the break-even by 12 per kWp, so ±5% moves it by about ±60, against 99. Read the break-even as an order of magnitude to compare with real quotes. There is no tracker P90, because its year-to-year series is not computed.
+**How far to trust it.** The tracker yield is uncertain by several percent in either direction (the ideal tracker overrates the gain, and backtracking overrates the loss; see [Single-axis tracker](#single-axis-tracker-issue-49)). In the example, 1% more tracker yield raises the break-even by 12 per kWp, so ±5% moves it by about ±60, against 99. Read the break-even as an order of magnitude to compare with real quotes. The tracker's P90 came later, in [#75](#tracker-p50--p90-issue-75).
+
+#### Tracker P50 / P90 (issue #75)
+
+The tracker rows run on every year since 2001 as the fixed array does: monofacial, and bifacial when a bifaciality is set. Their P90 takes the tracker's own estimate uncertainty, 5.6 % RMS against PVGIS ([#49](#single-axis-tracker-issue-49)), instead of the fixed array's 3.8 %. The tracker card shows the P50 / P90 and the site's energy at both, and the economics table gets a tracker P90 column. The break-even is given at P50 and at the 10-year P90, each against the fixed array's P50 or P90 (bifacial against bifacial, #73).
+
+| Tracker GCR 0.33, fixed rows at ¾ latitude | Tracker P50 / 10-year P90 | Fixed P50 / 10-year P90 | Tracker lead at P50 | Tracker lead at P90 |
+|---|---:|---:|---:|---:|
+| Warsaw | 1137 / 1052 | 1045 / 991 | +8.8% | +6.3% |
+| Lisbon | 1857 / 1722 | 1589 / 1510 | +16.8% | +14.0% |
+| Cairo | 2126 / 1973 | 1760 / 1674 | +20.8% | +17.8% |
+| Oslo | 1089 / 1008 | 1034 / 981 | +5.3% | +2.7% |
+| Madrid | 1835 / 1701 | 1590 / 1510 | +15.4% | +12.6% |
+| Sydney | 1748 / 1620 | 1501 / 1425 | +16.5% | +13.7% |
+| Johannesburg | 2124 / 1968 | 1767 / 1679 | +20.2% | +17.3% |
+
+(kWh/kWp a year, monthly NASA POWER 2001–2025 fixtures.) At P90 the tracker's lead is 2.5–3 points smaller everywhere, mostly because its estimate is less certain. In the illustration above (Warsaw, the same prices) the break-even falls from 96 per kWp at P50 to 64 at P90, and with 3 a year of extra O&M from 55 to 23.
+
+**Limits.**
+- **Measured on the ideal tracker.** The 5.6 % was measured against PVGIS's ideal tracker; no reference with backtracking was available ([#53](#tracker-rows-and-backtracking-issue-53)).
+- **Errors treated as independent.** Both estimates come from the same NASA data and sky model, so their errors are partly correlated. Setting one P90 against the other treats them as independent, which is cautious for the tracker. There is no data here to measure the correlation.
 
 ## Terrain from the survey (issue #63)
 
@@ -539,7 +559,7 @@ With a bifaciality set, the [tracker card](#tracker-rows-and-backtracking-issue-
 
 In the economics table, a bifacial tracker is then compared with the bifacial fixed rows. The modules' extra cost is common to both and cancels out of the break-even.
 
-**Limits.** The torque tube and other structure behind the modules have no allowance beyond the 2 % rear loss. The tracker still has no P90.
+**Limits.** The torque tube and other structure behind the modules have no allowance beyond the 2 % rear loss. The bifacial tracker's P90 uses the same tracker uncertainty as the monofacial one ([#75](#tracker-p50--p90-issue-75)).
 
 ### Bifacial P50 / P90 and economics (issue #69)
 

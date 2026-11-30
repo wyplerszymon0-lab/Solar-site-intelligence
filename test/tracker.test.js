@@ -182,3 +182,26 @@ test('denser rows backtrack more and lose more; a flat tracker does not care', (
   assert.throws(() => tracker(c, 38.72, { trackerGcr: 0 }), /GCR/);
   assert.throws(() => tracker(c, 38.72, { trackerGcr: 1.5 }), /GCR/);
 });
+
+test('tracker P50/P90 on the yearly series: its own uncertainty, and a smaller lead at P90', () => {
+  // Issue #75. Tracker rows at GCR 0.33 against fixed rows at three quarters of the latitude.
+  const U = M.TRACKER_ESTIMATE_UNCERTAINTY;
+  for (const [name, lat] of [['warsaw', 52.23], ['lisbon', 38.72], ['cairo', 30.04], ['oslo', 59.91],
+    ['madrid', 40.42], ['sydney', -33.87], ['johannesburg', -26.2]]) {
+    const years = M.parsePowerMonthly(require(`./fixtures/nasa-power-monthly-${name}.json`));
+    const az = lat >= 0 ? 180 : 0, tr = { mounting: 'single-axis', trackerGcr: 0.33 };
+    const ty = M.yearlyYields(years, lat, 0, az, tr);
+    ty.forEach((y, i) => assert.equal(y.annual, M.monthlyYield(years[i], lat, 0, az, tr).annual));
+    const te = M.exceedance(ty.map(y => y.annual));
+    // The P50 is the climatology's yield to 0.2 %.
+    const clim = M.monthlyYield(M.climatologyFromSeries(years), lat, 0, az, tr).annual;
+    assert.ok(Math.abs(te.p50 / clim - 1) < 0.002, `${name} ${te.p50} vs ${clim}`);
+    const t10 = M.exceedanceWithEstimate(te, 10, U);
+    assert.ok(Math.abs(t10.sigmaEstimate - U * te.mean) < 1e-9);
+    // The fixed array's P90 carries the smaller fixed-array uncertainty, so the tracker's lead
+    // shrinks at P90: by 2.5 to 3 points when written.
+    const fe = M.exceedance(M.yearlyYields(years, lat, Math.round(Math.abs(lat) * 0.75), az).map(y => y.annual));
+    const leadP50 = te.p50 / fe.p50 - 1, leadP90 = t10.p90 / M.exceedanceWithEstimate(fe, 10).p90 - 1;
+    assert.ok(leadP50 - leadP90 > 0.02 && leadP50 - leadP90 < 0.035, `${name} ${leadP50} ${leadP90}`);
+  }
+});
