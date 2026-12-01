@@ -41,6 +41,8 @@ test('site boundary carries annual and monthly yield with its source', () => {
     system_loss_pct: 14,
     ground_albedo: 0.2,
     ground_surface: 'grass',
+    snow_loss_pct: null,
+    snow_lower_edge_m: null,
     capacity_kwp: null,
     ground_coverage_ratio: null,
     row_grade_pct: null,

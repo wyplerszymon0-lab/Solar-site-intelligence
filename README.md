@@ -600,7 +600,60 @@ These are typical values, not a measurement of the site; a measured albedo goes 
 
 From grass to sand the bifacial gain grows by 70–80%. A monofacial array barely notices: grass to sand adds 1.7% at Warsaw and 0.9% at Cairo. Per +0.15 of albedo at Lisbon, the rear gains about four times what the front gains.
 
-**Out of scope:** snow, which needs snow-cover data and a model of snow on the modules, and a satellite albedo: NASA's 1° cell is skewed by nearby sea, which is why 0.2 was chosen in the first place.
+**Out of scope:** a satellite albedo. NASA's 1° cell is skewed by nearby sea, which is why 0.2 was chosen in the first place. Snow came later, in [#77](#snow-issue-77).
+
+## Snow (issue #77)
+
+Snow sitting on the modules is a loss, and snow lying on the ground raises the albedo. The setting **Snow: rows' lower edge above ground** in Configuration switches it on, at 1 m by default; a blank field switches it off.
+
+**Data.** NASA POWER (MERRA-2) daily data for the series years (2001–2025), in one request of about 140 KB:
+- **Snowfall,** `PRECSNO`, in mm of water a day. Its values match total precipitation on snowy days, so it is a water equivalent. The depth is taken at the common 10:1 snow-to-water ratio.
+- **Relative humidity,** `RH2M`.
+- **Share of land under snow,** `FRSNO`.
+
+The months' totals are kept in the browser, as the irradiance series is.
+
+**Loss on the modules.** Townsend & Powers (2011), as `pvlib.snow.loss_townsend`. It is a monthly model, so it fits the mean-day model with no hourly data. Its inputs are:
+- the month's snowfall and its snow events (days with more than 1 inch of snow), with a third of the month before's;
+- the humidity and temperature;
+- the month's plane-of-array irradiation;
+- the tilt, and the rows' slant height and lower-edge height.
+
+How the app sets them:
+- **Fixed rows:** the capacity card's 1.7 m slant height.
+- **Tracker:** pvlib's notes on the model give its rotation limit for the tilt and half the table for the slant height. With no limit it can stand vertical and the model gives no loss.
+- **Bifacial rows:** the loss scales with the front's share of the energy, and the rear counts in the irradiation.
+
+**Ground albedo.** Each month the snow-covered share of the ground counts at 0.65 (pvlib's `snow`), the rest at the ground setting.
+
+**Where it applies.** Every satellite yield takes the mean months, and each year of the P50 / P90 its own snow.
+
+**Check.** `townsendSnowLoss` matches pvlib 0.16.1 to 5·10⁻¹⁰ on 70 cases. The cases cover:
+- the seven sites, each in its mean year and its snowiest year;
+- edge heights of 0.5–1.5 m, a two-string row, bifacial rows and a tracker.
+
+| Fixed rows at ¾ latitude, edge 1 m | Snowfall (cm/yr) | Snow days (>1″) | Snow loss | Edge 0.5 / 1.5 m | Ratio 7:1 / 13:1 | Snowiest year | Tracker, limit 60° | Bifacial rear from snow albedo |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Warsaw | 115 | 12.9 | −2.7% | −3.6 / −2.4% | −2.0 / −3.4% | −5.0% | −0.8% | +3.4% |
+| Oslo | 281 | 33.0 | −5.7% | −7.6 / −4.8% | −3.9 / −7.6% | −8.6% | −1.9% | +7.3% |
+| Madrid | 23 | 2.3 | −0.6% | −0.7 / −0.5% | −0.4 / −0.8% | −1.1% | −0.1% | +0.3% |
+| Johannesburg | 1 | 0.1 | 0.0% | 0.0 / 0.0% | 0.0 / 0.0% | −0.1% | 0.0% | 0.0% |
+| Lisbon, Cairo, Sydney | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+(Monthly NASA POWER fixtures 2001–2025. The loss is set against the same yield without snow on the modules. The rear is bifaciality 0.7 at GCR 0.4.)
+
+**What snow changes:**
+- **P50 / P90.** Warsaw's P50 falls from 1045 to 1021 kWh/kWp and its 10-year P90 from 991 to 967. Oslo's falls from 1034 to 980 and from 981 to 929. Snowy years lose the most, so the spread between years widens (Oslo σ 3.5 → 4.6%).
+- **Optimal tilt.** Steeper rows shed snow sooner: Warsaw goes from 39° to 43°, Oslo from 47° to 55°.
+- **Tracker.** It loses less than fixed rows, so its lead over the best fixed array grows: Warsaw from +8.9% to +10.8%, Oslo from +5.3% to +7.8% (limit 60°, GCR 0.33). This rests on the tracker taking Townsend's model, which has not been validated on trackers.
+
+The tables in the sections above were computed without snow.
+
+**Limits:**
+- **Checked against pvlib, not measurements.** No measured snow losses were available here. Townsend fitted the model to two winters at SIERRA (Truckee, California).
+- **The ratio and the edge are assumptions.** 10:1 is a common ratio, not a measurement: wet snow is denser, fresh powder lighter. Between 7:1 and 13:1 Oslo's loss ranges from 3.9% to 7.6%. The 1 m lower edge is likewise an assumption, and the field takes the real one.
+- **Previous month.** January's month before is December of the same year, as pvlib takes a 12-month array.
+- **Coarse grid.** MERRA-2's cell is about 50 km, so a mountain or a coast inside it mixes in other snow. Madrid's 23 cm a year may be part of that.
 
 ## A note on the heuristic estimates
 

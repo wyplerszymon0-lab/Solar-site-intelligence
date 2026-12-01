@@ -150,8 +150,16 @@
         </select>
         <input type="number" id="ground-albedo" min="0.05" max="0.9" step="0.01" value="0.2" inputmode="decimal" aria-label="Albedo" data-i18n-aria="cfg.groundAlbedoAria">
         <div class="key-note" data-i18n="cfg.groundNote">
-          The share of sunlight the ground reflects: a little on the front, the largest source of light on a bifacial module's rear. Typical values from pvlib's table (PVsyst, Loutzenhiser et al. 2007), not a measurement of the site; a measured value goes under "Own value". Snow is not modelled.
+          The share of sunlight the ground reflects: a little on the front, the largest source of light on a bifacial module's rear. Typical values from pvlib's table (PVsyst, Loutzenhiser et al. 2007), not a measurement of the site; a measured value goes under "Own value". Under snow the ground is lighter: see below.
         </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label" for="snow-edge" data-i18n="cfg.snowEdge">SNOW: ROWS' LOWER EDGE ABOVE GROUND (M, BLANK = NO SNOW)</label>
+        <input type="number" id="snow-edge" min="0" max="5" step="0.1" value="1" inputmode="decimal">
+        <div class="key-note" data-i18n="cfg.snowNote">
+          Snow on the modules, Townsend's monthly model (as pvlib), on NASA POWER's daily snowfall and humidity: the lower the edge, the sooner snow piled on the ground holds the snow on the modules. The 1 m default is an assumption, not a standard; the 10:1 snow-to-water ratio is another. The snow-covered ground also reflects more (albedo 0.65).
+        </div>
+        <div class="key-note" id="snow-status" aria-live="polite"></div>
       </div>
     </div>
 
