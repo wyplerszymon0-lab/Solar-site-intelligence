@@ -109,6 +109,15 @@
   const ALBEDO_RANGE = [0.05, 0.9];
   // { surface, albedo }: a surface from the table, or 'custom' with the user's value clamped
   // to the range; an unknown surface or an unusable custom value falls back to grass.
+  // Row shading (issue #79): bypass-diode blocks up the slant of a row, for Martínez's
+  // electrical loss; blank or unusable = linear loss (null), else a whole number 1–12.
+  const ROW_BLOCKS_RANGE = [1, 12];
+  function rowBlocksSetting(input) {
+    const v = parseNumber(input);
+    if (!Number.isFinite(v)) return null;
+    return Math.min(Math.max(Math.round(v), ROW_BLOCKS_RANGE[0]), ROW_BLOCKS_RANGE[1]);
+  }
+
   // Snow (issue #77): the height of the rows' lower edge above the ground in metres, which
   // Townsend's model needs; blank or unusable = snow off (null), else clamped to 0–5 m.
   const SNOW_EDGE_RANGE = [0, 5];
@@ -128,7 +137,7 @@
   }
 
   const api = {
-    bifacialitySetting, albedoSetting, SURFACE_ALBEDOS, ALBEDO_RANGE, snowEdgeSetting, SNOW_EDGE_RANGE,
+    bifacialitySetting, albedoSetting, SURFACE_ALBEDOS, ALBEDO_RANGE, snowEdgeSetting, SNOW_EDGE_RANGE, rowBlocksSetting, ROW_BLOCKS_RANGE,
     winterNoonElevation, rowPitchFactor, groundCoverageRatio, gradeAwayFromEquator, siteCapacity,
     moduleEfficiencyFraction, usableShareFraction, trackerGcrSetting, trackerLimitSetting,
     DEFAULTS, MIN_SUN_ELEVATION_DEG, TRACKER_GCR_RANGE,

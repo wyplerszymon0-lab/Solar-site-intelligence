@@ -1,0 +1,4793 @@
+{
+"source": "pvlib 0.16.1 bifacial.infinite_sheds.get_irradiance_poa (front), shading.shaded_fraction1d and shading.direct_martinez, isotropic, on the app's mean-day moments",
+"cases": [
+{
+"name": "lisbon",
+"month": 0,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 3.715327,
+"sky": 0.628235,
+"ground": 0.016138,
+"beam": 3.070954,
+"beamOpen": 3.127387,
+"shadedSum": 18.483258,
+"groundViewInteg": 0.07060587366581217,
+"groundViewExact": 0.07071075469573898,
+"beamElectrical": {
+"1": 3.021361,
+"2": 3.033995,
+"3": 3.038213
+}
+},
+{
+"name": "lisbon",
+"month": 0,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 3.538375,
+"sky": 0.604125,
+"ground": 0.005886,
+"beam": 2.928364,
+"beamOpen": 3.127387,
+"shadedSum": 43.960789,
+"groundViewInteg": 0.06137004396933521,
+"groundViewExact": 0.06154525817158068,
+"beamElectrical": {
+"1": 2.54272,
+"2": 2.659809,
+"3": 2.709665
+}
+},
+{
+"name": "lisbon",
+"month": 0,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 2.791315,
+"sky": 0.569917,
+"ground": 0.004711,
+"beam": 2.216687,
+"beamOpen": 3.127387,
+"shadedSum": 105.925841,
+"groundViewInteg": 0.054163312275004705,
+"groundViewExact": 0.05440956370075112,
+"beamElectrical": {
+"1": 1.108344,
+"2": 1.452166,
+"3": 1.574643
+}
+},
+{
+"name": "lisbon",
+"month": 1,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.707041,
+"sky": 0.80766,
+"ground": 0.02608,
+"beam": 3.873301,
+"beamOpen": 3.894116,
+"shadedSum": 9.915,
+"groundViewInteg": 0.07060587366581217,
+"groundViewExact": 0.07071075469573898,
+"beamElectrical": {
+"1": 3.855469,
+"2": 3.860058,
+"3": 3.860772
+}
+},
+{
+"name": "lisbon",
+"month": 1,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.615048,
+"sky": 0.776664,
+"ground": 0.011545,
+"beam": 3.826839,
+"beamOpen": 3.894116,
+"shadedSum": 23.579849,
+"groundViewInteg": 0.06137004396933521,
+"groundViewExact": 0.06154525817158068,
+"beamElectrical": {
+"1": 3.714351,
+"2": 3.747856,
+"3": 3.761217
+}
+},
+{
+"name": "lisbon",
+"month": 1,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.095966,
+"sky": 0.732687,
+"ground": 0.006056,
+"beam": 3.357223,
+"beamOpen": 3.894116,
+"shadedSum": 69.031276,
+"groundViewInteg": 0.054163312275004705,
+"groundViewExact": 0.05440956370075112,
+"beamElectrical": {
+"1": 1.678612,
+"2": 2.228969,
+"3": 2.490561
+}
+},
+{
+"name": "lisbon",
+"month": 2,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.451627,
+"sky": 1.069544,
+"ground": 0.039762,
+"beam": 4.342321,
+"beamOpen": 4.343281,
+"shadedSum": 2.64134,
+"groundViewInteg": 0.07060587366581217,
+"groundViewExact": 0.07071075469573898,
+"beamElectrical": {
+"1": 4.341519,
+"2": 4.341768,
+"3": 4.341759
+}
+},
+{
+"name": "lisbon",
+"month": 2,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.390849,
+"sky": 1.028498,
+"ground": 0.021393,
+"beam": 4.340958,
+"beamOpen": 4.343281,
+"shadedSum": 5.032611,
+"groundViewInteg": 0.06137004396933521,
+"groundViewExact": 0.06154525817158068,
+"beamElectrical": {
+"1": 4.337754,
+"2": 4.338705,
+"3": 4.339107
+}
+},
+{
+"name": "lisbon",
+"month": 2,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.313915,
+"sky": 0.970261,
+"ground": 0.011489,
+"beam": 4.332165,
+"beamOpen": 4.343281,
+"shadedSum": 11.676441,
+"groundViewInteg": 0.054163312275004705,
+"groundViewExact": 0.05440956370075112,
+"beamElectrical": {
+"1": 4.276231,
+"2": 4.294647,
+"3": 4.303317
+}
+},
+{
+"name": "lisbon",
+"month": 3,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.067985,
+"sky": 1.241949,
+"ground": 0.056204,
+"beam": 4.769832,
+"beamOpen": 4.769832,
+"shadedSum": 0.0,
+"groundViewInteg": 0.07060587366581217,
+"groundViewExact": 0.07071075469573898,
+"beamElectrical": {
+"1": 4.769832,
+"2": 4.769832,
+"3": 4.769832
+}
+},
+{
+"name": "lisbon",
+"month": 3,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.998317,
+"sky": 1.194287,
+"ground": 0.034198,
+"beam": 4.769832,
+"beamOpen": 4.769832,
+"shadedSum": 0.0,
+"groundViewInteg": 0.06137004396933521,
+"groundViewExact": 0.06154525817158068,
+"beamElectrical": {
+"1": 4.769832,
+"2": 4.769832,
+"3": 4.769832
+}
+},
+{
+"name": "lisbon",
+"month": 3,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.922964,
+"sky": 1.126662,
+"ground": 0.026471,
+"beam": 4.769832,
+"beamOpen": 4.769832,
+"shadedSum": 0.0,
+"groundViewInteg": 0.054163312275004705,
+"groundViewExact": 0.05440956370075112,
+"beamElectrical": {
+"1": 4.769832,
+"2": 4.769832,
+"3": 4.769832
+}
+},
+{
+"name": "lisbon",
+"month": 4,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.403416,
+"sky": 1.248344,
+"ground": 0.070159,
+"beam": 5.084912,
+"beamOpen": 5.084912,
+"shadedSum": 0.0,
+"groundViewInteg": 0.07060587366581217,
+"groundViewExact": 0.07071075469573898,
+"beamElectrical": {
+"1": 5.084912,
+"2": 5.084912,
+"3": 5.084912
+}
+},
+{
+"name": "lisbon",
+"month": 4,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.330802,
+"sky": 1.200436,
+"ground": 0.045454,
+"beam": 5.084912,
+"beamOpen": 5.084912,
+"shadedSum": 0.0,
+"groundViewInteg": 0.06137004396933521,
+"groundViewExact": 0.06154525817158068,
+"beamElectrical": {
+"1": 5.084912,
+"2": 5.084912,
+"3": 5.084912
+}
+},
+{
+"name": "lisbon",
+"month": 4,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.257622,
+"sky": 1.132463,
+"ground": 0.040247,
+"beam": 5.084912,
+"beamOpen": 5.084912,
+"shadedSum": 0.0,
+"groundViewInteg": 0.054163312275004705,
+"groundViewExact": 0.05440956370075112,
+"beamElectrical": {
+"1": 5.084912,
+"2": 5.084912,
+"3": 5.084912
+}
+},
+{
+"name": "lisbon",
+"month": 5,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.348583,
+"sky": 1.251776,
+"ground": 0.075088,
+"beam": 5.021718,
+"beamOpen": 5.021718,
+"shadedSum": 0.0,
+"groundViewInteg": 0.07060587366581217,
+"groundViewExact": 0.07071075469573898,
+"beamElectrical": {
+"1": 5.021718,
+"2": 5.021718,
+"3": 5.021718
+}
+},
+{
+"name": "lisbon",
+"month": 5,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.275275,
+"sky": 1.203736,
+"ground": 0.049821,
+"beam": 5.021718,
+"beamOpen": 5.021718,
+"shadedSum": 0.0,
+"groundViewInteg": 0.06137004396933521,
+"groundViewExact": 0.06154525817158068,
+"beamElectrical": {
+"1": 5.021718,
+"2": 5.021718,
+"3": 5.021718
+}
+},
+{
+"name": "lisbon",
+"month": 5,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.203456,
+"sky": 1.135576,
+"ground": 0.046162,
+"beam": 5.021718,
+"beamOpen": 5.021718,
+"shadedSum": 0.0,
+"groundViewInteg": 0.054163312275004705,
+"groundViewExact": 0.05440956370075112,
+"beamElectrical": {
+"1": 5.021718,
+"2": 5.021718,
+"3": 5.021718
+}
+},
+{
+"name": "lisbon",
+"month": 6,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.536268,
+"sky": 1.031538,
+"ground": 0.074844,
+"beam": 5.429886,
+"beamOpen": 5.429886,
+"shadedSum": 0.0,
+"groundViewInteg": 0.07060587366581217,
+"groundViewExact": 0.07071075469573898,
+"beamElectrical": {
+"1": 5.429886,
+"2": 5.429886,
+"3": 5.429886
+}
+},
+{
+"name": "lisbon",
+"month": 6,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.470977,
+"sky": 0.991951,
+"ground": 0.049141,
+"beam": 5.429886,
+"beamOpen": 5.429886,
+"shadedSum": 0.0,
+"groundViewInteg": 0.06137004396933521,
+"groundViewExact": 0.06154525817158068,
+"beamElectrical": {
+"1": 5.429886,
+"2": 5.429886,
+"3": 5.429886
+}
+},
+{
+"name": "lisbon",
+"month": 6,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.410202,
+"sky": 0.935783,
+"ground": 0.044533,
+"beam": 5.429886,
+"beamOpen": 5.429886,
+"shadedSum": 0.0,
+"groundViewInteg": 0.054163312275004705,
+"groundViewExact": 0.05440956370075112,
+"beamElectrical": {
+"1": 5.429886,
+"2": 5.429886,
+"3": 5.429886
+}
+},
+{
+"name": "lisbon",
+"month": 7,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.655906,
+"sky": 0.90178,
+"ground": 0.065635,
+"beam": 5.688491,
+"beamOpen": 5.688491,
+"shadedSum": 0.0,
+"groundViewInteg": 0.07060587366581217,
+"groundViewExact": 0.07071075469573898,
+"beamElectrical": {
+"1": 5.688491,
+"2": 5.688491,
+"3": 5.688491
+}
+},
+{
+"name": "lisbon",
+"month": 7,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.596566,
+"sky": 0.867172,
+"ground": 0.040902,
+"beam": 5.688491,
+"beamOpen": 5.688491,
+"shadedSum": 0.0,
+"groundViewInteg": 0.06137004396933521,
+"groundViewExact": 0.06154525817158068,
+"beamElectrical": {
+"1": 5.688491,
+"2": 5.688491,
+"3": 5.688491
+}
+},
+{
+"name": "lisbon",
+"month": 7,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.539783,
+"sky": 0.81807,
+"ground": 0.033222,
+"beam": 5.688491,
+"beamOpen": 5.688491,
+"shadedSum": 0.0,
+"groundViewInteg": 0.054163312275004705,
+"groundViewExact": 0.05440956370075112,
+"beamElectrical": {
+"1": 5.688491,
+"2": 5.688491,
+"3": 5.688491
+}
+},
+{
+"name": "lisbon",
+"month": 8,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.155537,
+"sky": 0.9233,
+"ground": 0.048281,
+"beam": 5.183956,
+"beamOpen": 5.183956,
+"shadedSum": 0.0,
+"groundViewInteg": 0.07060587366581217,
+"groundViewExact": 0.07071075469573898,
+"beamElectrical": {
+"1": 5.183956,
+"2": 5.183956,
+"3": 5.183956
+}
+},
+{
+"name": "lisbon",
+"month": 8,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.098888,
+"sky": 0.887866,
+"ground": 0.027066,
+"beam": 5.183956,
+"beamOpen": 5.183956,
+"shadedSum": 0.0,
+"groundViewInteg": 0.06137004396933521,
+"groundViewExact": 0.06154525817158068,
+"beamElectrical": {
+"1": 5.183956,
+"2": 5.183956,
+"3": 5.183956
+}
+},
+{
+"name": "lisbon",
+"month": 8,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.038092,
+"sky": 0.837592,
+"ground": 0.016544,
+"beam": 5.183956,
+"beamOpen": 5.183956,
+"shadedSum": 0.0,
+"groundViewInteg": 0.054163312275004705,
+"groundViewExact": 0.05440956370075112,
+"beamElectrical": {
+"1": 5.183956,
+"2": 5.183956,
+"3": 5.183956
+}
+},
+{
+"name": "lisbon",
+"month": 9,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.035168,
+"sky": 0.840681,
+"ground": 0.030279,
+"beam": 4.164209,
+"beamOpen": 4.176572,
+"shadedSum": 7.726505,
+"groundViewInteg": 0.07060587366581217,
+"groundViewExact": 0.07071075469573898,
+"beamElectrical": {
+"1": 4.154289,
+"2": 4.156359,
+"3": 4.157559
+}
+},
+{
+"name": "lisbon",
+"month": 9,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.962132,
+"sky": 0.808418,
+"ground": 0.01427,
+"beam": 4.139444,
+"beamOpen": 4.176572,
+"shadedSum": 17.528449,
+"groundViewInteg": 0.06137004396933521,
+"groundViewExact": 0.06154525817158068,
+"beamElectrical": {
+"1": 4.084344,
+"2": 4.100352,
+"3": 4.106824
+}
+},
+{
+"name": "lisbon",
+"month": 9,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.637112,
+"sky": 0.762642,
+"ground": 0.006304,
+"beam": 3.868166,
+"beamOpen": 4.176572,
+"shadedSum": 50.078833,
+"groundViewInteg": 0.054163312275004705,
+"groundViewExact": 0.05440956370075112,
+"beamElectrical": {
+"1": 1.934083,
+"2": 2.573626,
+"3": 2.88641
+}
+},
+{
+"name": "lisbon",
+"month": 10,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.027239,
+"sky": 0.655975,
+"ground": 0.018471,
+"beam": 3.352794,
+"beamOpen": 3.401396,
+"shadedSum": 16.77186,
+"groundViewInteg": 0.07060587366581217,
+"groundViewExact": 0.07071075469573898,
+"beamElectrical": {
+"1": 3.3098,
+"2": 3.320115,
+"3": 3.324246
+}
+},
+{
+"name": "lisbon",
+"month": 10,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 3.877426,
+"sky": 0.6308,
+"ground": 0.006975,
+"beam": 3.239651,
+"beamOpen": 3.401396,
+"shadedSum": 38.720851,
+"groundViewInteg": 0.06137004396933521,
+"groundViewExact": 0.06154525817158068,
+"beamElectrical": {
+"1": 2.94965,
+"2": 3.037036,
+"3": 3.073227
+}
+},
+{
+"name": "lisbon",
+"month": 10,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 3.141088,
+"sky": 0.595082,
+"ground": 0.004919,
+"beam": 2.541087,
+"beamOpen": 3.401396,
+"shadedSum": 98.437701,
+"groundViewInteg": 0.054163312275004705,
+"groundViewExact": 0.05440956370075112,
+"beamElectrical": {
+"1": 1.270544,
+"2": 1.672444,
+"3": 1.837901
+}
+},
+{
+"name": "lisbon",
+"month": 11,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 3.547989,
+"sky": 0.563822,
+"ground": 0.013962,
+"beam": 2.970205,
+"beamOpen": 3.044054,
+"shadedSum": 21.329977,
+"groundViewInteg": 0.07060587366581217,
+"groundViewExact": 0.07071075469573898,
+"beamElectrical": {
+"1": 2.906505,
+"2": 2.921792,
+"3": 2.927706
+}
+},
+{
+"name": "lisbon",
+"month": 11,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 3.31954,
+"sky": 0.542184,
+"ground": 0.004731,
+"beam": 2.772625,
+"beamOpen": 3.044054,
+"shadedSum": 51.343302,
+"groundViewInteg": 0.06137004396933521,
+"groundViewExact": 0.06154525817158068,
+"beamElectrical": {
+"1": 2.197725,
+"2": 2.375238,
+"3": 2.451479
+}
+},
+{
+"name": "lisbon",
+"month": 11,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 2.544147,
+"sky": 0.511483,
+"ground": 0.004228,
+"beam": 2.028436,
+"beamOpen": 3.044054,
+"shadedSum": 113.928611,
+"groundViewInteg": 0.054163312275004705,
+"groundViewExact": 0.05440956370075112,
+"beamElectrical": {
+"1": 1.014218,
+"2": 1.316911,
+"3": 1.396288
+}
+},
+{
+"name": "warsaw",
+"month": 0,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 1.224518,
+"sky": 0.303573,
+"ground": 0.007208,
+"beam": 0.913737,
+"beamOpen": 1.024099,
+"shadedSum": 50.69589,
+"groundViewInteg": 0.12588440430602166,
+"groundViewExact": 0.12597028767861038,
+"beamElectrical": {
+"1": 0.721112,
+"2": 0.779005,
+"3": 0.802376
+}
+},
+{
+"name": "warsaw",
+"month": 0,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 0.855984,
+"sky": 0.286257,
+"ground": 0.00482,
+"beam": 0.564907,
+"beamOpen": 1.024099,
+"shadedSum": 124.135477,
+"groundViewInteg": 0.1098940764299412,
+"groundViewExact": 0.1100365616096183,
+"beamElectrical": {
+"1": 0.282454,
+"2": 0.349652,
+"3": 0.278206
+}
+},
+{
+"name": "warsaw",
+"month": 0,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 0.673824,
+"sky": 0.265311,
+"ground": 0.005008,
+"beam": 0.403505,
+"beamOpen": 1.024099,
+"shadedSum": 157.525341,
+"groundViewInteg": 0.09724027866908669,
+"groundViewExact": 0.0974393652336447,
+"beamElectrical": {
+"1": 0.201753,
+"2": 0.134502,
+"3": 0.191081
+}
+},
+{
+"name": "warsaw",
+"month": 1,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 2.221767,
+"sky": 0.561276,
+"ground": 0.017445,
+"beam": 1.643046,
+"beamOpen": 1.677606,
+"shadedSum": 25.483658,
+"groundViewInteg": 0.12588440430602166,
+"groundViewExact": 0.12597028767861038,
+"beamElectrical": {
+"1": 1.598717,
+"2": 1.611096,
+"3": 1.616131
+}
+},
+{
+"name": "warsaw",
+"month": 1,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 1.881894,
+"sky": 0.52926,
+"ground": 0.008912,
+"beam": 1.343722,
+"beamOpen": 1.677606,
+"shadedSum": 85.19198,
+"groundViewInteg": 0.1098940764299412,
+"groundViewExact": 0.1100365616096183,
+"beamElectrical": {
+"1": 0.671861,
+"2": 0.887792,
+"3": 0.983368
+}
+},
+{
+"name": "warsaw",
+"month": 1,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 1.459595,
+"sky": 0.490534,
+"ground": 0.009259,
+"beam": 0.959801,
+"beamOpen": 1.677606,
+"shadedSum": 143.994271,
+"groundViewInteg": 0.09724027866908669,
+"groundViewExact": 0.0974393652336447,
+"beamElectrical": {
+"1": 0.479901,
+"2": 0.611745,
+"3": 0.476716
+}
+},
+{
+"name": "warsaw",
+"month": 2,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 3.596624,
+"sky": 0.870724,
+"ground": 0.038515,
+"beam": 2.687385,
+"beamOpen": 2.688723,
+"shadedSum": 3.810976,
+"groundViewInteg": 0.12588440430602166,
+"groundViewExact": 0.12597028767861038,
+"beamElectrical": {
+"1": 2.686067,
+"2": 2.686351,
+"3": 2.686445
+}
+},
+{
+"name": "warsaw",
+"month": 2,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 3.520655,
+"sky": 0.821056,
+"ground": 0.018177,
+"beam": 2.681422,
+"beamOpen": 2.688723,
+"shadedSum": 11.899902,
+"groundViewInteg": 0.1098940764299412,
+"groundViewExact": 0.1100365616096183,
+"beamElectrical": {
+"1": 2.659654,
+"2": 2.666568,
+"3": 2.669699
+}
+},
+{
+"name": "warsaw",
+"month": 2,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 2.973475,
+"sky": 0.76098,
+"ground": 0.014364,
+"beam": 2.198131,
+"beamOpen": 2.688723,
+"shadedSum": 79.135003,
+"groundViewInteg": 0.09724027866908669,
+"groundViewExact": 0.0974393652336447,
+"beamElectrical": {
+"1": 1.099066,
+"2": 1.464688,
+"3": 1.644651
+}
+},
+{
+"name": "warsaw",
+"month": 3,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.660353,
+"sky": 1.081297,
+"ground": 0.068669,
+"beam": 3.510386,
+"beamOpen": 3.510386,
+"shadedSum": 0.0,
+"groundViewInteg": 0.12588440430602166,
+"groundViewExact": 0.12597028767861038,
+"beamElectrical": {
+"1": 3.510386,
+"2": 3.510386,
+"3": 3.510386
+}
+},
+{
+"name": "warsaw",
+"month": 3,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.569865,
+"sky": 1.019618,
+"ground": 0.039861,
+"beam": 3.510386,
+"beamOpen": 3.510386,
+"shadedSum": 0.0,
+"groundViewInteg": 0.1098940764299412,
+"groundViewExact": 0.1100365616096183,
+"beamElectrical": {
+"1": 3.510386,
+"2": 3.510386,
+"3": 3.510386
+}
+},
+{
+"name": "warsaw",
+"month": 3,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.482816,
+"sky": 0.945014,
+"ground": 0.027416,
+"beam": 3.510386,
+"beamOpen": 3.510386,
+"shadedSum": 0.0,
+"groundViewInteg": 0.09724027866908669,
+"groundViewExact": 0.0974393652336447,
+"beamElectrical": {
+"1": 3.510386,
+"2": 3.510386,
+"3": 3.510386
+}
+},
+{
+"name": "warsaw",
+"month": 4,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.91245,
+"sky": 1.43687,
+"ground": 0.092464,
+"beam": 3.383116,
+"beamOpen": 3.383116,
+"shadedSum": 0.0,
+"groundViewInteg": 0.12588440430602166,
+"groundViewExact": 0.12597028767861038,
+"beamElectrical": {
+"1": 3.383116,
+"2": 3.383116,
+"3": 3.383116
+}
+},
+{
+"name": "warsaw",
+"month": 4,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.797492,
+"sky": 1.354909,
+"ground": 0.059467,
+"beam": 3.383116,
+"beamOpen": 3.383116,
+"shadedSum": 0.0,
+"groundViewInteg": 0.1098940764299412,
+"groundViewExact": 0.1100365616096183,
+"beamElectrical": {
+"1": 3.383116,
+"2": 3.383116,
+"3": 3.383116
+}
+},
+{
+"name": "warsaw",
+"month": 4,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.69124,
+"sky": 1.255771,
+"ground": 0.052353,
+"beam": 3.383116,
+"beamOpen": 3.383116,
+"shadedSum": 0.0,
+"groundViewInteg": 0.09724027866908669,
+"groundViewExact": 0.0974393652336447,
+"beamElectrical": {
+"1": 3.383116,
+"2": 3.383116,
+"3": 3.383116
+}
+},
+{
+"name": "warsaw",
+"month": 5,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.934513,
+"sky": 1.555682,
+"ground": 0.101984,
+"beam": 3.276847,
+"beamOpen": 3.276847,
+"shadedSum": 0.0,
+"groundViewInteg": 0.12588440430602166,
+"groundViewExact": 0.12597028767861038,
+"beamElectrical": {
+"1": 3.276847,
+"2": 3.276847,
+"3": 3.276847
+}
+},
+{
+"name": "warsaw",
+"month": 5,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.811366,
+"sky": 1.466943,
+"ground": 0.067576,
+"beam": 3.276847,
+"beamOpen": 3.276847,
+"shadedSum": 0.0,
+"groundViewInteg": 0.1098940764299412,
+"groundViewExact": 0.1100365616096183,
+"beamElectrical": {
+"1": 3.276847,
+"2": 3.276847,
+"3": 3.276847
+}
+},
+{
+"name": "warsaw",
+"month": 5,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.699494,
+"sky": 1.359608,
+"ground": 0.063039,
+"beam": 3.276847,
+"beamOpen": 3.276847,
+"shadedSum": 0.0,
+"groundViewInteg": 0.09724027866908669,
+"groundViewExact": 0.0974393652336447,
+"beamElectrical": {
+"1": 3.276847,
+"2": 3.276847,
+"3": 3.276847
+}
+},
+{
+"name": "warsaw",
+"month": 6,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.736713,
+"sky": 1.613873,
+"ground": 0.094506,
+"beam": 3.028334,
+"beamOpen": 3.028334,
+"shadedSum": 0.0,
+"groundViewInteg": 0.12588440430602166,
+"groundViewExact": 0.12597028767861038,
+"beamElectrical": {
+"1": 3.028334,
+"2": 3.028334,
+"3": 3.028334
+}
+},
+{
+"name": "warsaw",
+"month": 6,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.612165,
+"sky": 1.521815,
+"ground": 0.062016,
+"beam": 3.028334,
+"beamOpen": 3.028334,
+"shadedSum": 0.0,
+"groundViewInteg": 0.1098940764299412,
+"groundViewExact": 0.1100365616096183,
+"beamElectrical": {
+"1": 3.028334,
+"2": 3.028334,
+"3": 3.028334
+}
+},
+{
+"name": "warsaw",
+"month": 6,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.495756,
+"sky": 1.410465,
+"ground": 0.056956,
+"beam": 3.028334,
+"beamOpen": 3.028334,
+"shadedSum": 0.0,
+"groundViewInteg": 0.09724027866908669,
+"groundViewExact": 0.0974393652336447,
+"beamElectrical": {
+"1": 3.028334,
+"2": 3.028334,
+"3": 3.028334
+}
+},
+{
+"name": "warsaw",
+"month": 7,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.672653,
+"sky": 1.294157,
+"ground": 0.077812,
+"beam": 3.300684,
+"beamOpen": 3.300684,
+"shadedSum": 0.0,
+"groundViewInteg": 0.12588440430602166,
+"groundViewExact": 0.12597028767861038,
+"beamElectrical": {
+"1": 3.300684,
+"2": 3.300684,
+"3": 3.300684
+}
+},
+{
+"name": "warsaw",
+"month": 7,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.568819,
+"sky": 1.220337,
+"ground": 0.047799,
+"beam": 3.300684,
+"beamOpen": 3.300684,
+"shadedSum": 0.0,
+"groundViewInteg": 0.1098940764299412,
+"groundViewExact": 0.1100365616096183,
+"beamElectrical": {
+"1": 3.300684,
+"2": 3.300684,
+"3": 3.300684
+}
+},
+{
+"name": "warsaw",
+"month": 7,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.469872,
+"sky": 1.131046,
+"ground": 0.038142,
+"beam": 3.300684,
+"beamOpen": 3.300684,
+"shadedSum": 0.0,
+"groundViewInteg": 0.09724027866908669,
+"groundViewExact": 0.0974393652336447,
+"beamElectrical": {
+"1": 3.300684,
+"2": 3.300684,
+"3": 3.300684
+}
+},
+{
+"name": "warsaw",
+"month": 8,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.084946,
+"sky": 0.89648,
+"ground": 0.048793,
+"beam": 3.139674,
+"beamOpen": 3.139674,
+"shadedSum": 0.0,
+"groundViewInteg": 0.12588440430602166,
+"groundViewExact": 0.12597028767861038,
+"beamElectrical": {
+"1": 3.139674,
+"2": 3.139674,
+"3": 3.139674
+}
+},
+{
+"name": "warsaw",
+"month": 8,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.010001,
+"sky": 0.845343,
+"ground": 0.024984,
+"beam": 3.139674,
+"beamOpen": 3.139674,
+"shadedSum": 0.0,
+"groundViewInteg": 0.1098940764299412,
+"groundViewExact": 0.1100365616096183,
+"beamElectrical": {
+"1": 3.139674,
+"2": 3.139674,
+"3": 3.139674
+}
+},
+{
+"name": "warsaw",
+"month": 8,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 3.726508,
+"sky": 0.78349,
+"ground": 0.015058,
+"beam": 2.92796,
+"beamOpen": 3.139674,
+"shadedSum": 17.851703,
+"groundViewInteg": 0.09724027866908669,
+"groundViewExact": 0.0974393652336447,
+"beamElectrical": {
+"1": 1.521719,
+"2": 1.990466,
+"3": 2.224839
+}
+},
+{
+"name": "warsaw",
+"month": 9,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 2.797328,
+"sky": 0.593699,
+"ground": 0.02231,
+"beam": 2.181319,
+"beamOpen": 2.204857,
+"shadedSum": 17.415955,
+"groundViewInteg": 0.12588440430602166,
+"groundViewExact": 0.12597028767861038,
+"beamElectrical": {
+"1": 2.154642,
+"2": 2.162029,
+"3": 2.164783
+}
+},
+{
+"name": "warsaw",
+"month": 9,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 2.563053,
+"sky": 0.559833,
+"ground": 0.009427,
+"beam": 1.993793,
+"beamOpen": 2.204857,
+"shadedSum": 58.265405,
+"groundViewInteg": 0.1098940764299412,
+"groundViewExact": 0.1100365616096183,
+"beamElectrical": {
+"1": 0.996896,
+"2": 1.324274,
+"3": 1.480971
+}
+},
+{
+"name": "warsaw",
+"month": 9,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 1.952802,
+"sky": 0.518871,
+"ground": 0.009794,
+"beam": 1.424138,
+"beamOpen": 2.204857,
+"shadedSum": 129.903861,
+"groundViewInteg": 0.09724027866908669,
+"groundViewExact": 0.0974393652336447,
+"beamElectrical": {
+"1": 0.712069,
+"2": 0.932656,
+"3": 0.9414
+}
+},
+{
+"name": "warsaw",
+"month": 10,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 1.298462,
+"sky": 0.339611,
+"ground": 0.008555,
+"beam": 0.950296,
+"beamOpen": 1.019227,
+"shadedSum": 42.801511,
+"groundViewInteg": 0.12588440430602166,
+"groundViewExact": 0.12597028767861038,
+"beamElectrical": {
+"1": 0.844761,
+"2": 0.875526,
+"3": 0.888316
+}
+},
+{
+"name": "warsaw",
+"month": 10,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 0.953474,
+"sky": 0.320239,
+"ground": 0.005393,
+"beam": 0.627843,
+"beamOpen": 1.019227,
+"shadedSum": 117.673766,
+"groundViewInteg": 0.1098940764299412,
+"groundViewExact": 0.1100365616096183,
+"beamElectrical": {
+"1": 0.313921,
+"2": 0.402076,
+"3": 0.40055
+}
+},
+{
+"name": "warsaw",
+"month": 10,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 0.750869,
+"sky": 0.296807,
+"ground": 0.005602,
+"beam": 0.448459,
+"beamOpen": 1.019227,
+"shadedSum": 156.909833,
+"groundViewInteg": 0.09724027866908669,
+"groundViewExact": 0.0974393652336447,
+"beamElectrical": {
+"1": 0.22423,
+"2": 0.191985,
+"3": 0.217752
+}
+},
+{
+"name": "warsaw",
+"month": 11,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 0.889401,
+"sky": 0.232173,
+"ground": 0.005353,
+"beam": 0.651875,
+"beamOpen": 0.808262,
+"shadedSum": 66.364462,
+"groundViewInteg": 0.12588440430602166,
+"groundViewExact": 0.12597028767861038,
+"beamElectrical": {
+"1": 0.325938,
+"2": 0.426522,
+"3": 0.470625
+}
+},
+{
+"name": "warsaw",
+"month": 11,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 0.613741,
+"sky": 0.21893,
+"ground": 0.003687,
+"beam": 0.391125,
+"beamOpen": 0.808262,
+"shadedSum": 130.618677,
+"groundViewInteg": 0.1098940764299412,
+"groundViewExact": 0.1100365616096183,
+"beamElectrical": {
+"1": 0.195563,
+"2": 0.22421,
+"3": 0.190483
+}
+},
+{
+"name": "warsaw",
+"month": 11,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 0.486116,
+"sky": 0.202911,
+"ground": 0.00383,
+"beam": 0.279375,
+"beamOpen": 0.808262,
+"shadedSum": 158.156198,
+"groundViewInteg": 0.09724027866908669,
+"groundViewExact": 0.0974393652336447,
+"beamElectrical": {
+"1": 0.139688,
+"2": 0.093125,
+"3": 0.125994
+}
+},
+{
+"name": "oslo",
+"month": 0,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 0.554766,
+"sky": 0.123811,
+"ground": 0.004048,
+"beam": 0.426907,
+"beamOpen": 0.900513,
+"shadedSum": 111.974444,
+"groundViewInteg": 0.16473475081960975,
+"groundViewExact": 0.1648125598617893,
+"beamElectrical": {
+"1": 0.213454,
+"2": 0.242725,
+"3": 0.20631
+}
+},
+{
+"name": "oslo",
+"month": 0,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 0.374496,
+"sky": 0.115512,
+"ground": 0.002839,
+"beam": 0.256144,
+"beamOpen": 0.900513,
+"shadedSum": 145.184666,
+"groundViewInteg": 0.14422211322476963,
+"groundViewExact": 0.14435061601757815,
+"beamElectrical": {
+"1": 0.128072,
+"2": 0.085381,
+"3": 0.096361
+}
+},
+{
+"name": "oslo",
+"month": 0,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 0.292181,
+"sky": 0.106195,
+"ground": 0.003026,
+"beam": 0.18296,
+"beamOpen": 0.900513,
+"shadedSum": 159.417619,
+"groundViewInteg": 0.12780552112965582,
+"groundViewExact": 0.12798433326281927,
+"beamElectrical": {
+"1": 0.09148,
+"2": 0.060987,
+"3": 0.04574
+}
+},
+{
+"name": "oslo",
+"month": 1,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 1.840839,
+"sky": 0.31098,
+"ground": 0.01035,
+"beam": 1.519508,
+"beamOpen": 1.700236,
+"shadedSum": 55.829152,
+"groundViewInteg": 0.16473475081960975,
+"groundViewExact": 0.1648125598617893,
+"beamElectrical": {
+"1": 1.113911,
+"2": 1.239817,
+"3": 1.295606
+}
+},
+{
+"name": "oslo",
+"month": 1,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 1.220078,
+"sky": 0.290136,
+"ground": 0.007131,
+"beam": 0.922811,
+"beamOpen": 1.700236,
+"shadedSum": 139.137637,
+"groundViewInteg": 0.14422211322476963,
+"groundViewExact": 0.14435061601757815,
+"beamElectrical": {
+"1": 0.461405,
+"2": 0.570967,
+"3": 0.455253
+}
+},
+{
+"name": "oslo",
+"month": 1,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 0.933484,
+"sky": 0.266734,
+"ground": 0.007599,
+"beam": 0.659151,
+"beamOpen": 1.700236,
+"shadedSum": 175.669741,
+"groundViewInteg": 0.12780552112965582,
+"groundViewExact": 0.12798433326281927,
+"beamElectrical": {
+"1": 0.329575,
+"2": 0.219717,
+"3": 0.313174
+}
+},
+{
+"name": "oslo",
+"month": 2,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 3.84895,
+"sky": 0.605647,
+"ground": 0.036417,
+"beam": 3.206885,
+"beamOpen": 3.21246,
+"shadedSum": 7.894546,
+"groundViewInteg": 0.16473475081960975,
+"groundViewExact": 0.1648125598617893,
+"beamElectrical": {
+"1": 3.200097,
+"2": 3.202022,
+"3": 3.202685
+}
+},
+{
+"name": "oslo",
+"month": 2,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 3.51172,
+"sky": 0.565052,
+"ground": 0.013887,
+"beam": 2.932782,
+"beamOpen": 3.21246,
+"shadedSum": 50.306398,
+"groundViewInteg": 0.14422211322476963,
+"groundViewExact": 0.14435061601757815,
+"beamElectrical": {
+"1": 1.466391,
+"2": 1.95377,
+"3": 2.195447
+}
+},
+{
+"name": "oslo",
+"month": 2,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 2.62912,
+"sky": 0.519476,
+"ground": 0.0148,
+"beam": 2.094844,
+"beamOpen": 3.21246,
+"shadedSum": 133.933141,
+"groundViewInteg": 0.12780552112965582,
+"groundViewExact": 0.12798433326281927,
+"beamElectrical": {
+"1": 1.047422,
+"2": 1.391154,
+"3": 1.274201
+}
+},
+{
+"name": "oslo",
+"month": 3,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.511601,
+"sky": 0.963344,
+"ground": 0.07786,
+"beam": 3.470397,
+"beamOpen": 3.470397,
+"shadedSum": 0.0,
+"groundViewInteg": 0.16473475081960975,
+"groundViewExact": 0.1648125598617893,
+"beamElectrical": {
+"1": 3.470397,
+"2": 3.470397,
+"3": 3.470397
+}
+},
+{
+"name": "oslo",
+"month": 3,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.411701,
+"sky": 0.898773,
+"ground": 0.04253,
+"beam": 3.470397,
+"beamOpen": 3.470397,
+"shadedSum": 0.0,
+"groundViewInteg": 0.14422211322476963,
+"groundViewExact": 0.14435061601757815,
+"beamElectrical": {
+"1": 3.470397,
+"2": 3.470397,
+"3": 3.470397
+}
+},
+{
+"name": "oslo",
+"month": 3,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.145246,
+"sky": 0.82628,
+"ground": 0.028822,
+"beam": 3.290145,
+"beamOpen": 3.470397,
+"shadedSum": 12.077504,
+"groundViewInteg": 0.12780552112965582,
+"groundViewExact": 0.12798433326281927,
+"beamElectrical": {
+"1": 2.035521,
+"2": 2.453729,
+"3": 2.662833
+}
+},
+{
+"name": "oslo",
+"month": 4,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.868439,
+"sky": 1.22547,
+"ground": 0.11435,
+"beam": 3.528619,
+"beamOpen": 3.528619,
+"shadedSum": 0.0,
+"groundViewInteg": 0.16473475081960975,
+"groundViewExact": 0.1648125598617893,
+"beamElectrical": {
+"1": 3.528619,
+"2": 3.528619,
+"3": 3.528619
+}
+},
+{
+"name": "oslo",
+"month": 4,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.744081,
+"sky": 1.143329,
+"ground": 0.072133,
+"beam": 3.528619,
+"beamOpen": 3.528619,
+"shadedSum": 0.0,
+"groundViewInteg": 0.14422211322476963,
+"groundViewExact": 0.14435061601757815,
+"beamElectrical": {
+"1": 3.528619,
+"2": 3.528619,
+"3": 3.528619
+}
+},
+{
+"name": "oslo",
+"month": 4,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.640571,
+"sky": 1.051111,
+"ground": 0.060842,
+"beam": 3.528619,
+"beamOpen": 3.528619,
+"shadedSum": 0.0,
+"groundViewInteg": 0.12780552112965582,
+"groundViewExact": 0.12798433326281927,
+"beamElectrical": {
+"1": 3.528619,
+"2": 3.528619,
+"3": 3.528619
+}
+},
+{
+"name": "oslo",
+"month": 5,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.083514,
+"sky": 1.383737,
+"ground": 0.134616,
+"beam": 3.565162,
+"beamOpen": 3.565162,
+"shadedSum": 0.0,
+"groundViewInteg": 0.16473475081960975,
+"groundViewExact": 0.1648125598617893,
+"beamElectrical": {
+"1": 3.565162,
+"2": 3.565162,
+"3": 3.565162
+}
+},
+{
+"name": "oslo",
+"month": 5,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.944479,
+"sky": 1.290988,
+"ground": 0.08833,
+"beam": 3.565162,
+"beamOpen": 3.565162,
+"shadedSum": 0.0,
+"groundViewInteg": 0.14422211322476963,
+"groundViewExact": 0.14435061601757815,
+"beamElectrical": {
+"1": 3.565162,
+"2": 3.565162,
+"3": 3.565162
+}
+},
+{
+"name": "oslo",
+"month": 5,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.832776,
+"sky": 1.186859,
+"ground": 0.080755,
+"beam": 3.565162,
+"beamOpen": 3.565162,
+"shadedSum": 0.0,
+"groundViewInteg": 0.12780552112965582,
+"groundViewExact": 0.12798433326281927,
+"beamElectrical": {
+"1": 3.565162,
+"2": 3.565162,
+"3": 3.565162
+}
+},
+{
+"name": "oslo",
+"month": 6,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.728931,
+"sky": 1.401167,
+"ground": 0.120145,
+"beam": 3.207618,
+"beamOpen": 3.207618,
+"shadedSum": 0.0,
+"groundViewInteg": 0.16473475081960975,
+"groundViewExact": 0.1648125598617893,
+"beamElectrical": {
+"1": 3.207618,
+"2": 3.207618,
+"3": 3.207618
+}
+},
+{
+"name": "oslo",
+"month": 6,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.592806,
+"sky": 1.30725,
+"ground": 0.077938,
+"beam": 3.207618,
+"beamOpen": 3.207618,
+"shadedSum": 0.0,
+"groundViewInteg": 0.14422211322476963,
+"groundViewExact": 0.14435061601757815,
+"beamElectrical": {
+"1": 3.207618,
+"2": 3.207618,
+"3": 3.207618
+}
+},
+{
+"name": "oslo",
+"month": 6,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.479281,
+"sky": 1.20181,
+"ground": 0.069852,
+"beam": 3.207618,
+"beamOpen": 3.207618,
+"shadedSum": 0.0,
+"groundViewInteg": 0.12780552112965582,
+"groundViewExact": 0.12798433326281927,
+"beamElectrical": {
+"1": 3.207618,
+"2": 3.207618,
+"3": 3.207618
+}
+},
+{
+"name": "oslo",
+"month": 7,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.316832,
+"sky": 1.146699,
+"ground": 0.088185,
+"beam": 3.081948,
+"beamOpen": 3.081948,
+"shadedSum": 0.0,
+"groundViewInteg": 0.16473475081960975,
+"groundViewExact": 0.1648125598617893,
+"beamElectrical": {
+"1": 3.081948,
+"2": 3.081948,
+"3": 3.081948
+}
+},
+{
+"name": "oslo",
+"month": 7,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.204437,
+"sky": 1.069838,
+"ground": 0.05265,
+"beam": 3.081948,
+"beamOpen": 3.081948,
+"shadedSum": 0.0,
+"groundViewInteg": 0.14422211322476963,
+"groundViewExact": 0.14435061601757815,
+"beamElectrical": {
+"1": 3.081948,
+"2": 3.081948,
+"3": 3.081948
+}
+},
+{
+"name": "oslo",
+"month": 7,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.101114,
+"sky": 0.983547,
+"ground": 0.039301,
+"beam": 3.078266,
+"beamOpen": 3.081948,
+"shadedSum": 0.255766,
+"groundViewInteg": 0.12780552112965582,
+"groundViewExact": 0.12798433326281927,
+"beamElectrical": {
+"1": 2.700424,
+"2": 2.826371,
+"3": 2.889345
+}
+},
+{
+"name": "oslo",
+"month": 8,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 3.83273,
+"sky": 0.733364,
+"ground": 0.049023,
+"beam": 3.050343,
+"beamOpen": 3.050343,
+"shadedSum": 0.0,
+"groundViewInteg": 0.16473475081960975,
+"groundViewExact": 0.1648125598617893,
+"beamElectrical": {
+"1": 3.050343,
+"2": 3.050343,
+"3": 3.050343
+}
+},
+{
+"name": "oslo",
+"month": 8,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 3.755692,
+"sky": 0.684208,
+"ground": 0.021141,
+"beam": 3.050343,
+"beamOpen": 3.050343,
+"shadedSum": 0.0,
+"groundViewInteg": 0.14422211322476963,
+"groundViewExact": 0.14435061601757815,
+"beamElectrical": {
+"1": 3.050343,
+"2": 3.050343,
+"3": 3.050343
+}
+},
+{
+"name": "oslo",
+"month": 8,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 3.033131,
+"sky": 0.629021,
+"ground": 0.018105,
+"beam": 2.386004,
+"beamOpen": 3.050343,
+"shadedSum": 64.615026,
+"groundViewInteg": 0.12780552112965582,
+"groundViewExact": 0.12798433326281927,
+"beamElectrical": {
+"1": 1.20486,
+"2": 1.598575,
+"3": 1.795432
+}
+},
+{
+"name": "oslo",
+"month": 9,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 2.561637,
+"sky": 0.361088,
+"ground": 0.014766,
+"beam": 2.185783,
+"beamOpen": 2.282845,
+"shadedSum": 36.934433,
+"groundViewInteg": 0.16473475081960975,
+"groundViewExact": 0.1648125598617893,
+"beamElectrical": {
+"1": 2.026712,
+"2": 2.07374,
+"3": 2.093315
+}
+},
+{
+"name": "oslo",
+"month": 9,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 1.836328,
+"sky": 0.336885,
+"ground": 0.00828,
+"beam": 1.491163,
+"beamOpen": 2.282845,
+"shadedSum": 122.895126,
+"groundViewInteg": 0.14422211322476963,
+"groundViewExact": 0.14435061601757815,
+"beamElectrical": {
+"1": 0.745582,
+"2": 0.970915,
+"3": 1.011259
+}
+},
+{
+"name": "oslo",
+"month": 9,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 1.383653,
+"sky": 0.309713,
+"ground": 0.008824,
+"beam": 1.065117,
+"beamOpen": 2.282845,
+"shadedSum": 171.496519,
+"groundViewInteg": 0.12780552112965582,
+"groundViewExact": 0.12798433326281927,
+"beamElectrical": {
+"1": 0.532558,
+"2": 0.545331,
+"3": 0.523734
+}
+},
+{
+"name": "oslo",
+"month": 10,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 0.88752,
+"sky": 0.154651,
+"ground": 0.005056,
+"beam": 0.727813,
+"beamOpen": 1.259899,
+"shadedSum": 103.613819,
+"groundViewInteg": 0.16473475081960975,
+"groundViewExact": 0.1648125598617893,
+"beamElectrical": {
+"1": 0.363907,
+"2": 0.453599,
+"3": 0.449058
+}
+},
+{
+"name": "oslo",
+"month": 10,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 0.584519,
+"sky": 0.144285,
+"ground": 0.003546,
+"beam": 0.436688,
+"beamOpen": 1.259899,
+"shadedSum": 148.168292,
+"groundViewInteg": 0.14422211322476963,
+"groundViewExact": 0.14435061601757815,
+"beamElectrical": {
+"1": 0.218344,
+"2": 0.145563,
+"3": 0.197172
+}
+},
+{
+"name": "oslo",
+"month": 10,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 0.448346,
+"sky": 0.132647,
+"ground": 0.003779,
+"beam": 0.31192,
+"beamOpen": 1.259899,
+"shadedSum": 167.263065,
+"groundViewInteg": 0.12780552112965582,
+"groundViewExact": 0.12798433326281927,
+"beamElectrical": {
+"1": 0.15596,
+"2": 0.103973,
+"3": 0.07798
+}
+},
+{
+"name": "oslo",
+"month": 11,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 0.338876,
+"sky": 0.088343,
+"ground": 0.002888,
+"beam": 0.247645,
+"beamOpen": 0.684011,
+"shadedSum": 114.866228,
+"groundViewInteg": 0.16473475081960975,
+"groundViewExact": 0.1648125598617893,
+"beamElectrical": {
+"1": 0.123823,
+"2": 0.082548,
+"3": 0.113155
+}
+},
+{
+"name": "oslo",
+"month": 11,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 0.233034,
+"sky": 0.082421,
+"ground": 0.002026,
+"beam": 0.148587,
+"beamOpen": 0.684011,
+"shadedSum": 137.319737,
+"groundViewInteg": 0.14422211322476963,
+"groundViewExact": 0.14435061601757815,
+"beamElectrical": {
+"1": 0.074294,
+"2": 0.049529,
+"3": 0.037147
+}
+},
+{
+"name": "oslo",
+"month": 11,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 0.184066,
+"sky": 0.075773,
+"ground": 0.002159,
+"beam": 0.106134,
+"beamOpen": 0.684011,
+"shadedSum": 146.942669,
+"groundViewInteg": 0.12780552112965582,
+"groundViewExact": 0.12798433326281927,
+"beamElectrical": {
+"1": 0.053067,
+"2": 0.035378,
+"3": 0.026533
+}
+},
+{
+"name": "cairo",
+"month": 0,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.814452,
+"sky": 0.879178,
+"ground": 0.0169,
+"beam": 3.918374,
+"beamOpen": 3.945846,
+"shadedSum": 10.88314,
+"groundViewInteg": 0.04221269627829205,
+"groundViewExact": 0.04233414763276646,
+"beamElectrical": {
+"1": 3.895246,
+"2": 3.900803,
+"3": 3.903024
+}
+},
+{
+"name": "cairo",
+"month": 0,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.733233,
+"sky": 0.856598,
+"ground": 0.007849,
+"beam": 3.868786,
+"beamOpen": 3.945846,
+"shadedSum": 23.795275,
+"groundViewInteg": 0.03657854007989769,
+"groundViewExact": 0.03678213372438825,
+"beamElectrical": {
+"1": 3.762919,
+"2": 3.792838,
+"3": 3.805094
+}
+},
+{
+"name": "cairo",
+"month": 0,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.398136,
+"sky": 0.820118,
+"ground": 0.003432,
+"beam": 3.574587,
+"beamOpen": 3.945846,
+"shadedSum": 56.572874,
+"groundViewInteg": 0.03220467915734204,
+"groundViewExact": 0.03249160650064997,
+"beamElectrical": {
+"1": 1.787293,
+"2": 2.372866,
+"3": 2.65174
+}
+},
+{
+"name": "cairo",
+"month": 1,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.3217,
+"sky": 1.127913,
+"ground": 0.022279,
+"beam": 4.171508,
+"beamOpen": 4.180376,
+"shadedSum": 5.943762,
+"groundViewInteg": 0.04221269627829205,
+"groundViewExact": 0.04233414763276646,
+"beamElectrical": {
+"1": 4.164559,
+"2": 4.165983,
+"3": 4.16656
+}
+},
+{
+"name": "cairo",
+"month": 1,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.26615,
+"sky": 1.098945,
+"ground": 0.011665,
+"beam": 4.155539,
+"beamOpen": 4.180376,
+"shadedSum": 13.399011,
+"groundViewInteg": 0.03657854007989769,
+"groundViewExact": 0.03678213372438825,
+"beamElectrical": {
+"1": 4.123714,
+"2": 4.132891,
+"3": 4.135779
+}
+},
+{
+"name": "cairo",
+"month": 1,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.146277,
+"sky": 1.052144,
+"ground": 0.005973,
+"beam": 4.088159,
+"beamOpen": 4.180376,
+"shadedSum": 29.61882,
+"groundViewInteg": 0.03220467915734204,
+"groundViewExact": 0.03249160650064997,
+"beamElectrical": {
+"1": 3.780609,
+"2": 3.879844,
+"3": 3.925661
+}
+},
+{
+"name": "cairo",
+"month": 2,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.291623,
+"sky": 1.257077,
+"ground": 0.03094,
+"beam": 5.003605,
+"beamOpen": 5.004126,
+"shadedSum": 1.719746,
+"groundViewInteg": 0.04221269627829205,
+"groundViewExact": 0.04233414763276646,
+"beamElectrical": {
+"1": 5.003168,
+"2": 5.003272,
+"3": 5.003324
+}
+},
+{
+"name": "cairo",
+"month": 2,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.245517,
+"sky": 1.224792,
+"ground": 0.017714,
+"beam": 5.003011,
+"beamOpen": 5.004126,
+"shadedSum": 3.089914,
+"groundViewInteg": 0.03657854007989769,
+"groundViewExact": 0.03678213372438825,
+"beamElectrical": {
+"1": 5.001723,
+"2": 5.002127,
+"3": 5.002217
+}
+},
+{
+"name": "cairo",
+"month": 2,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.185271,
+"sky": 1.172631,
+"ground": 0.01167,
+"beam": 5.00097,
+"beamOpen": 5.004126,
+"shadedSum": 5.888374,
+"groundViewInteg": 0.03220467915734204,
+"groundViewExact": 0.03249160650064997,
+"beamElectrical": {
+"1": 4.992925,
+"2": 4.995482,
+"3": 4.996692
+}
+},
+{
+"name": "cairo",
+"month": 3,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.627231,
+"sky": 1.549234,
+"ground": 0.038839,
+"beam": 5.039159,
+"beamOpen": 5.039159,
+"shadedSum": 0.0,
+"groundViewInteg": 0.04221269627829205,
+"groundViewExact": 0.04233414763276646,
+"beamElectrical": {
+"1": 5.039159,
+"2": 5.039159,
+"3": 5.039159
+}
+},
+{
+"name": "cairo",
+"month": 3,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.572688,
+"sky": 1.509446,
+"ground": 0.024083,
+"beam": 5.039159,
+"beamOpen": 5.039159,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03657854007989769,
+"groundViewExact": 0.03678213372438825,
+"beamElectrical": {
+"1": 5.039159,
+"2": 5.039159,
+"3": 5.039159
+}
+},
+{
+"name": "cairo",
+"month": 3,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.50383,
+"sky": 1.445162,
+"ground": 0.019509,
+"beam": 5.039159,
+"beamOpen": 5.039159,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03220467915734204,
+"groundViewExact": 0.03249160650064997,
+"beamElectrical": {
+"1": 5.039159,
+"2": 5.039159,
+"3": 5.039159
+}
+},
+{
+"name": "cairo",
+"month": 4,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.837289,
+"sky": 1.387087,
+"ground": 0.045363,
+"beam": 5.404838,
+"beamOpen": 5.404838,
+"shadedSum": 0.0,
+"groundViewInteg": 0.04221269627829205,
+"groundViewExact": 0.04233414763276646,
+"beamElectrical": {
+"1": 5.404838,
+"2": 5.404838,
+"3": 5.404838
+}
+},
+{
+"name": "cairo",
+"month": 4,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.785704,
+"sky": 1.351464,
+"ground": 0.029403,
+"beam": 5.404838,
+"beamOpen": 5.404838,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03657854007989769,
+"groundViewExact": 0.03678213372438825,
+"beamElectrical": {
+"1": 5.404838,
+"2": 5.404838,
+"3": 5.404838
+}
+},
+{
+"name": "cairo",
+"month": 4,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.724812,
+"sky": 1.293908,
+"ground": 0.026066,
+"beam": 5.404838,
+"beamOpen": 5.404838,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03220467915734204,
+"groundViewExact": 0.03249160650064997,
+"beamElectrical": {
+"1": 5.404838,
+"2": 5.404838,
+"3": 5.404838
+}
+},
+{
+"name": "cairo",
+"month": 5,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.995182,
+"sky": 1.109199,
+"ground": 0.049502,
+"beam": 5.836481,
+"beamOpen": 5.836481,
+"shadedSum": 0.0,
+"groundViewInteg": 0.04221269627829205,
+"groundViewExact": 0.04233414763276646,
+"beamElectrical": {
+"1": 5.836481,
+"2": 5.836481,
+"3": 5.836481
+}
+},
+{
+"name": "cairo",
+"month": 5,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.949915,
+"sky": 1.080712,
+"ground": 0.032722,
+"beam": 5.836481,
+"beamOpen": 5.836481,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03657854007989769,
+"groundViewExact": 0.03678213372438825,
+"beamElectrical": {
+"1": 5.836481,
+"2": 5.836481,
+"3": 5.836481
+}
+},
+{
+"name": "cairo",
+"month": 5,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.901213,
+"sky": 1.034687,
+"ground": 0.030045,
+"beam": 5.836481,
+"beamOpen": 5.836481,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03220467915734204,
+"groundViewExact": 0.03249160650064997,
+"beamElectrical": {
+"1": 5.836481,
+"2": 5.836481,
+"3": 5.836481
+}
+},
+{
+"name": "cairo",
+"month": 6,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.957473,
+"sky": 1.057554,
+"ground": 0.047933,
+"beam": 5.851986,
+"beamOpen": 5.851986,
+"shadedSum": 0.0,
+"groundViewInteg": 0.04221269627829205,
+"groundViewExact": 0.04233414763276646,
+"beamElectrical": {
+"1": 5.851986,
+"2": 5.851986,
+"3": 5.851986
+}
+},
+{
+"name": "cairo",
+"month": 6,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.913804,
+"sky": 1.030393,
+"ground": 0.031425,
+"beam": 5.851986,
+"beamOpen": 5.851986,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03657854007989769,
+"groundViewExact": 0.03678213372438825,
+"beamElectrical": {
+"1": 5.851986,
+"2": 5.851986,
+"3": 5.851986
+}
+},
+{
+"name": "cairo",
+"month": 6,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.866896,
+"sky": 0.986511,
+"ground": 0.028398,
+"beam": 5.851986,
+"beamOpen": 5.851986,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03220467915734204,
+"groundViewExact": 0.03249160650064997,
+"beamElectrical": {
+"1": 5.851986,
+"2": 5.851986,
+"3": 5.851986
+}
+},
+{
+"name": "cairo",
+"month": 7,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.927429,
+"sky": 1.1949,
+"ground": 0.042705,
+"beam": 5.689824,
+"beamOpen": 5.689824,
+"shadedSum": 0.0,
+"groundViewInteg": 0.04221269627829205,
+"groundViewExact": 0.04233414763276646,
+"beamElectrical": {
+"1": 5.689824,
+"2": 5.689824,
+"3": 5.689824
+}
+},
+{
+"name": "cairo",
+"month": 7,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.881008,
+"sky": 1.164212,
+"ground": 0.026972,
+"beam": 5.689824,
+"beamOpen": 5.689824,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03657854007989769,
+"groundViewExact": 0.03678213372438825,
+"beamElectrical": {
+"1": 5.689824,
+"2": 5.689824,
+"3": 5.689824
+}
+},
+{
+"name": "cairo",
+"month": 7,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.827093,
+"sky": 1.114631,
+"ground": 0.022638,
+"beam": 5.689824,
+"beamOpen": 5.689824,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03220467915734204,
+"groundViewExact": 0.03249160650064997,
+"beamElectrical": {
+"1": 5.689824,
+"2": 5.689824,
+"3": 5.689824
+}
+},
+{
+"name": "cairo",
+"month": 8,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.899669,
+"sky": 0.915452,
+"ground": 0.035694,
+"beam": 5.948523,
+"beamOpen": 5.948523,
+"shadedSum": 0.0,
+"groundViewInteg": 0.04221269627829205,
+"groundViewExact": 0.04233414763276646,
+"beamElectrical": {
+"1": 5.948523,
+"2": 5.948523,
+"3": 5.948523
+}
+},
+{
+"name": "cairo",
+"month": 8,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.861396,
+"sky": 0.891941,
+"ground": 0.020931,
+"beam": 5.948523,
+"beamOpen": 5.948523,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03657854007989769,
+"groundViewExact": 0.03678213372438825,
+"beamElectrical": {
+"1": 5.948523,
+"2": 5.948523,
+"3": 5.948523
+}
+},
+{
+"name": "cairo",
+"month": 8,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.817119,
+"sky": 0.853956,
+"ground": 0.01464,
+"beam": 5.948523,
+"beamOpen": 5.948523,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03220467915734204,
+"groundViewExact": 0.03249160650064997,
+"beamElectrical": {
+"1": 5.948523,
+"2": 5.948523,
+"3": 5.948523
+}
+},
+{
+"name": "cairo",
+"month": 9,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.217852,
+"sky": 0.862825,
+"ground": 0.026292,
+"beam": 5.328734,
+"beamOpen": 5.334975,
+"shadedSum": 4.114655,
+"groundViewInteg": 0.04221269627829205,
+"groundViewExact": 0.04233414763276646,
+"beamElectrical": {
+"1": 5.32367,
+"2": 5.324748,
+"3": 5.325102
+}
+},
+{
+"name": "cairo",
+"month": 9,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.171831,
+"sky": 0.840666,
+"ground": 0.013808,
+"beam": 5.317357,
+"beamOpen": 5.334975,
+"shadedSum": 9.533913,
+"groundViewInteg": 0.03657854007989769,
+"groundViewExact": 0.03678213372438825,
+"beamElectrical": {
+"1": 5.294045,
+"2": 5.300494,
+"3": 5.303264
+}
+},
+{
+"name": "cairo",
+"month": 9,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.085256,
+"sky": 0.804864,
+"ground": 0.006835,
+"beam": 5.273556,
+"beamOpen": 5.334975,
+"shadedSum": 21.092883,
+"groundViewInteg": 0.03220467915734204,
+"groundViewExact": 0.03249160650064997,
+"beamElectrical": {
+"1": 5.084068,
+"2": 5.144447,
+"3": 5.172303
+}
+},
+{
+"name": "cairo",
+"month": 10,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.229039,
+"sky": 0.818158,
+"ground": 0.018647,
+"beam": 4.392234,
+"beamOpen": 4.418564,
+"shadedSum": 10.342376,
+"groundViewInteg": 0.04221269627829205,
+"groundViewExact": 0.04233414763276646,
+"beamElectrical": {
+"1": 4.371019,
+"2": 4.375936,
+"3": 4.37776
+}
+},
+{
+"name": "cairo",
+"month": 10,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.154278,
+"sky": 0.797145,
+"ground": 0.008735,
+"beam": 4.348397,
+"beamOpen": 4.418564,
+"shadedSum": 21.763655,
+"groundViewInteg": 0.03657854007989769,
+"groundViewExact": 0.03678213372438825,
+"beamElectrical": {
+"1": 4.258471,
+"2": 4.283848,
+"3": 4.293632
+}
+},
+{
+"name": "cairo",
+"month": 10,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.894694,
+"sky": 0.763197,
+"ground": 0.003275,
+"beam": 4.128222,
+"beamOpen": 4.418564,
+"shadedSum": 48.727242,
+"groundViewInteg": 0.03220467915734204,
+"groundViewExact": 0.03249160650064997,
+"beamElectrical": {
+"1": 2.842751,
+"2": 3.261501,
+"3": 3.459952
+}
+},
+{
+"name": "cairo",
+"month": 11,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.624011,
+"sky": 0.793241,
+"ground": 0.015287,
+"beam": 3.815483,
+"beamOpen": 3.849837,
+"shadedSum": 12.114685,
+"groundViewInteg": 0.04221269627829205,
+"groundViewExact": 0.04233414763276646,
+"beamElectrical": {
+"1": 3.788458,
+"2": 3.794301,
+"3": 3.797118
+}
+},
+{
+"name": "cairo",
+"month": 11,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.531429,
+"sky": 0.772869,
+"ground": 0.006775,
+"beam": 3.751785,
+"beamOpen": 3.849837,
+"shadedSum": 26.727455,
+"groundViewInteg": 0.03657854007989769,
+"groundViewExact": 0.03678213372438825,
+"beamElectrical": {
+"1": 3.618225,
+"2": 3.65618,
+"3": 3.671434
+}
+},
+{
+"name": "cairo",
+"month": 11,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.094846,
+"sky": 0.739954,
+"ground": 0.003096,
+"beam": 3.351796,
+"beamOpen": 3.849837,
+"shadedSum": 65.594952,
+"groundViewInteg": 0.03220467915734204,
+"groundViewExact": 0.03249160650064997,
+"beamElectrical": {
+"1": 1.675898,
+"2": 2.221494,
+"3": 2.477948
+}
+},
+{
+"name": "sydney",
+"month": 0,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.863367,
+"sky": 1.431623,
+"ground": 0.048988,
+"beam": 4.382756,
+"beamOpen": 4.382756,
+"shadedSum": 0.0,
+"groundViewInteg": 0.05204159075262016,
+"groundViewExact": 0.052156451332705786,
+"beamElectrical": {
+"1": 4.382756,
+"2": 4.382756,
+"3": 4.382756
+}
+},
+{
+"name": "sydney",
+"month": 0,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.802909,
+"sky": 1.388114,
+"ground": 0.03204,
+"beam": 4.382756,
+"beamOpen": 4.382756,
+"shadedSum": 0.0,
+"groundViewInteg": 0.0451512221791639,
+"groundViewExact": 0.04534354441188315,
+"beamElectrical": {
+"1": 4.382756,
+"2": 4.382756,
+"3": 4.382756
+}
+},
+{
+"name": "sydney",
+"month": 0,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.733033,
+"sky": 1.321299,
+"ground": 0.028979,
+"beam": 4.382756,
+"beamOpen": 4.382756,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03979447639322764,
+"groundViewExact": 0.040065268302906805,
+"beamElectrical": {
+"1": 4.382756,
+"2": 4.382756,
+"3": 4.382756
+}
+},
+{
+"name": "sydney",
+"month": 1,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.553458,
+"sky": 1.367204,
+"ground": 0.041415,
+"beam": 4.144839,
+"beamOpen": 4.144839,
+"shadedSum": 0.0,
+"groundViewInteg": 0.05204159075262016,
+"groundViewExact": 0.052156451332705786,
+"beamElectrical": {
+"1": 4.144839,
+"2": 4.144839,
+"3": 4.144839
+}
+},
+{
+"name": "sydney",
+"month": 1,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.496542,
+"sky": 1.325653,
+"ground": 0.026049,
+"beam": 4.144839,
+"beamOpen": 4.144839,
+"shadedSum": 0.0,
+"groundViewInteg": 0.0451512221791639,
+"groundViewExact": 0.04534354441188315,
+"beamElectrical": {
+"1": 4.144839,
+"2": 4.144839,
+"3": 4.144839
+}
+},
+{
+"name": "sydney",
+"month": 1,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.428478,
+"sky": 1.261844,
+"ground": 0.021795,
+"beam": 4.144839,
+"beamOpen": 4.144839,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03979447639322764,
+"groundViewExact": 0.040065268302906805,
+"beamElectrical": {
+"1": 4.144839,
+"2": 4.144839,
+"3": 4.144839
+}
+},
+{
+"name": "sydney",
+"month": 2,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.29504,
+"sky": 1.14847,
+"ground": 0.033466,
+"beam": 4.113104,
+"beamOpen": 4.113104,
+"shadedSum": 0.0,
+"groundViewInteg": 0.05204159075262016,
+"groundViewExact": 0.052156451332705786,
+"beamElectrical": {
+"1": 4.113104,
+"2": 4.113104,
+"3": 4.113104
+}
+},
+{
+"name": "sydney",
+"month": 2,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.24628,
+"sky": 1.113567,
+"ground": 0.019609,
+"beam": 4.113104,
+"beamOpen": 4.113104,
+"shadedSum": 0.0,
+"groundViewInteg": 0.0451512221791639,
+"groundViewExact": 0.04534354441188315,
+"beamElectrical": {
+"1": 4.113104,
+"2": 4.113104,
+"3": 4.113104
+}
+},
+{
+"name": "sydney",
+"month": 2,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.186881,
+"sky": 1.059967,
+"ground": 0.01381,
+"beam": 4.113104,
+"beamOpen": 4.113104,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03979447639322764,
+"groundViewExact": 0.040065268302906805,
+"beamElectrical": {
+"1": 4.113104,
+"2": 4.113104,
+"3": 4.113104
+}
+},
+{
+"name": "sydney",
+"month": 3,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.891901,
+"sky": 0.847667,
+"ground": 0.0244,
+"beam": 4.019834,
+"beamOpen": 4.027214,
+"shadedSum": 6.117536,
+"groundViewInteg": 0.05204159075262016,
+"groundViewExact": 0.052156451332705786,
+"beamElectrical": {
+"1": 4.014076,
+"2": 4.015387,
+"3": 4.015914
+}
+},
+{
+"name": "sydney",
+"month": 3,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.842147,
+"sky": 0.821905,
+"ground": 0.01249,
+"beam": 4.007752,
+"beamOpen": 4.027214,
+"shadedSum": 12.835854,
+"groundViewInteg": 0.0451512221791639,
+"groundViewExact": 0.04534354441188315,
+"beamElectrical": {
+"1": 3.982209,
+"2": 3.989602,
+"3": 3.992413
+}
+},
+{
+"name": "sydney",
+"month": 3,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.735786,
+"sky": 0.782344,
+"ground": 0.005753,
+"beam": 3.947689,
+"beamOpen": 4.027214,
+"shadedSum": 28.810142,
+"groundViewInteg": 0.03979447639322764,
+"groundViewExact": 0.040065268302906805,
+"beamElectrical": {
+"1": 3.635205,
+"2": 3.736562,
+"3": 3.78465
+}
+},
+{
+"name": "sydney",
+"month": 4,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.437008,
+"sky": 0.598282,
+"ground": 0.017111,
+"beam": 3.821615,
+"beamOpen": 3.852856,
+"shadedSum": 11.526623,
+"groundViewInteg": 0.05204159075262016,
+"groundViewExact": 0.052156451332705786,
+"beamElectrical": {
+"1": 3.794554,
+"2": 3.801326,
+"3": 3.803143
+}
+},
+{
+"name": "sydney",
+"month": 4,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.347525,
+"sky": 0.580099,
+"ground": 0.007181,
+"beam": 3.760245,
+"beamOpen": 3.852856,
+"shadedSum": 26.114124,
+"groundViewInteg": 0.0451512221791639,
+"groundViewExact": 0.04534354441188315,
+"beamElectrical": {
+"1": 3.621492,
+"2": 3.662303,
+"3": 3.678723
+}
+},
+{
+"name": "sydney",
+"month": 4,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 3.871427,
+"sky": 0.552177,
+"ground": 0.003032,
+"beam": 3.316219,
+"beamOpen": 3.852856,
+"shadedSum": 68.286877,
+"groundViewInteg": 0.03979447639322764,
+"groundViewExact": 0.040065268302906805,
+"beamElectrical": {
+"1": 1.65811,
+"2": 2.197822,
+"3": 2.452263
+}
+},
+{
+"name": "sydney",
+"month": 5,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 3.667685,
+"sky": 0.587948,
+"ground": 0.013015,
+"beam": 3.066722,
+"beamOpen": 3.107269,
+"shadedSum": 14.509441,
+"groundViewInteg": 0.05204159075262016,
+"groundViewExact": 0.052156451332705786,
+"beamElectrical": {
+"1": 3.029689,
+"2": 3.038373,
+"3": 3.041693
+}
+},
+{
+"name": "sydney",
+"month": 5,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 3.554896,
+"sky": 0.57008,
+"ground": 0.005124,
+"beam": 2.979692,
+"beamOpen": 3.107269,
+"shadedSum": 33.678811,
+"groundViewInteg": 0.0451512221791639,
+"groundViewExact": 0.04534354441188315,
+"beamElectrical": {
+"1": 2.779437,
+"2": 2.838588,
+"3": 2.862124
+}
+},
+{
+"name": "sydney",
+"month": 5,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 2.987668,
+"sky": 0.54264,
+"ground": 0.002979,
+"beam": 2.442049,
+"beamOpen": 3.107269,
+"shadedSum": 86.089043,
+"groundViewInteg": 0.03979447639322764,
+"groundViewExact": 0.040065268302906805,
+"beamElectrical": {
+"1": 1.221025,
+"2": 1.610425,
+"3": 1.780875
+}
+},
+{
+"name": "sydney",
+"month": 6,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.323097,
+"sky": 0.531116,
+"ground": 0.015306,
+"beam": 3.776675,
+"beamOpen": 3.817707,
+"shadedSum": 12.819133,
+"groundViewInteg": 0.05204159075262016,
+"groundViewExact": 0.052156451332705786,
+"beamElectrical": {
+"1": 3.73944,
+"2": 3.7483,
+"3": 3.751457
+}
+},
+{
+"name": "sydney",
+"month": 6,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.212221,
+"sky": 0.514975,
+"ground": 0.00592,
+"beam": 3.691326,
+"beamOpen": 3.817707,
+"shadedSum": 29.839415,
+"groundViewInteg": 0.0451512221791639,
+"groundViewExact": 0.04534354441188315,
+"beamElectrical": {
+"1": 3.499464,
+"2": 3.555084,
+"3": 3.577377
+}
+},
+{
+"name": "sydney",
+"month": 6,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 3.617206,
+"sky": 0.490187,
+"ground": 0.002691,
+"beam": 3.124327,
+"beamOpen": 3.817707,
+"shadedSum": 78.188273,
+"groundViewInteg": 0.03979447639322764,
+"groundViewExact": 0.040065268302906805,
+"beamElectrical": {
+"1": 1.562164,
+"2": 2.0661,
+"3": 2.294181
+}
+},
+{
+"name": "sydney",
+"month": 7,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.087392,
+"sky": 0.649637,
+"ground": 0.022292,
+"beam": 4.415463,
+"beamOpen": 4.432377,
+"shadedSum": 8.028374,
+"groundViewInteg": 0.05204159075262016,
+"groundViewExact": 0.052156451332705786,
+"beamElectrical": {
+"1": 4.400215,
+"2": 4.403712,
+"3": 4.405678
+}
+},
+{
+"name": "sydney",
+"month": 7,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.024597,
+"sky": 0.629894,
+"ground": 0.010377,
+"beam": 4.384326,
+"beamOpen": 4.432377,
+"shadedSum": 17.918883,
+"groundViewInteg": 0.0451512221791639,
+"groundViewExact": 0.04534354441188315,
+"beamElectrical": {
+"1": 4.317969,
+"2": 4.33714,
+"3": 4.344874
+}
+},
+{
+"name": "sydney",
+"month": 7,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.808496,
+"sky": 0.599574,
+"ground": 0.003449,
+"beam": 4.205473,
+"beamOpen": 4.432377,
+"shadedSum": 42.927618,
+"groundViewInteg": 0.03979447639322764,
+"groundViewExact": 0.040065268302906805,
+"beamElectrical": {
+"1": 3.054572,
+"2": 3.431874,
+"3": 3.611756
+}
+},
+{
+"name": "sydney",
+"month": 8,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.723016,
+"sky": 0.830528,
+"ground": 0.032294,
+"beam": 4.860195,
+"beamOpen": 4.860963,
+"shadedSum": 2.422073,
+"groundViewInteg": 0.05204159075262016,
+"groundViewExact": 0.052156451332705786,
+"beamElectrical": {
+"1": 4.859875,
+"2": 4.859977,
+"3": 4.860028
+}
+},
+{
+"name": "sydney",
+"month": 8,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.682576,
+"sky": 0.805287,
+"ground": 0.017799,
+"beam": 4.85949,
+"beamOpen": 4.860963,
+"shadedSum": 3.859288,
+"groundViewInteg": 0.0451512221791639,
+"groundViewExact": 0.04534354441188315,
+"beamElectrical": {
+"1": 4.857605,
+"2": 4.858105,
+"3": 4.85845
+}
+},
+{
+"name": "sydney",
+"month": 8,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.633179,
+"sky": 0.766525,
+"ground": 0.010297,
+"beam": 4.856356,
+"beamOpen": 4.860963,
+"shadedSum": 7.386844,
+"groundViewInteg": 0.03979447639322764,
+"groundViewExact": 0.040065268302906805,
+"beamElectrical": {
+"1": 4.841631,
+"2": 4.846448,
+"3": 4.848522
+}
+},
+{
+"name": "sydney",
+"month": 9,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.794128,
+"sky": 1.127417,
+"ground": 0.040814,
+"beam": 4.625897,
+"beamOpen": 4.625897,
+"shadedSum": 0.0,
+"groundViewInteg": 0.05204159075262016,
+"groundViewExact": 0.052156451332705786,
+"beamElectrical": {
+"1": 4.625897,
+"2": 4.625897,
+"3": 4.625897
+}
+},
+{
+"name": "sydney",
+"month": 9,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.744134,
+"sky": 1.093154,
+"ground": 0.025084,
+"beam": 4.625897,
+"beamOpen": 4.625897,
+"shadedSum": 0.0,
+"groundViewInteg": 0.0451512221791639,
+"groundViewExact": 0.04534354441188315,
+"beamElectrical": {
+"1": 4.625897,
+"2": 4.625897,
+"3": 4.625897
+}
+},
+{
+"name": "sydney",
+"month": 9,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.686288,
+"sky": 1.040536,
+"ground": 0.019855,
+"beam": 4.625897,
+"beamOpen": 4.625897,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03979447639322764,
+"groundViewExact": 0.040065268302906805,
+"beamElectrical": {
+"1": 4.625897,
+"2": 4.625897,
+"3": 4.625897
+}
+},
+{
+"name": "sydney",
+"month": 10,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.727836,
+"sky": 1.452695,
+"ground": 0.046488,
+"beam": 4.228653,
+"beamOpen": 4.228653,
+"shadedSum": 0.0,
+"groundViewInteg": 0.05204159075262016,
+"groundViewExact": 0.052156451332705786,
+"beamElectrical": {
+"1": 4.228653,
+"2": 4.228653,
+"3": 4.228653
+}
+},
+{
+"name": "sydney",
+"month": 10,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.667325,
+"sky": 1.408546,
+"ground": 0.030126,
+"beam": 4.228653,
+"beamOpen": 4.228653,
+"shadedSum": 0.0,
+"groundViewInteg": 0.0451512221791639,
+"groundViewExact": 0.04534354441188315,
+"beamElectrical": {
+"1": 4.228653,
+"2": 4.228653,
+"3": 4.228653
+}
+},
+{
+"name": "sydney",
+"month": 10,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.596189,
+"sky": 1.340747,
+"ground": 0.026789,
+"beam": 4.228653,
+"beamOpen": 4.228653,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03979447639322764,
+"groundViewExact": 0.040065268302906805,
+"beamElectrical": {
+"1": 4.228653,
+"2": 4.228653,
+"3": 4.228653
+}
+},
+{
+"name": "sydney",
+"month": 11,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.798387,
+"sky": 1.512204,
+"ground": 0.049862,
+"beam": 4.236321,
+"beamOpen": 4.236321,
+"shadedSum": 0.0,
+"groundViewInteg": 0.05204159075262016,
+"groundViewExact": 0.052156451332705786,
+"beamElectrical": {
+"1": 4.236321,
+"2": 4.236321,
+"3": 4.236321
+}
+},
+{
+"name": "sydney",
+"month": 11,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.735478,
+"sky": 1.466246,
+"ground": 0.03291,
+"beam": 4.236321,
+"beamOpen": 4.236321,
+"shadedSum": 0.0,
+"groundViewInteg": 0.0451512221791639,
+"groundViewExact": 0.04534354441188315,
+"beamElectrical": {
+"1": 4.236321,
+"2": 4.236321,
+"3": 4.236321
+}
+},
+{
+"name": "sydney",
+"month": 11,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.662299,
+"sky": 1.39567,
+"ground": 0.030308,
+"beam": 4.236321,
+"beamOpen": 4.236321,
+"shadedSum": 0.0,
+"groundViewInteg": 0.03979447639322764,
+"groundViewExact": 0.040065268302906805,
+"beamElectrical": {
+"1": 4.236321,
+"2": 4.236321,
+"3": 4.236321
+}
+},
+{
+"name": "madrid",
+"month": 0,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 3.709898,
+"sky": 0.51293,
+"ground": 0.014873,
+"beam": 3.182095,
+"beamOpen": 3.256314,
+"shadedSum": 20.881402,
+"groundViewInteg": 0.07464120669370322,
+"groundViewExact": 0.0747442409851756,
+"beamElectrical": {
+"1": 3.115006,
+"2": 3.132425,
+"3": 3.137397
+}
+},
+{
+"name": "madrid",
+"month": 0,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 3.478216,
+"sky": 0.492425,
+"ground": 0.0047,
+"beam": 2.981091,
+"beamOpen": 3.256314,
+"shadedSum": 50.480026,
+"groundViewInteg": 0.06490043524177191,
+"groundViewExact": 0.06507247765798087,
+"beamElectrical": {
+"1": 2.392496,
+"2": 2.57383,
+"3": 2.653525
+}
+},
+{
+"name": "madrid",
+"month": 0,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 2.652085,
+"sky": 0.463763,
+"ground": 0.004137,
+"beam": 2.184184,
+"beamOpen": 3.256314,
+"shadedSum": 114.201164,
+"groundViewInteg": 0.05729280935182213,
+"groundViewExact": 0.05753450364074654,
+"beamElectrical": {
+"1": 1.092092,
+"2": 1.42121,
+"3": 1.510827
+}
+},
+{
+"name": "madrid",
+"month": 1,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.578897,
+"sky": 0.691052,
+"ground": 0.024866,
+"beam": 3.862979,
+"beamOpen": 3.889096,
+"shadedSum": 11.526233,
+"groundViewInteg": 0.07464120669370322,
+"groundViewExact": 0.0747442409851756,
+"beamElectrical": {
+"1": 3.839742,
+"2": 3.845659,
+"3": 3.847258
+}
+},
+{
+"name": "madrid",
+"month": 1,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.477879,
+"sky": 0.663427,
+"ground": 0.010255,
+"beam": 3.804198,
+"beamOpen": 3.889096,
+"shadedSum": 26.917132,
+"groundViewInteg": 0.06490043524177191,
+"groundViewExact": 0.06507247765798087,
+"beamElectrical": {
+"1": 3.660059,
+"2": 3.703495,
+"3": 3.720456
+}
+},
+{
+"name": "madrid",
+"month": 1,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 3.853336,
+"sky": 0.624812,
+"ground": 0.005574,
+"beam": 3.222951,
+"beamOpen": 3.889096,
+"shadedSum": 78.792558,
+"groundViewInteg": 0.05729280935182213,
+"groundViewExact": 0.05753450364074654,
+"beamElectrical": {
+"1": 1.611475,
+"2": 2.137385,
+"3": 2.382594
+}
+},
+{
+"name": "madrid",
+"month": 2,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.274316,
+"sky": 1.032296,
+"ground": 0.039554,
+"beam": 4.202466,
+"beamOpen": 4.203034,
+"shadedSum": 1.33496,
+"groundViewInteg": 0.07464120669370322,
+"groundViewExact": 0.0747442409851756,
+"beamElectrical": {
+"1": 4.201849,
+"2": 4.201925,
+"3": 4.20206
+}
+},
+{
+"name": "madrid",
+"month": 2,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.212863,
+"sky": 0.991028,
+"ground": 0.020925,
+"beam": 4.20091,
+"beamOpen": 4.203034,
+"shadedSum": 3.956508,
+"groundViewInteg": 0.06490043524177191,
+"groundViewExact": 0.06507247765798087,
+"beamElectrical": {
+"1": 4.197148,
+"2": 4.198324,
+"3": 4.19859
+}
+},
+{
+"name": "madrid",
+"month": 2,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.131677,
+"sky": 0.933345,
+"ground": 0.010554,
+"beam": 4.187778,
+"beamOpen": 4.203034,
+"shadedSum": 12.198564,
+"groundViewInteg": 0.05729280935182213,
+"groundViewExact": 0.05753450364074654,
+"beamElectrical": {
+"1": 4.081299,
+"2": 4.116429,
+"3": 4.1335
+}
+},
+{
+"name": "madrid",
+"month": 3,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.693189,
+"sky": 1.365174,
+"ground": 0.055458,
+"beam": 4.272558,
+"beamOpen": 4.272558,
+"shadedSum": 0.0,
+"groundViewInteg": 0.07464120669370322,
+"groundViewExact": 0.0747442409851756,
+"beamElectrical": {
+"1": 4.272558,
+"2": 4.272558,
+"3": 4.272558
+}
+},
+{
+"name": "madrid",
+"month": 3,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.616868,
+"sky": 1.310599,
+"ground": 0.033711,
+"beam": 4.272558,
+"beamOpen": 4.272558,
+"shadedSum": 0.0,
+"groundViewInteg": 0.06490043524177191,
+"groundViewExact": 0.06507247765798087,
+"beamElectrical": {
+"1": 4.272558,
+"2": 4.272558,
+"3": 4.272558
+}
+},
+{
+"name": "madrid",
+"month": 3,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.533008,
+"sky": 1.234315,
+"ground": 0.026135,
+"beam": 4.272558,
+"beamOpen": 4.272558,
+"shadedSum": 0.0,
+"groundViewInteg": 0.05729280935182213,
+"groundViewExact": 0.05753450364074654,
+"beamElectrical": {
+"1": 4.272558,
+"2": 4.272558,
+"3": 4.272558
+}
+},
+{
+"name": "madrid",
+"month": 4,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.094301,
+"sky": 1.445107,
+"ground": 0.070014,
+"beam": 4.57918,
+"beamOpen": 4.57918,
+"shadedSum": 0.0,
+"groundViewInteg": 0.07464120669370322,
+"groundViewExact": 0.0747442409851756,
+"beamElectrical": {
+"1": 4.57918,
+"2": 4.57918,
+"3": 4.57918
+}
+},
+{
+"name": "madrid",
+"month": 4,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.011804,
+"sky": 1.387337,
+"ground": 0.045287,
+"beam": 4.57918,
+"beamOpen": 4.57918,
+"shadedSum": 0.0,
+"groundViewInteg": 0.06490043524177191,
+"groundViewExact": 0.06507247765798087,
+"beamElectrical": {
+"1": 4.57918,
+"2": 4.57918,
+"3": 4.57918
+}
+},
+{
+"name": "madrid",
+"month": 4,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.925869,
+"sky": 1.306587,
+"ground": 0.040103,
+"beam": 4.57918,
+"beamOpen": 4.57918,
+"shadedSum": 0.0,
+"groundViewInteg": 0.05729280935182213,
+"groundViewExact": 0.05753450364074654,
+"beamElectrical": {
+"1": 4.57918,
+"2": 4.57918,
+"3": 4.57918
+}
+},
+{
+"name": "madrid",
+"month": 5,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.559662,
+"sky": 1.213447,
+"ground": 0.081478,
+"beam": 5.264737,
+"beamOpen": 5.264737,
+"shadedSum": 0.0,
+"groundViewInteg": 0.07464120669370322,
+"groundViewExact": 0.0747442409851756,
+"beamElectrical": {
+"1": 5.264737,
+"2": 5.264737,
+"3": 5.264737
+}
+},
+{
+"name": "madrid",
+"month": 5,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.483624,
+"sky": 1.164938,
+"ground": 0.053949,
+"beam": 5.264737,
+"beamOpen": 5.264737,
+"shadedSum": 0.0,
+"groundViewInteg": 0.06490043524177191,
+"groundViewExact": 0.06507247765798087,
+"beamElectrical": {
+"1": 5.264737,
+"2": 5.264737,
+"3": 5.264737
+}
+},
+{
+"name": "madrid",
+"month": 5,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.411633,
+"sky": 1.097133,
+"ground": 0.049764,
+"beam": 5.264737,
+"beamOpen": 5.264737,
+"shadedSum": 0.0,
+"groundViewInteg": 0.05729280935182213,
+"groundViewExact": 0.05753450364074654,
+"beamElectrical": {
+"1": 5.264737,
+"2": 5.264737,
+"3": 5.264737
+}
+},
+{
+"name": "madrid",
+"month": 6,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 7.01869,
+"sky": 0.850191,
+"ground": 0.084239,
+"beam": 6.08426,
+"beamOpen": 6.08426,
+"shadedSum": 0.0,
+"groundViewInteg": 0.07464120669370322,
+"groundViewExact": 0.0747442409851756,
+"beamElectrical": {
+"1": 6.08426,
+"2": 6.08426,
+"3": 6.08426
+}
+},
+{
+"name": "madrid",
+"month": 6,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.955594,
+"sky": 0.816203,
+"ground": 0.055131,
+"beam": 6.08426,
+"beamOpen": 6.08426,
+"shadedSum": 0.0,
+"groundViewInteg": 0.06490043524177191,
+"groundViewExact": 0.06507247765798087,
+"beamElectrical": {
+"1": 6.08426,
+"2": 6.08426,
+"3": 6.08426
+}
+},
+{
+"name": "madrid",
+"month": 6,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.902481,
+"sky": 0.768696,
+"ground": 0.049525,
+"beam": 6.08426,
+"beamOpen": 6.08426,
+"shadedSum": 0.0,
+"groundViewInteg": 0.05729280935182213,
+"groundViewExact": 0.05753450364074654,
+"beamElectrical": {
+"1": 6.08426,
+"2": 6.08426,
+"3": 6.08426
+}
+},
+{
+"name": "madrid",
+"month": 7,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.830507,
+"sky": 0.901531,
+"ground": 0.070095,
+"beam": 5.858881,
+"beamOpen": 5.858881,
+"shadedSum": 0.0,
+"groundViewInteg": 0.07464120669370322,
+"groundViewExact": 0.0747442409851756,
+"beamElectrical": {
+"1": 5.858881,
+"2": 5.858881,
+"3": 5.858881
+}
+},
+{
+"name": "madrid",
+"month": 7,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.767795,
+"sky": 0.865491,
+"ground": 0.043423,
+"beam": 5.858881,
+"beamOpen": 5.858881,
+"shadedSum": 0.0,
+"groundViewInteg": 0.06490043524177191,
+"groundViewExact": 0.06507247765798087,
+"beamElectrical": {
+"1": 5.858881,
+"2": 5.858881,
+"3": 5.858881
+}
+},
+{
+"name": "madrid",
+"month": 7,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.70878,
+"sky": 0.815115,
+"ground": 0.034783,
+"beam": 5.858881,
+"beamOpen": 5.858881,
+"shadedSum": 0.0,
+"groundViewInteg": 0.05729280935182213,
+"groundViewExact": 0.05753450364074654,
+"beamElectrical": {
+"1": 5.858881,
+"2": 5.858881,
+"3": 5.858881
+}
+},
+{
+"name": "madrid",
+"month": 8,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.136159,
+"sky": 0.934094,
+"ground": 0.049684,
+"beam": 5.15238,
+"beamOpen": 5.15238,
+"shadedSum": 0.0,
+"groundViewInteg": 0.07464120669370322,
+"groundViewExact": 0.0747442409851756,
+"beamElectrical": {
+"1": 5.15238,
+"2": 5.15238,
+"3": 5.15238
+}
+},
+{
+"name": "madrid",
+"month": 8,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.076632,
+"sky": 0.896753,
+"ground": 0.0275,
+"beam": 5.15238,
+"beamOpen": 5.15238,
+"shadedSum": 0.0,
+"groundViewInteg": 0.06490043524177191,
+"groundViewExact": 0.06507247765798087,
+"beamElectrical": {
+"1": 5.15238,
+"2": 5.15238,
+"3": 5.15238
+}
+},
+{
+"name": "madrid",
+"month": 8,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.013041,
+"sky": 0.844557,
+"ground": 0.016104,
+"beam": 5.15238,
+"beamOpen": 5.15238,
+"shadedSum": 0.0,
+"groundViewInteg": 0.05729280935182213,
+"groundViewExact": 0.05753450364074654,
+"beamElectrical": {
+"1": 5.15238,
+"2": 5.15238,
+"3": 5.15238
+}
+},
+{
+"name": "madrid",
+"month": 9,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 4.956158,
+"sky": 0.759231,
+"ground": 0.029767,
+"beam": 4.167159,
+"beamOpen": 4.181615,
+"shadedSum": 8.349333,
+"groundViewInteg": 0.07464120669370322,
+"groundViewExact": 0.0747442409851756,
+"beamElectrical": {
+"1": 4.154842,
+"2": 4.157704,
+"3": 4.159302
+}
+},
+{
+"name": "madrid",
+"month": 9,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 4.878647,
+"sky": 0.72888,
+"ground": 0.013376,
+"beam": 4.136391,
+"beamOpen": 4.181615,
+"shadedSum": 19.330695,
+"groundViewInteg": 0.06490043524177191,
+"groundViewExact": 0.06507247765798087,
+"beamElectrical": {
+"1": 4.062174,
+"2": 4.084553,
+"3": 4.09333
+}
+},
+{
+"name": "madrid",
+"month": 9,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 4.434816,
+"sky": 0.686455,
+"ground": 0.006124,
+"beam": 3.742237,
+"beamOpen": 4.181615,
+"shadedSum": 59.486879,
+"groundViewInteg": 0.05729280935182213,
+"groundViewExact": 0.05753450364074654,
+"beamElectrical": {
+"1": 1.871118,
+"2": 2.488759,
+"3": 2.788933
+}
+},
+{
+"name": "madrid",
+"month": 10,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 3.902673,
+"sky": 0.555513,
+"ground": 0.017081,
+"beam": 3.330079,
+"beamOpen": 3.388744,
+"shadedSum": 18.38847,
+"groundViewInteg": 0.07464120669370322,
+"groundViewExact": 0.0747442409851756,
+"beamElectrical": {
+"1": 3.277539,
+"2": 3.291066,
+"3": 3.295583
+}
+},
+{
+"name": "madrid",
+"month": 10,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 3.72104,
+"sky": 0.533305,
+"ground": 0.005787,
+"beam": 3.181948,
+"beamOpen": 3.388744,
+"shadedSum": 43.55858,
+"groundViewInteg": 0.06490043524177191,
+"groundViewExact": 0.06507247765798087,
+"beamElectrical": {
+"1": 2.773075,
+"2": 2.898752,
+"3": 2.952618
+}
+},
+{
+"name": "madrid",
+"month": 10,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 2.915638,
+"sky": 0.502264,
+"ground": 0.004481,
+"beam": 2.408893,
+"beamOpen": 3.388744,
+"shadedSum": 106.622919,
+"groundViewInteg": 0.05729280935182213,
+"groundViewExact": 0.05753450364074654,
+"beamElectrical": {
+"1": 1.204446,
+"2": 1.578715,
+"3": 1.713446
+}
+},
+{
+"name": "madrid",
+"month": 11,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 3.54118,
+"sky": 0.459368,
+"ground": 0.01265,
+"beam": 3.069162,
+"beamOpen": 3.161821,
+"shadedSum": 22.608507,
+"groundViewInteg": 0.07464120669370322,
+"groundViewExact": 0.0747442409851756,
+"beamElectrical": {
+"1": 2.980849,
+"2": 3.003392,
+"3": 3.011242
+}
+},
+{
+"name": "madrid",
+"month": 11,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 3.222423,
+"sky": 0.441004,
+"ground": 0.003781,
+"beam": 2.777637,
+"beamOpen": 3.161821,
+"shadedSum": 58.518151,
+"groundViewInteg": 0.06490043524177191,
+"groundViewExact": 0.06507247765798087,
+"beamElectrical": {
+"1": 1.703249,
+"2": 2.042103,
+"3": 2.195943
+}
+},
+{
+"name": "madrid",
+"month": 11,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 2.4051,
+"sky": 0.415336,
+"ground": 0.003705,
+"beam": 1.986059,
+"beamOpen": 3.161821,
+"shadedSum": 120.250882,
+"groundViewInteg": 0.05729280935182213,
+"groundViewExact": 0.05753450364074654,
+"beamElectrical": {
+"1": 0.99303,
+"2": 1.278457,
+"3": 1.302588
+}
+},
+{
+"name": "johannesburg",
+"month": 0,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.029893,
+"sky": 1.646354,
+"ground": 0.03234,
+"beam": 4.351199,
+"beamOpen": 4.351199,
+"shadedSum": 0.0,
+"groundViewInteg": 0.0333823993252822,
+"groundViewExact": 0.03351089633123932,
+"beamElectrical": {
+"1": 4.351199,
+"2": 4.351199,
+"3": 4.351199
+}
+},
+{
+"name": "johannesburg",
+"month": 0,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.983872,
+"sky": 1.611586,
+"ground": 0.021087,
+"beam": 4.351199,
+"beamOpen": 4.351199,
+"shadedSum": 0.0,
+"groundViewInteg": 0.028884838392994716,
+"groundViewExact": 0.02910045970418937,
+"beamElectrical": {
+"1": 4.351199,
+"2": 4.351199,
+"3": 4.351199
+}
+},
+{
+"name": "johannesburg",
+"month": 0,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.922545,
+"sky": 1.552373,
+"ground": 0.018972,
+"beam": 4.351199,
+"beamOpen": 4.351199,
+"shadedSum": 0.0,
+"groundViewInteg": 0.02539564797635041,
+"groundViewExact": 0.025699768139141575,
+"beamElectrical": {
+"1": 4.351199,
+"2": 4.351199,
+"3": 4.351199
+}
+},
+{
+"name": "johannesburg",
+"month": 1,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.06132,
+"sky": 1.580536,
+"ground": 0.029785,
+"beam": 4.450998,
+"beamOpen": 4.450998,
+"shadedSum": 0.0,
+"groundViewInteg": 0.0333823993252822,
+"groundViewExact": 0.03351089633123932,
+"beamElectrical": {
+"1": 4.450998,
+"2": 4.450998,
+"3": 4.450998
+}
+},
+{
+"name": "johannesburg",
+"month": 1,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.017005,
+"sky": 1.547158,
+"ground": 0.018849,
+"beam": 4.450998,
+"beamOpen": 4.450998,
+"shadedSum": 0.0,
+"groundViewInteg": 0.028884838392994716,
+"groundViewExact": 0.02910045970418937,
+"beamElectrical": {
+"1": 4.450998,
+"2": 4.450998,
+"3": 4.450998
+}
+},
+{
+"name": "johannesburg",
+"month": 1,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.95728,
+"sky": 1.490313,
+"ground": 0.01597,
+"beam": 4.450998,
+"beamOpen": 4.450998,
+"shadedSum": 0.0,
+"groundViewInteg": 0.02539564797635041,
+"groundViewExact": 0.025699768139141575,
+"beamElectrical": {
+"1": 4.450998,
+"2": 4.450998,
+"3": 4.450998
+}
+},
+{
+"name": "johannesburg",
+"month": 2,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.882316,
+"sky": 1.254669,
+"ground": 0.025446,
+"beam": 4.602201,
+"beamOpen": 4.602201,
+"shadedSum": 0.0,
+"groundViewInteg": 0.0333823993252822,
+"groundViewExact": 0.03351089633123932,
+"beamElectrical": {
+"1": 4.602201,
+"2": 4.602201,
+"3": 4.602201
+}
+},
+{
+"name": "johannesburg",
+"month": 2,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.845666,
+"sky": 1.228172,
+"ground": 0.015292,
+"beam": 4.602201,
+"beamOpen": 4.602201,
+"shadedSum": 0.0,
+"groundViewInteg": 0.028884838392994716,
+"groundViewExact": 0.02910045970418937,
+"beamElectrical": {
+"1": 4.602201,
+"2": 4.602201,
+"3": 4.602201
+}
+},
+{
+"name": "johannesburg",
+"month": 2,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.796737,
+"sky": 1.183047,
+"ground": 0.011489,
+"beam": 4.602201,
+"beamOpen": 4.602201,
+"shadedSum": 0.0,
+"groundViewInteg": 0.02539564797635041,
+"groundViewExact": 0.025699768139141575,
+"beamElectrical": {
+"1": 4.602201,
+"2": 4.602201,
+"3": 4.602201
+}
+},
+{
+"name": "johannesburg",
+"month": 3,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.602852,
+"sky": 0.917229,
+"ground": 0.020308,
+"beam": 4.665315,
+"beamOpen": 4.669054,
+"shadedSum": 3.463994,
+"groundViewInteg": 0.0333823993252822,
+"groundViewExact": 0.03351089633123932,
+"beamElectrical": {
+"1": 4.662563,
+"2": 4.662997,
+"3": 4.663476
+}
+},
+{
+"name": "johannesburg",
+"month": 3,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.568119,
+"sky": 0.897859,
+"ground": 0.01117,
+"beam": 4.65909,
+"beamOpen": 4.669054,
+"shadedSum": 7.714524,
+"groundViewInteg": 0.028884838392994716,
+"groundViewExact": 0.02910045970418937,
+"beamElectrical": {
+"1": 4.646676,
+"2": 4.650185,
+"3": 4.651385
+}
+},
+{
+"name": "johannesburg",
+"month": 3,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.510004,
+"sky": 0.86487,
+"ground": 0.006524,
+"beam": 4.638611,
+"beamOpen": 4.669054,
+"shadedSum": 16.122423,
+"groundViewInteg": 0.02539564797635041,
+"groundViewExact": 0.025699768139141575,
+"beamElectrical": {
+"1": 4.562713,
+"2": 4.586793,
+"3": 4.597371
+}
+},
+{
+"name": "johannesburg",
+"month": 4,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.899697,
+"sky": 0.444114,
+"ground": 0.017145,
+"beam": 5.438437,
+"beamOpen": 5.459942,
+"shadedSum": 7.378509,
+"groundViewInteg": 0.0333823993252822,
+"groundViewExact": 0.03351089633123932,
+"beamElectrical": {
+"1": 5.420423,
+"2": 5.425005,
+"3": 5.426092
+}
+},
+{
+"name": "johannesburg",
+"month": 4,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.84486,
+"sky": 0.434736,
+"ground": 0.008159,
+"beam": 5.401966,
+"beamOpen": 5.459942,
+"shadedSum": 16.321613,
+"groundViewInteg": 0.028884838392994716,
+"groundViewExact": 0.02910045970418937,
+"beamElectrical": {
+"1": 5.329581,
+"2": 5.349329,
+"3": 5.357999
+}
+},
+{
+"name": "johannesburg",
+"month": 4,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.689091,
+"sky": 0.418763,
+"ground": 0.002655,
+"beam": 5.267674,
+"beamOpen": 5.459942,
+"shadedSum": 34.844498,
+"groundViewInteg": 0.02539564797635041,
+"groundViewExact": 0.025699768139141575,
+"beamElectrical": {
+"1": 4.701445,
+"2": 4.882502,
+"3": 4.963435
+}
+},
+{
+"name": "johannesburg",
+"month": 5,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 5.739984,
+"sky": 0.327396,
+"ground": 0.014883,
+"beam": 5.397705,
+"beamOpen": 5.433085,
+"shadedSum": 9.341238,
+"groundViewInteg": 0.0333823993252822,
+"groundViewExact": 0.03351089633123932,
+"beamElectrical": {
+"1": 5.369938,
+"2": 5.376609,
+"3": 5.378475
+}
+},
+{
+"name": "johannesburg",
+"month": 5,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.663201,
+"sky": 0.320482,
+"ground": 0.006451,
+"beam": 5.336268,
+"beamOpen": 5.433085,
+"shadedSum": 20.773937,
+"groundViewInteg": 0.028884838392994716,
+"groundViewExact": 0.02910045970418937,
+"beamElectrical": {
+"1": 5.216772,
+"2": 5.249146,
+"3": 5.263105
+}
+},
+{
+"name": "johannesburg",
+"month": 5,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.397149,
+"sky": 0.308707,
+"ground": 0.001271,
+"beam": 5.087172,
+"beamOpen": 5.433085,
+"shadedSum": 45.639249,
+"groundViewInteg": 0.02539564797635041,
+"groundViewExact": 0.025699768139141575,
+"beamElectrical": {
+"1": 3.920868,
+"2": 4.296775,
+"3": 4.469438
+}
+},
+{
+"name": "johannesburg",
+"month": 6,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.09833,
+"sky": 0.302863,
+"ground": 0.016432,
+"beam": 5.779035,
+"beamOpen": 5.814541,
+"shadedSum": 9.964171,
+"groundViewInteg": 0.0333823993252822,
+"groundViewExact": 0.03351089633123932,
+"beamElectrical": {
+"1": 5.753388,
+"2": 5.758889,
+"3": 5.762089
+}
+},
+{
+"name": "johannesburg",
+"month": 6,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.029921,
+"sky": 0.296467,
+"ground": 0.007354,
+"beam": 5.7261,
+"beamOpen": 5.814541,
+"shadedSum": 20.246502,
+"groundViewInteg": 0.028884838392994716,
+"groundViewExact": 0.02910045970418937,
+"beamElectrical": {
+"1": 5.622404,
+"2": 5.651801,
+"3": 5.66189
+}
+},
+{
+"name": "johannesburg",
+"month": 6,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.809816,
+"sky": 0.285575,
+"ground": 0.001657,
+"beam": 5.522584,
+"beamOpen": 5.814541,
+"shadedSum": 42.059468,
+"groundViewInteg": 0.02539564797635041,
+"groundViewExact": 0.025699768139141575,
+"beamElectrical": {
+"1": 4.636291,
+"2": 4.919467,
+"3": 5.050314
+}
+},
+{
+"name": "johannesburg",
+"month": 7,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.455795,
+"sky": 0.421612,
+"ground": 0.020718,
+"beam": 6.013466,
+"beamOpen": 6.025491,
+"shadedSum": 5.469885,
+"groundViewInteg": 0.0333823993252822,
+"groundViewExact": 0.03351089633123932,
+"beamElectrical": {
+"1": 6.00526,
+"2": 6.006655,
+"3": 6.00712
+}
+},
+{
+"name": "johannesburg",
+"month": 7,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.417874,
+"sky": 0.412708,
+"ground": 0.01056,
+"beam": 5.994606,
+"beamOpen": 6.025491,
+"shadedSum": 11.663019,
+"groundViewInteg": 0.028884838392994716,
+"groundViewExact": 0.02910045970418937,
+"beamElectrical": {
+"1": 5.958002,
+"2": 5.967937,
+"3": 5.972332
+}
+},
+{
+"name": "johannesburg",
+"month": 7,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.332885,
+"sky": 0.397545,
+"ground": 0.004573,
+"beam": 5.930767,
+"beamOpen": 6.025491,
+"shadedSum": 24.064077,
+"groundViewInteg": 0.02539564797635041,
+"groundViewExact": 0.025699768139141575,
+"beamElectrical": {
+"1": 5.681341,
+"2": 5.760273,
+"3": 5.795353
+}
+},
+{
+"name": "johannesburg",
+"month": 8,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.792327,
+"sky": 0.596216,
+"ground": 0.026688,
+"beam": 6.169423,
+"beamOpen": 6.169538,
+"shadedSum": 0.271637,
+"groundViewInteg": 0.0333823993252822,
+"groundViewExact": 0.03351089633123932,
+"beamElectrical": {
+"1": 6.16906,
+"2": 6.169181,
+"3": 6.169242
+}
+},
+{
+"name": "johannesburg",
+"month": 8,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.767885,
+"sky": 0.583625,
+"ground": 0.015297,
+"beam": 6.168963,
+"beamOpen": 6.169538,
+"shadedSum": 1.259051,
+"groundViewInteg": 0.028884838392994716,
+"groundViewExact": 0.02910045970418937,
+"beamElectrical": {
+"1": 6.168258,
+"2": 6.168493,
+"3": 6.168502
+}
+},
+{
+"name": "johannesburg",
+"month": 8,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.739742,
+"sky": 0.562181,
+"ground": 0.009989,
+"beam": 6.167572,
+"beamOpen": 6.169538,
+"shadedSum": 3.171747,
+"groundViewInteg": 0.02539564797635041,
+"groundViewExact": 0.025699768139141575,
+"beamElectrical": {
+"1": 6.162347,
+"2": 6.163985,
+"3": 6.164707
+}
+},
+{
+"name": "johannesburg",
+"month": 9,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.437402,
+"sky": 1.027394,
+"ground": 0.03028,
+"beam": 5.379728,
+"beamOpen": 5.379728,
+"shadedSum": 0.0,
+"groundViewInteg": 0.0333823993252822,
+"groundViewExact": 0.03351089633123932,
+"beamElectrical": {
+"1": 5.379728,
+"2": 5.379728,
+"3": 5.379728
+}
+},
+{
+"name": "johannesburg",
+"month": 9,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.404251,
+"sky": 1.005697,
+"ground": 0.018827,
+"beam": 5.379728,
+"beamOpen": 5.379728,
+"shadedSum": 0.0,
+"groundViewInteg": 0.028884838392994716,
+"groundViewExact": 0.02910045970418937,
+"beamElectrical": {
+"1": 5.379728,
+"2": 5.379728,
+"3": 5.379728
+}
+},
+{
+"name": "johannesburg",
+"month": 9,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.363736,
+"sky": 0.968746,
+"ground": 0.015262,
+"beam": 5.379728,
+"beamOpen": 5.379728,
+"shadedSum": 0.0,
+"groundViewInteg": 0.02539564797635041,
+"groundViewExact": 0.025699768139141575,
+"beamElectrical": {
+"1": 5.379728,
+"2": 5.379728,
+"3": 5.379728
+}
+},
+{
+"name": "johannesburg",
+"month": 10,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.260566,
+"sky": 1.366485,
+"ground": 0.032994,
+"beam": 4.861087,
+"beamOpen": 4.861087,
+"shadedSum": 0.0,
+"groundViewInteg": 0.0333823993252822,
+"groundViewExact": 0.03351089633123932,
+"beamElectrical": {
+"1": 4.861087,
+"2": 4.861087,
+"3": 4.861087
+}
+},
+{
+"name": "johannesburg",
+"month": 10,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 6.220093,
+"sky": 1.337627,
+"ground": 0.021379,
+"beam": 4.861087,
+"beamOpen": 4.861087,
+"shadedSum": 0.0,
+"groundViewInteg": 0.028884838392994716,
+"groundViewExact": 0.02910045970418937,
+"beamElectrical": {
+"1": 4.861087,
+"2": 4.861087,
+"3": 4.861087
+}
+},
+{
+"name": "johannesburg",
+"month": 10,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 6.168521,
+"sky": 1.28848,
+"ground": 0.018955,
+"beam": 4.861087,
+"beamOpen": 4.861087,
+"shadedSum": 0.0,
+"groundViewInteg": 0.02539564797635041,
+"groundViewExact": 0.025699768139141575,
+"beamElectrical": {
+"1": 4.861087,
+"2": 4.861087,
+"3": 4.861087
+}
+},
+{
+"name": "johannesburg",
+"month": 11,
+"gcr": 0.3,
+"albedo": 0.2,
+"front": 6.047051,
+"sky": 1.729483,
+"ground": 0.033153,
+"beam": 4.284415,
+"beamOpen": 4.284415,
+"shadedSum": 0.0,
+"groundViewInteg": 0.0333823993252822,
+"groundViewExact": 0.03351089633123932,
+"beamElectrical": {
+"1": 4.284415,
+"2": 4.284415,
+"3": 4.284415
+}
+},
+{
+"name": "johannesburg",
+"month": 11,
+"gcr": 0.5,
+"albedo": 0.2,
+"front": 5.999144,
+"sky": 1.69296,
+"ground": 0.021769,
+"beam": 4.284415,
+"beamOpen": 4.284415,
+"shadedSum": 0.0,
+"groundViewInteg": 0.028884838392994716,
+"groundViewExact": 0.02910045970418937,
+"beamElectrical": {
+"1": 4.284415,
+"2": 4.284415,
+"3": 4.284415
+}
+},
+{
+"name": "johannesburg",
+"month": 11,
+"gcr": 0.7,
+"albedo": 0.3,
+"front": 5.935031,
+"sky": 1.630757,
+"ground": 0.01986,
+"beam": 4.284415,
+"beamOpen": 4.284415,
+"shadedSum": 0.0,
+"groundViewInteg": 0.02539564797635041,
+"groundViewExact": 0.025699768139141575,
+"beamElectrical": {
+"1": 4.284415,
+"2": 4.284415,
+"3": 4.284415
+}
+}
+]
+}

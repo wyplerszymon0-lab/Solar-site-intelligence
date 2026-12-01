@@ -43,6 +43,10 @@
     // { slantHeight, lowerEdgeHeight, stringFactor } in metres.
     snow: null,
     snowRows: null,
+    // Fixed rows among neighbours (issue #79): their GCR, null = an open field (no rows in front);
+    // rowBlocks = bypass-diode blocks up the slant for Martínez's electrical loss, null = linear.
+    rowGcr: null,
+    rowBlocks: null,
   };
   const SKY_MODELS = ['isotropic', 'hay-davies'];
   const BEAM_PROFILES = ['constant-clearness', 'collares-pereira-rabl'];
@@ -355,6 +359,55 @@
     return { total: sky + ground + beam, sky, ground, beam };
   }
 
+  // ─── Fixed rows: the front side among its neighbours (issue #79) ───
+  // The same infinite rows as the rear (Mikofski et al. 2019, pvlib.bifacial.infinite_sheds),
+  // seen from the front. By point symmetry the front sees the sky as the rear sees the ground
+  // and the ground as the rear sees the sky, so rearViewFactors serves both. At each moment:
+  //  - beam (and circumsolar) on the part of the row the row in front does not shade. The
+  //    shadow covers 1 − cos Z / (GCR · cos θ) of the slant from the lower edge (θ the
+  //    incidence angle), the shaded fraction of Anderson & Jensen 2024 that
+  //    pvlib.shading.shaded_fraction1d gives for equal rows on flat ground;
+  //  - the isotropic sky by the front's sky view, which the row in front cuts near the horizon;
+  //  - the ground between the rows as for the rear (sunlit share and its own sky view).
+  // As GCR → 0 every term becomes the open-field front of monthlyYield.
+  //
+  // Electrical effect (Martínez-Moreno et al. 2010, pvlib.shading.direct_martinez): a shaded
+  // cell takes its whole bypass-diode block down, so the beam left on a row with `blocks`
+  // blocks up its slant is (1 − f)(1 − ⌈blocks · f⌉ / (blocks + 1)) instead of (1 − f).
+  const rowShadedFraction = (cosZ, cosT, gcr) => (cosT > 0 ? Math.min(1, Math.max(0, 1 - cosZ / (gcr * cosT))) : 0);
+  function frontAtMoment(phi, d, m, beta, gamma, gcr, B, iso, albedo, b0 = 0, blocks = null) {
+    const view = rearViewFactors(beta / DEG, gcr), gndSky = groundSkyView(beta / DEG, gcr);
+    const tanZ = Math.sqrt(Math.max(0, 1 - m.cosZ * m.cosZ)) / m.cosZ;
+    const tanPhi = Math.cos(sunAzimuthFromSouth(phi, d, m.omega) - gamma) * tanZ;
+    const sunlit = Math.max(0, 1 - gcr * Math.abs(Math.cos(beta) + Math.sin(beta) * tanPhi));
+    const cosT = cosIncidence(phi, d, beta, gamma, m.omega);
+    const f = rowShadedFraction(m.cosZ, cosT, gcr);
+    const open = cosT > 0 && B > 0 ? B / m.cosZ * cosT * (b0 > 0 ? incidenceModifier(cosT, b0) : 1) : 0;
+    const electrical = blocks ? (1 - f) * (1 - Math.ceil(blocks * f) / (blocks + 1)) : 1 - f;
+    const c = Math.cos(beta);
+    return {
+      sky: iso * view.ground, ground: albedo * (sunlit * B + gndSky * iso) * view.sky,
+      beam: open * (1 - f), beamElectrical: open * electrical, shaded: open > 0 ? f : 0,
+      // The same moment in an open field.
+      beamOpen: open, skyOpen: iso * (1 + c) / 2, groundOpen: albedo * (B + iso) * (1 - c) / 2,
+    };
+  }
+
+  // Irradiation on the front of fixed rows over the mean day, kWh/m² (beam after glass
+  // reflection when b0 > 0; sky and ground before it). beamElectrical is the beam after
+  // Martínez's block loss, equal to beam when blocks is null; the *Open terms are the same
+  // moments with no rows in front.
+  function frontDayIrradiation(lat, tilt, compassAz, n, day, { gcr, blocks = null }, albedo, skyA = 0, horizon = null, b0 = 0) {
+    const phi = lat * DEG, beta = tilt * DEG, gamma = (compassAz - 180) * DEG, d = declination(n) * DEG;
+    // shaded: the shaded fractions of the lit moments, summed (for the tests).
+    const t = { sky: 0, ground: 0, beam: 0, beamElectrical: 0, beamOpen: 0, skyOpen: 0, groundOpen: 0, shaded: 0 };
+    for (const { m, B, iso } of lightMoments(phi, d, day, skyA, horizon)) {
+      const r = frontAtMoment(phi, d, m, beta, gamma, validGcr(gcr), B, iso, albedo, b0, blocks);
+      for (const k of Object.keys(t)) t[k] += r[k];
+    }
+    return t;
+  }
+
   // Single-axis tracker rows (issue #73): at each moment the row is a fixed row at that
   // moment's rotation (with backtracking and the limit, as for the front side), facing east
   // or west, at the tracker's GCR. Rows on a north–south axis, so "across the rows" is east–west.
@@ -384,6 +437,8 @@
       if (!tracking) validGcr(o.bifacialGcr);
       if (!(o.rearLoss >= 0 && o.rearLoss < 1)) throw new Error('rear loss must be in [0, 1)');
     }
+    if (o.rowGcr != null && !tracking) validGcr(o.rowGcr);
+    if (o.rowBlocks != null && !(Number.isInteger(o.rowBlocks) && o.rowBlocks >= 1)) throw new Error('row blocks must be a whole number ≥ 1');
     if (o.snow) {
       const r = o.snowRows;
       if (!(r?.slantHeight > 0 && r?.lowerEdgeHeight >= 0)) throw new Error('snow needs the rows: set snowRows');
@@ -404,9 +459,17 @@
       const Rb = f.beam;
       const H0 = extraterrestrialDaily(lat, n);
       const A = o.skyModel === 'hay-davies' && H0 > 0 ? Math.min(1, (H - Hd) / H0) : 0;
-      const frontDaily = (H - Hd) * Rb +
-        Hd * (A * Rb + (1 - A) * f.sky) +
-        H * albedo * f.ground;
+      const rowFront = o.rowGcr != null && !tracking
+        ? frontDayIrradiation(lat, tilt, compassAz, n, day, { gcr: o.rowGcr, blocks: o.rowBlocks }, albedo, A, o.horizon, o.iamB0)
+        : null;
+      const openDaily = (H - Hd) * Rb + Hd * (A * Rb + (1 - A) * f.sky) + H * albedo * f.ground;
+      // Among rows: the open-field front times the share the rows leave, both from the same
+      // moments, so that the loss is the infinite-rows geometry alone (the moments spread the
+      // circumsolar light a little differently from Rb, by 0.1–0.3% of the front).
+      const frontDaily = rowFront
+        ? openDaily * (rowFront.beamElectrical + rowFront.sky * kSky + rowFront.ground * kGround) /
+          (rowFront.beamOpen + rowFront.skyOpen * kSky + rowFront.groundOpen * kGround)
+        : openDaily;
       const rearDaily = bifacial
         ? (tracking
           ? trackerRearDayIrradiation(lat, n, day, { gcr: o.trackerGcr, limit: o.trackerLimit }, albedo, A, o.horizon)
@@ -416,7 +479,8 @@
       const cellTemp = climatology.temp[m] + o.cellTempRise;
       const tempFactor = 1 + o.tempCoeff * (cellTemp - 25);
       const poa = poaDaily * DAYS_IN_MONTH[m];
-      return { poa, front: frontDaily * DAYS_IN_MONTH[m], rear: rearDaily * DAYS_IN_MONTH[m],
+      const open = (openDaily - frontDaily + poaDaily) * DAYS_IN_MONTH[m];
+      return { poa, open, front: frontDaily * DAYS_IN_MONTH[m], rear: rearDaily * DAYS_IN_MONTH[m],
         temp: climatology.temp[m], yield: poa * (1 - o.systemLoss) * tempFactor };
     });
     // Snow on the modules. A tracker is taken at its rotation limit, as pvlib's notes on
@@ -438,6 +502,8 @@
       annual: sum('yield'),
       poaAnnual: sum('poa'),
       rearAnnual: sum('rear'), // irradiation on the rear (kWh/m²), before bifaciality; 0 if monofacial
+      // With rowGcr: the plane-of-array irradiation the rows would get in an open field.
+      poaOpenAnnual: sum('open'),
       // With snow: the monthly loss fractions and the annual yield before them.
       // snowInputs: the tilt, monthly poa and front fractions the loss was computed from.
       snowLoss, snowFreeAnnual: snowLoss ? sum('snowFree') : null, snowInputs,
@@ -811,6 +877,7 @@
     extraterrestrialDaily, SKY_MODELS, BEAM_PROFILES, MOUNTINGS, trackerDayFactors, trackerAngles, dayMoments,
     sunPosition, parsePowerHourly, hourlyYield, huldEfficiency,
     rearViewFactors, groundSkyView, rearDayIrradiation, trackerRearDayIrradiation, MEAN_DAY,
+    frontDayIrradiation, rowShadedFraction,
     powerSnowUrl, parsePowerSnow, snowClimatology, townsendSnowLoss, SNOW_TO_WATER, SNOW_EVENT_CM, SNOW_ALBEDO,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -72,6 +72,11 @@ All notable changes to this project are documented here. The format follows
   - It reaches every yield and each year of the P50 / P90, for fixed rows, trackers and bifacial rows.
   - The setting is the rows' lower edge (1 m, blank = off).
   - The fixed rows lose 2.7% a year at Warsaw and 5.7% at Oslo (#77).
+- **Shading between fixed rows.**
+  - The front of the capacity card's rows now sees its neighbours (infinite rows): the beam shaded by the row in
+    front, the sky it hides, and Martínez's bypass-diode loss (2 blocks by default, blank = linear).
+  - It matches pvlib's `infinite_sheds`, `shaded_fraction1d` and `direct_martinez`.
+  - At the winter-noon spacing the rows lose 2–3% of their light and 2.6–6.6% of their yield (#79).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:

@@ -161,6 +161,14 @@
         </div>
         <div class="key-note" id="snow-status" aria-live="polite"></div>
       </div>
+      <div class="input-group">
+        <label class="input-label" for="row-blocks" data-i18n="cfg.rowBlocks">ROW SHADING: BYPASS-DIODE BLOCKS UP THE ROW (BLANK = LINEAR)</label>
+        <input type="number" id="row-blocks" min="1" max="12" step="1" value="2" inputmode="numeric">
+        <div class="key-note" data-i18n="cfg.rowBlocksNote">
+          The fixed rows of the capacity card shade each other on winter mornings and evenings, and the row in front hides part of the sky all day (infinite rows, as pvlib). A shaded cell takes its whole bypass-diode block down (Martínez-Moreno et al. 2010): 2 for a half-cut module in portrait, 1 for a full-cell one, 3 in landscape; two modules up the row double it. Blank counts only the shaded light.
+        </div>
+        <div class="key-note" id="row-shade-status" aria-live="polite"></div>
+      </div>
     </div>
 
     <!-- DATA INPUT -->
