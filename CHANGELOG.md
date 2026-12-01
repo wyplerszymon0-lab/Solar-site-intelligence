@@ -65,6 +65,13 @@ All notable changes to this project are documented here. The format follows
   - The economics table gets a tracker P90 column and the break-even at P50 and at the 10-year P90.
   - At P90 the tracker's lead over the fixed array is 2.5–3 points smaller at all seven sites. At Warsaw it goes
     from +8.8% to +6.3% (#75).
+- **Snow.**
+  - Townsend's monthly snow loss, the same as pvlib's `loss_townsend` to 5e-10, on NASA POWER daily snowfall and
+    humidity at a 10:1 snow-to-water ratio.
+  - The snow-covered ground counts at albedo 0.65.
+  - It reaches every yield and each year of the P50 / P90, for fixed rows, trackers and bifacial rows.
+  - The setting is the rows' lower edge (1 m, blank = off).
+  - The fixed rows lose 2.7% a year at Warsaw and 5.7% at Oslo (#77).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:

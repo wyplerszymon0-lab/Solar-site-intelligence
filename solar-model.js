@@ -36,6 +36,13 @@
     bifaciality: null,
     bifacialGcr: null,       // the fixed rows' ground coverage ratio (a tracker uses trackerGcr)
     rearLoss: 0.02,
+    // Snow (issue #77): a snow climatology { snow, events, rh, cover } per month from
+    // snowClimatology or one year of parsePowerSnow; null = no snow. With it, each month
+    // loses Townsend's fraction to snow on the modules, and the ground's albedo is the
+    // snow-covered share at SNOW_ALBEDO, the rest at groundAlbedo. snowRows: the rows'
+    // { slantHeight, lowerEdgeHeight, stringFactor } in metres.
+    snow: null,
+    snowRows: null,
   };
   const SKY_MODELS = ['isotropic', 'hay-davies'];
   const BEAM_PROFILES = ['constant-clearness', 'collares-pereira-rabl'];
@@ -377,6 +384,10 @@
       if (!tracking) validGcr(o.bifacialGcr);
       if (!(o.rearLoss >= 0 && o.rearLoss < 1)) throw new Error('rear loss must be in [0, 1)');
     }
+    if (o.snow) {
+      const r = o.snowRows;
+      if (!(r?.slantHeight > 0 && r?.lowerEdgeHeight >= 0)) throw new Error('snow needs the rows: set snowRows');
+    }
     const cosB = Math.cos(tilt * DEG);
     const kSky = (o.iamB0 > 0 ? incidenceModifier(Math.cos(skyIncidenceDeg(tilt) * DEG), o.iamB0) : 1);
     const kGround = o.iamB0 > 0 ? incidenceModifier(Math.cos(groundIncidenceDeg(tilt) * DEG), o.iamB0) : 1;
@@ -384,6 +395,7 @@
       const H = climatology.ghi[m];
       const Hd = Math.min(climatology.diffuse[m], H);
       const day = { H, Hd, profile: o.beamProfile };
+      const albedo = o.snow ? o.snow.cover[m] * SNOW_ALBEDO + (1 - o.snow.cover[m]) * o.groundAlbedo : o.groundAlbedo;
       // Beam factor and the sky and ground view factors after glass reflection.
       const f = tracking
         ? trackerDayFactors(lat, n, o.iamB0, o.horizon, day, o.trackerLimit, o.trackerGcr)
@@ -394,24 +406,41 @@
       const A = o.skyModel === 'hay-davies' && H0 > 0 ? Math.min(1, (H - Hd) / H0) : 0;
       const frontDaily = (H - Hd) * Rb +
         Hd * (A * Rb + (1 - A) * f.sky) +
-        H * o.groundAlbedo * f.ground;
+        H * albedo * f.ground;
       const rearDaily = bifacial
         ? (tracking
-          ? trackerRearDayIrradiation(lat, n, day, { gcr: o.trackerGcr, limit: o.trackerLimit }, o.groundAlbedo, A, o.horizon)
-          : rearDayIrradiation(lat, tilt, compassAz, n, day, { gcr: o.bifacialGcr }, o.groundAlbedo, A, o.horizon)).total
+          ? trackerRearDayIrradiation(lat, n, day, { gcr: o.trackerGcr, limit: o.trackerLimit }, albedo, A, o.horizon)
+          : rearDayIrradiation(lat, tilt, compassAz, n, day, { gcr: o.bifacialGcr }, albedo, A, o.horizon)).total
         : 0;
       const poaDaily = frontDaily + (bifacial ? o.bifaciality * (1 - o.rearLoss) * rearDaily : 0);
       const cellTemp = climatology.temp[m] + o.cellTempRise;
       const tempFactor = 1 + o.tempCoeff * (cellTemp - 25);
       const poa = poaDaily * DAYS_IN_MONTH[m];
-      return { poa, rear: rearDaily * DAYS_IN_MONTH[m], yield: poa * (1 - o.systemLoss) * tempFactor };
+      return { poa, front: frontDaily * DAYS_IN_MONTH[m], rear: rearDaily * DAYS_IN_MONTH[m],
+        temp: climatology.temp[m], yield: poa * (1 - o.systemLoss) * tempFactor };
     });
+    // Snow on the modules. A tracker is taken at its rotation limit, as pvlib's notes on
+    // Townsend suggest (the model was not validated on trackers); with no limit it can stand
+    // vertical and the model gives no loss.
+    const snowInputs = o.snow ? {
+      tilt: tracking ? (o.trackerLimit ?? 90) : tilt,
+      poa: months.map(x => x.poa),
+      frontFraction: bifacial ? months.map(x => (x.poa > 0 ? x.front / x.poa : 1)) : null,
+    } : null;
+    const snowLoss = o.snow
+      ? townsendSnowLoss({ ...o.snow, temp: months.map(x => x.temp), poa: snowInputs.poa }, snowInputs.tilt,
+        { ...o.snowRows, frontFraction: snowInputs.frontFraction })
+      : null;
+    if (snowLoss) months.forEach((x, m) => { x.snowFree = x.yield; x.yield *= 1 - snowLoss[m]; });
     const sum = (k) => months.reduce((s, x) => s + x[k], 0);
     return {
       monthly: months.map(x => x.yield),
       annual: sum('yield'),
       poaAnnual: sum('poa'),
       rearAnnual: sum('rear'), // irradiation on the rear (kWh/m²), before bifaciality; 0 if monofacial
+      // With snow: the monthly loss fractions and the annual yield before them.
+      // snowInputs: the tilt, monthly poa and front fractions the loss was computed from.
+      snowLoss, snowFreeAnnual: snowLoss ? sum('snowFree') : null, snowInputs,
     };
   }
 
@@ -615,9 +644,96 @@
     };
   }
 
-  // Annual yield of every year in the series, at one tilt and azimuth.
+  // Annual yield of every year in the series, at one tilt and azimuth. With options.snow set to a
+  // snow series (parsePowerSnow), each year takes its own snow; a year without it is left out.
   function yearlyYields(series, lat, tilt, compassAz, options = {}) {
+    if (Array.isArray(options.snow)) {
+      const byYear = new Map(options.snow.map(s => [s.year, s]));
+      return series.filter(y => byYear.has(y.year)).map(y => ({
+        year: y.year, annual: monthlyYield(y, lat, tilt, compassAz, { ...options, snow: byYear.get(y.year) }).annual,
+      }));
+    }
     return series.map(y => ({ year: y.year, annual: monthlyYield(y, lat, tilt, compassAz, options).annual }));
+  }
+
+  // ─── Snow (issue #77) ───
+  // Daily snowfall (PRECSNO, mm of water a day), relative humidity (RH2M, %) and the share of
+  // land under snow (FRSNO) from NASA POWER (MERRA-2) for the series years. Townsend's model
+  // takes the snowfall depth in cm a month and the number of snow events, days with more than
+  // 1 inch (2.54 cm) of snow. Depth is taken as SNOW_TO_WATER × the water equivalent, the
+  // common 10:1 assumption, so with it a month's depth in cm equals its water in mm and a day
+  // is an event above 2.54 mm of water.
+  const SNOW_TO_WATER = 10;
+  const SNOW_EVENT_CM = 2.54;
+  // Aged snow on the ground, pvlib's SURFACE_ALBEDOS 'snow' (fresh snow is 0.75).
+  const SNOW_ALBEDO = 0.65;
+  function powerSnowUrl(lat, lon, lastYear, firstYear = FIRST_SERIES_YEAR) {
+    return 'https://power.larc.nasa.gov/api/temporal/daily/point' +
+      '?parameters=PRECSNO,RH2M,FRSNO&community=RE' +
+      `&latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&start=${firstYear}0101&end=${lastYear}1231&format=JSON`;
+  }
+
+  // One entry per complete year: [{ year, snow[12] (cm), events[12], rh[12] (%), cover[12] (0–1) }].
+  // A year with a day missing (fill value −999, or not published yet) is left out.
+  function parsePowerSnow(json, snowToWater = SNOW_TO_WATER) {
+    const p = json?.properties?.parameter;
+    const days = Object.keys(p?.PRECSNO ?? {}).sort();
+    const byYear = new Map();
+    days.forEach(k => {
+      const y = Number(k.slice(0, 4)), m = Number(k.slice(4, 6)) - 1;
+      if (!byYear.has(y)) byYear.set(y, { year: y, n: 0, bad: false, snow: Array(12).fill(0), events: Array(12).fill(0),
+        rh: Array(12).fill(0), cover: Array(12).fill(0), count: Array(12).fill(0) });
+      const e = byYear.get(y);
+      const vals = [p.PRECSNO[k], p.RH2M?.[k], p.FRSNO?.[k]];
+      if (!vals.every(v => typeof v === 'number' && v > -900)) { e.bad = true; return; }
+      const cm = vals[0] * snowToWater / 10;
+      e.snow[m] += cm;
+      if (cm > SNOW_EVENT_CM) e.events[m]++;
+      e.rh[m] += vals[1]; e.cover[m] += vals[2]; e.count[m]++; e.n++;
+    });
+    const series = [];
+    byYear.forEach(e => {
+      const leap = (e.year % 4 === 0 && e.year % 100 !== 0) || e.year % 400 === 0;
+      if (e.bad || e.n !== (leap ? 366 : 365)) return;
+      series.push({
+        year: e.year, snow: e.snow, events: e.events,
+        rh: e.rh.map((v, m) => v / e.count[m]), cover: e.cover.map((v, m) => v / e.count[m]),
+      });
+    });
+    if (series.length < MIN_SERIES_YEARS) {
+      throw new Error(`NASA POWER returned ${series.length} complete years of snow data; at least ${MIN_SERIES_YEARS} are needed`);
+    }
+    return series;
+  }
+
+  // The mean month over the years, in the same shape: the snow climatology monthlyYield takes.
+  function snowClimatology(series) {
+    const mean = (f) => MONTH_KEYS.map((_, m) => series.reduce((s, y) => s + y[f][m], 0) / series.length);
+    return { snow: mean('snow'), events: mean('events'), rh: mean('rh'), cover: mean('cover') };
+  }
+
+  // Townsend & Powers (2011) monthly snow loss, as pvlib.snow.loss_townsend (pvlib 0.16): the
+  // fraction of a month's energy lost to snow on the modules. snow in cm, rh in %, temp in °C,
+  // poa in kWh/m² a month; slantHeight and lowerEdgeHeight in metres. Each month's effective
+  // snow weighs in a third of the month before; January's month before is December of the
+  // same array, as in pvlib. stringFactor 0.75 when more than one string runs up the slant
+  // (Ryberg's addition). frontFraction scales the loss for bifacial modules, whose poa then
+  // includes the rear.
+  function townsendSnowLoss({ snow, events, rh, temp, poa }, tilt, {
+    slantHeight, lowerEdgeHeight, stringFactor = 1, angleOfRepose = 40, frontFraction = null,
+  }) {
+    const IN = 39.37; // inches per metre, as pvlib
+    const effective = (S, N) => (N > 0 ? 0.5 * S * (1 + 1 / Math.max(N, 1)) : 0);
+    const slant = slantHeight * IN, edge = lowerEdgeHeight * IN, cosT = Math.cos(tilt * DEG);
+    return MONTH_KEYS.map((_, m) => {
+      const p = (m + 11) % 12;
+      const se = effective(snow[m] / 2.54, events[m]) * 2 / 3 + effective(snow[p] / 2.54, events[p]) / 3;
+      const dist = Math.max(edge * edge - se * se, 0.1);
+      const gamma = slant * se * cosT / dist * 2 * Math.tan(angleOfRepose * DEG);
+      const loss = 5.7e4 * se * cosT * cosT * (1 - 0.51 * Math.exp(-gamma)) * (rh[m] / 100) /
+        (temp[m] + 273.15) ** 2 / poa[m] ** 0.67 * stringFactor * (frontFraction ? frontFraction[m] : 1);
+      return Math.min(Math.max(loss, 0), 1);
+    });
   }
 
   // Spread of annual yields across years. P50 and P90 follow the usual convention in
@@ -695,6 +811,7 @@
     extraterrestrialDaily, SKY_MODELS, BEAM_PROFILES, MOUNTINGS, trackerDayFactors, trackerAngles, dayMoments,
     sunPosition, parsePowerHourly, hourlyYield, huldEfficiency,
     rearViewFactors, groundSkyView, rearDayIrradiation, trackerRearDayIrradiation, MEAN_DAY,
+    powerSnowUrl, parsePowerSnow, snowClimatology, townsendSnowLoss, SNOW_TO_WATER, SNOW_EVENT_CM, SNOW_ALBEDO,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SolarModel = api;
