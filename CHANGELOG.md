@@ -77,6 +77,11 @@ All notable changes to this project are documented here. The format follows
     front, the sky it hides, and Martínez's bypass-diode loss (2 blocks by default, blank = linear).
   - It matches pvlib's `infinite_sheds`, `shaded_fraction1d` and `direct_martinez`.
   - At the winter-noon spacing the rows lose 2–3% of their light and 2.6–6.6% of their yield (#79).
+- **Row density economics.**
+  - The economics card sweeps the fixed rows' GCR from 0.15 to 0.8, with the shading between rows.
+  - It shows the GCR with the lowest LCOE (with a new land lease per ha) and the GCR with the highest NPV on the
+    parcel, against the winter-noon rule, in two charts and a table.
+  - In an illustration at Warsaw, filling the parcel pays best at GCR 0.45 against the rule's 0.31 (#81).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:
