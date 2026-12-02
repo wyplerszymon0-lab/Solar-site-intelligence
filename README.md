@@ -484,9 +484,9 @@ The tilt β is the same one the yield and the P50/P90 use: the surveyed slope, o
 | Lisbon, 35° | 35° | 27.8° | 0.52 | 0.91 ha |
 | Lisbon demo, surveyed 11.9° | 11.9° | 27.8° | 0.73 | 0.65 ha |
 
-The demo's 0.12 ha hold 177 kWp, 266 MWh a year at P50.
+The demo's 0.12 ha hold 177 kWp, 266 MWh a year at P50 (as computed before snow, #77, and row shading, #79, which lower it).
 
-**Limits.** The survey points' hull stands in for the parcel, which is usually larger. Shading between rows is avoided only at winter noon: mornings and evenings in winter, at a dense layout, lose some yield that is not modelled. The `slope` column is read as the panel tilt, so a sloping field is treated as panels at that slope. The capacity is DC: no inverter sizing, AC limit or grid connection. This card is for fixed-tilt rows. The [tracker card](#tracker-rows-and-backtracking-issue-53) gives the capacity of a tracker layout at its own GCR.
+**Limits.** The survey points' hull stands in for the parcel, which is usually larger. Shading between rows is avoided only at winter noon; what the rows still lose to each other is [below](#shading-between-the-rows-issue-79). The `slope` column is read as the panel tilt, so a sloping field is treated as panels at that slope. The capacity is DC: no inverter sizing, AC limit or grid connection. This card is for fixed-tilt rows. The [tracker card](#tracker-rows-and-backtracking-issue-53) gives the capacity of a tracker layout at its own GCR.
 
 ### Rows on sloping ground (issue #65)
 
@@ -511,6 +511,55 @@ The row count, the capacity, the energy and the site's economics all use it. The
 - **The east–west grade does not enter:** rows run east–west and follow the ground along their length.
 - **The tracker card stays on flat ground.**
 - **A `slope` column that means the ground:** it is still read as the panel tilt, so such a file describes panels flush with the ground. On an equator-facing site the GCR then reaches its cap and the capacity is the most the ground could carry.
+
+### Shading between the rows (issue #79)
+
+The winter-noon rule above keeps one row from shading the next only at that moment. On winter mornings and evenings the row in front still shades the lower part of the modules, and all day it hides part of the sky near the horizon. The yield of the array now includes both effects, together with its P50 / P90, the capacity card's energy and the front of bifacial rows. The optimal tilt, the tilt curve and the tracker comparison stay those of a single array in an open field, so they set orientation against orientation.
+
+**The model** ([`solar-model.js`](solar-model.js), `frontDayIrradiation`) uses the same infinite rows as the bifacial rear ([#67](#bifacial-modules-issue-67)), seen from the front. At each moment of the mean day:
+- **Beam.** The beam and the circumsolar light reach only the unshaded part of the row. The row in front shades the share 1 − cos Z / (GCR · cos θ) of the slant, counted from the lower edge. This is the shaded fraction of Anderson & Jensen (2024).
+- **Sky.** The isotropic sky reaches the front through its sky view. By symmetry that equals the rear's ground view, so `rearViewFactors` serves both.
+- **Ground.** The ground between the rows is lit as it is for the rear, and the front sees it through its own ground view.
+
+The yield of the array is the open-field front times the share the rows leave, both summed over the same moments. When the rows stand far apart, this gives back the open-field front exactly.
+
+**Bypass diodes.** A shaded cell takes its whole bypass-diode block down. On those moments the beam left on the row is (1 − f)(1 − ⌈N·f⌉/(N + 1)) rather than (1 − f), where f is the shaded share and N the number of blocks up the row (Martínez-Moreno et al. 2010, eq. 6). N is a setting in Configuration. The default is 2, for a half-cut module in portrait (pvlib's notes). A full-cell module in portrait has 1, a module in landscape 3, and two modules up the row double it. A blank field counts only the shaded light.
+
+**Check.** On 252 mean days, covering seven sites, twelve months and GCR 0.3, 0.5 and 0.7:
+- **Beam, shaded fraction and Martinez:** the same as pvlib 0.16.1 to the fixture's rounding (10⁻⁶ kWh/m²), using `infinite_sheds.get_irradiance_poa` (front), `shading.shaded_fraction1d` and `shading.direct_martinez` at 1, 2 and 3 blocks.
+- **Sky:** the same to 10⁻⁵.
+- **Ground view factor:** pvlib's `vf_row_ground_2d_integ` counts 20 rows and comes out 0.2–1.2% lower. The app's closed form is the exact integral of pvlib's own pointwise `vf_row_ground_2d`, to 10⁻⁹. #73 found the same for the ground's sky view.
+- **Ground light:** set on pvlib's view factor, it agrees to 0.03%.
+
+| Rows at ¾ latitude, winter-noon GCR | Tilt | GCR | Beam shaded | Sky and ground hidden | Light lost | With 1 / 2 / 3 / 6 diode blocks |
+|---|---:|---:|---:|---:|---:|---:|
+| Warsaw | 39° | 0.31 | −0.6% | −2.3% | −2.8% | −3.9 / −3.5 / −3.4 / −3.3% |
+| Lisbon | 29° | 0.56 | −1.1% | −2.0% | −3.0% | −6.1 / −5.1 / −4.6 / −4.1% |
+| Cairo | 23° | 0.69 | −0.9% | −1.9% | −2.7% | −6.6 / −5.3 / −4.7 / −4.0% |
+| Oslo | 45° | 0.15 | −0.8% | −1.3% | −2.0% | −2.8 / −2.6 / −2.5 / −2.4% |
+| Madrid | 30° | 0.53 | −1.2% | −2.0% | −3.1% | −6.3 / −5.3 / −4.9 / −4.3% |
+| Sydney | 25° | 0.64 | −1.1% | −2.0% | −3.0% | −7.0 / −5.7 / −5.1 / −4.4% |
+| Johannesburg | 20° | 0.75 | −1.2% | −1.6% | −2.7% | −8.5 / −6.6 / −5.7 / −4.6% |
+
+(Monthly NASA POWER fixtures 2001–2025. The first two loss columns are shares of the open-field front irradiation; the yield losses include temperature and system losses.)
+
+**What the table shows:**
+- **The hidden sky costs more than the shadow.** The row in front hides part of the sky every hour of the year, while its shadow falls only at low sun.
+- **The diodes matter most where the rows are dense.** The winter-noon rule packs low-latitude rows tightly, so short shadows fall often, and each one costs a whole block. A full-cell module at Johannesburg loses 8.5%.
+
+**Denser or sparser rows** (Warsaw, 39°, 2 blocks; yield per kWp, and energy per hectare relative to GCR 0.25):
+
+| GCR | 0.25 | 0.31 (rule) | 0.4 | 0.5 | 0.6 | 0.7 |
+|---|---:|---:|---:|---:|---:|---:|
+| kWh/kWp | 1021 | 1008 | 977 | 939 | 887 | 822 |
+| Energy per hectare | 1.00 | 1.22 | 1.53 | 1.84 | 2.09 | 2.25 |
+
+Each kWp yields less as the rows close in, but the extra modules more than make up for it, so the energy per hectare keeps rising up to GCR 0.7. Physics alone gives no optimal density. The choice is economic: modules and racking against land and grid capacity, which this app does not price. The winter-noon rule is a convention, and the table shows what it trades.
+
+**Limits:**
+- **Infinite, flat rows.** Row ends and sloping ground ([#65](#rows-on-sloping-ground-issue-65)) are left out: on a slope, the rows' GCR comes from the slope rule but they shade as if on flat ground.
+- **Blocks.** The block model is Martínez's experimental fit. The number of blocks depends on the module and its wiring.
+- **Neighbours' reflections.** Light reflected by the neighbouring rows is left out, as for the rear.
 
 ## Bifacial modules (issue #67)
 

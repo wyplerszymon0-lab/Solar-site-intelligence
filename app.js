@@ -32,6 +32,7 @@ const TRACKER_LIMIT_STORAGE = 'solarSite.trackerLimitDeg';
 const BIFACIALITY_STORAGE = 'solarSite.bifaciality';
 const ALBEDO_STORAGE = 'solarSite.groundAlbedo';
 const SNOW_EDGE_STORAGE = 'solarSite.snowEdgeM';
+const ROW_BLOCKS_STORAGE = 'solarSite.rowBlocks';
 const CRS_STORAGE         = 'solarSite.crs';
 const ECONOMICS_STORAGE   = 'solarSite.economics';
 const HISTORY_LIMIT      = 15;
@@ -132,6 +133,8 @@ const I18N = {
     'cfg.trackerGcr': 'TRACKER GROUND COVERAGE RATIO',
     'cfg.trackerLimit': 'TRACKER ROTATION LIMIT (°, BLANK = NONE)',
     'cfg.snowEdge': 'SNOW: ROWS\' LOWER EDGE ABOVE GROUND (M, BLANK = NO SNOW)',
+    'cfg.rowBlocks': 'ROW SHADING: BYPASS-DIODE BLOCKS UP THE ROW (BLANK = LINEAR)',
+    'cfg.rowBlocksNote': 'The fixed rows of the capacity card shade each other on winter mornings and evenings, and the row in front hides part of the sky all day (infinite rows, as pvlib). A shaded cell takes its whole bypass-diode block down (Martínez-Moreno et al. 2010): 2 for a half-cut module in portrait, 1 for a full-cell one, 3 in landscape; two modules up the row double it. Blank counts only the shaded light.',
     'cfg.snowNote': 'Snow on the modules, Townsend\'s monthly model (as pvlib), on NASA POWER\'s daily snowfall and humidity: the lower the edge, the sooner snow piled on the ground holds the snow on the modules. The 1 m default is an assumption, not a standard; the 10:1 snow-to-water ratio is another. The snow-covered ground also reflects more (albedo 0.65).',
     'cfg.trackerNote': 'For the single-axis tracker card: module width over row pitch, typically 0.25–0.40 for tracking plants (Bolinger & Bolinger 2022). Denser rows backtrack more. The limit is the tracker\'s mechanical stop from its datasheet.',
     'econ.label': 'Economics (your prices)',
@@ -179,6 +182,8 @@ const I18N = {
     'horizon.btn': '⛰ Compute horizon from terrain',
     'horizon.open': 'Open horizon assumed. Computing it uses 577 terrain heights (Copernicus DEM via Open-Meteo), about a minute of the free service.',
     'horizon.computed': 'Horizon computed; it applies once satellite irradiance is in.',
+    'rows.none': 'Row shading applies to the capacity card\'s rows, once satellite irradiance is in and rows fit.',
+    'rows.loss': 'Row shading: {pct}% of the array\'s yield (rows at GCR {gcr}; the shaded light alone: {light}%). The array\'s yield, P50/P90, energy and bifacial front include it; the optimal tilt and the tracker comparison are for one array in an open field.',
     'snow.off': 'Snow off: the yields leave it out.',
     'snow.loading': 'Loading NASA POWER snow data…',
     'snow.error': 'Snow data unavailable: the yields leave snow out.',
@@ -374,6 +379,8 @@ const I18N = {
     'cfg.trackerGcr': 'POKRYCIE TERENU PRZEZ TRACKERY (GCR)',
     'cfg.trackerLimit': 'LIMIT OBROTU TRACKERA (°, PUSTE = BRAK)',
     'cfg.snowEdge': 'ŚNIEG: DOLNA KRAWĘDŹ RZĘDÓW NAD GRUNTEM (M, PUSTE = BEZ ŚNIEGU)',
+    'cfg.rowBlocks': 'ZACIENIENIE RZĘDÓW: BLOKI DIOD BYPASS W GÓRĘ RZĘDU (PUSTE = LINIOWO)',
+    'cfg.rowBlocksNote': 'Rzędy stałe z karty mocy cienią się nawzajem zimą rano i wieczorem, a rząd z przodu cały dzień zasłania część nieba (nieskończone rzędy, jak w pvlib). Zacienione ogniwo wyłącza cały blok diody bypass (Martínez-Moreno i in. 2010): 2 dla modułu half-cut w pionie, 1 dla modułu z pełnych ogniw, 3 w poziomie; dwa moduły w górę rzędu to podwajają. Puste pole liczy tylko zacienione światło.',
     'cfg.snowNote': 'Śnieg na modułach, miesięczny model Townsenda (jak w pvlib), na dziennych danych NASA POWER o opadzie śniegu i wilgotności: im niżej krawędź, tym szybciej śnieg zalegający na gruncie trzyma śnieg na modułach. Domyślny 1 m to założenie, nie norma; przelicznik śniegu na wodę 10:1 to drugie. Zaśnieżony grunt też mocniej odbija światło (albedo 0,65).',
     'cfg.trackerNote': 'Do karty trackera jednoosiowego: szerokość modułu przez rozstaw rzędów, zwykle 0,25–0,40 w farmach z trackerami (Bolinger & Bolinger 2022). Gęstsze rzędy częściej robią backtracking. Limit to mechaniczny zakres obrotu z karty katalogowej trackera.',
     'econ.label': 'Ekonomia (twoje ceny)',
@@ -421,6 +428,8 @@ const I18N = {
     'horizon.btn': '⛰ Policz horyzont z terenu',
     'horizon.open': 'Założony otwarty horyzont. Policzenie go zużywa 577 wysokości terenu (Copernicus DEM przez Open-Meteo), około minuty darmowego limitu.',
     'horizon.computed': 'Horyzont policzony; zadziała, gdy dojdą dane satelitarne.',
+    'rows.none': 'Zacienienie między rzędami dotyczy rzędów z karty mocy, gdy są dane satelitarne i rzędy się mieszczą.',
+    'rows.loss': 'Zacienienie między rzędami: {pct}% uzysku układu (rzędy przy GCR {gcr}; samo zacienione światło: {light}%). Uzysk układu, P50/P90, energia i przód modułów bifacjalnych je uwzględniają; optymalne nachylenie i porównanie z trackerem dotyczą jednego układu w otwartym terenie.',
     'snow.off': 'Śnieg wyłączony: uzyski go pomijają.',
     'snow.loading': 'Wczytuję dane o śniegu z NASA POWER…',
     'snow.error': 'Brak danych o śniegu: uzyski go pomijają.',
@@ -684,6 +693,10 @@ function currentTrackerGcr() {
 function currentTrackerLimit() {
   return SiteCapacity.trackerLimitSetting(document.getElementById('tracker-limit').value);
 }
+// Row shading setting (issue #79): bypass-diode blocks up the row, blank = linear loss.
+function currentRowBlocks() {
+  return SiteCapacity.rowBlocksSetting(document.getElementById('row-blocks').value);
+}
 // Snow setting (issue #77): the rows' lower edge in metres, blank = snow off.
 function currentSnowEdge() {
   return SiteCapacity.snowEdgeSetting(document.getElementById('snow-edge').value);
@@ -695,7 +708,8 @@ function currentBifaciality() {
 [['tracker-gcr', TRACKER_GCR_STORAGE, SiteCapacity.trackerGcrSetting],
  ['tracker-limit', TRACKER_LIMIT_STORAGE, SiteCapacity.trackerLimitSetting],
  ['bifaciality', BIFACIALITY_STORAGE, SiteCapacity.bifacialitySetting],
- ['snow-edge', SNOW_EDGE_STORAGE, SiteCapacity.snowEdgeSetting]].forEach(([id, key, parse]) => {
+ ['snow-edge', SNOW_EDGE_STORAGE, SiteCapacity.snowEdgeSetting],
+ ['row-blocks', ROW_BLOCKS_STORAGE, SiteCapacity.rowBlocksSetting]].forEach(([id, key, parse]) => {
   const input = document.getElementById(id);
   const show = (v) => (v == null ? '' : String(Math.round(v * 100) / 100));
   try {
@@ -1079,16 +1093,38 @@ function computeSiteStats(data) {
   let tracker = null;
   let snow = null; // the snow loss, with snow on and its data in
   let trackerRunOptions = null; // the tracker rows' model options, for its yearly runs
+  // The ground as a plane (issue #63), null if undefined: its north–south grade sets how
+  // close the rows can stand (issue #65). Without a plane the ground counts as flat.
+  const terrain = terrainPlane(data);
+  const rowGrade = terrain ? SiteCapacity.gradeAwayFromEquator(centerLat, terrain.gradeNorthPct) : 0;
+  // The array's own model options: the capacity card's rows shade each other (issue #79).
+  // The optimal tilt, the tilt curve and the tracker's reference stay one open-field array.
+  let arrayOptions = modelOptions;
+  let rowShading = null;
   if (clim && typeof clim === 'object') {
     const opt = optimalTiltFor(clim, centerLat, modelOptions);
     optTilt = opt.tilt;
     optimalYield = opt.yield;
     tiltCurve = opt.curve.slice(0, 61).map(Math.round); // chart shows 0–60°
-    const site = SolarModel.monthlyYield(clim, centerLat, avgSlope ?? optTilt, avgAz ?? facingAz, modelOptions);
+    const layoutGcr = SiteCapacity.groundCoverageRatio(centerLat, Math.min(Math.max(avgSlope ?? optTilt, 0), 90), rowGrade);
+    const rowBlocks = currentRowBlocks();
+    if (layoutGcr) arrayOptions = { ...modelOptions, rowGcr: layoutGcr, rowBlocks };
+    const site = SolarModel.monthlyYield(clim, centerLat, avgSlope ?? optTilt, avgAz ?? facingAz, arrayOptions);
+    // The same array in an open field: the benchmark against the optimal orientation.
+    const siteOpen = SolarModel.monthlyYield(clim, centerLat, avgSlope ?? optTilt, avgAz ?? facingAz, modelOptions);
     yieldEst = Math.round(site.annual);
     seasonal = site.monthly.map(Math.round);
+    if (layoutGcr) {
+      const light = SolarModel.monthlyYield(clim, centerLat, avgSlope ?? optTilt, avgAz ?? facingAz, { ...arrayOptions, rowBlocks: null }).annual;
+      rowShading = {
+        gcr: layoutGcr, blocks: rowBlocks, openYield: Math.round(siteOpen.annual),
+        lossPct: Math.round((site.annual / siteOpen.annual - 1) * 1000) / 10 || 0,
+        lightLossPct: Math.round((light / siteOpen.annual - 1) * 1000) / 10 || 0,
+      };
+    }
     if (horizon) {
-      const open = SolarModel.monthlyYield(clim, centerLat, avgSlope ?? optTilt, avgAz ?? facingAz, { systemLoss, groundAlbedo: ground.albedo, ...snowOptions }).annual;
+      const { horizon: _skyline, ...noSkyline } = arrayOptions;
+      const open = SolarModel.monthlyYield(clim, centerLat, avgSlope ?? optTilt, avgAz ?? facingAz, noSkyline).annual;
       horizonLossPct = Math.round((site.annual / open - 1) * 1000) / 10;
     }
     ghiAnnual = Math.round(clim.ghi.reduce((s, v, m) => s + v * [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m], 0));
@@ -1147,7 +1183,7 @@ function computeSiteStats(data) {
   const series = yearlySeries.get(centerLat, centerLon);
   let variability = null;
   if (yieldSource === 'satellite' && series && typeof series === 'object') {
-    const years = SolarModel.yearlyYields(series.years, centerLat, avgSlope ?? optTilt, avgAz ?? facingAz, yearOptions(modelOptions));
+    const years = SolarModel.yearlyYields(series.years, centerLat, avgSlope ?? optTilt, avgAz ?? facingAz, yearOptions(arrayOptions));
     const e = SolarModel.exceedance(years.map(y => y.annual));
     // p90 is the weather alone (the chart's line: 9 years in 10 above it); p90Year and
     // p90LongTerm add the uncertainty of the estimate, for one year and for ten (issue #43).
@@ -1178,7 +1214,7 @@ function computeSiteStats(data) {
     if (snow) {
       const byYear = new Map(snowYears.map(s => [s.year, s]));
       series.years.filter(y => byYear.has(y.year)).forEach(y => {
-        const r = SolarModel.monthlyYield(y, centerLat, avgSlope ?? optTilt, avgAz ?? facingAz, { ...modelOptions, snow: byYear.get(y.year) });
+        const r = SolarModel.monthlyYield(y, centerLat, avgSlope ?? optTilt, avgAz ?? facingAz, { ...arrayOptions, snow: byYear.get(y.year) });
         const pct = Math.round((r.annual / r.snowFreeAnnual - 1) * 1000) / 10 || 0;
         if (!snow.worst || pct < snow.worst.pct) snow.worst = { year: y.year, pct };
       });
@@ -1200,10 +1236,6 @@ function computeSiteStats(data) {
   // optimal one where the file has no slope (issue #45; rows used the optimal tilt before).
   const arrayTilt = avgSlope ?? optTilt;
   const rowTilt = Math.min(Math.max(arrayTilt, 0), 90);
-  // The ground as a plane (issue #63), null if undefined: its north–south grade sets how
-  // close the rows can stand (issue #65). Without a plane the ground counts as flat.
-  const terrain = terrainPlane(data);
-  const rowGrade = terrain ? SiteCapacity.gradeAwayFromEquator(centerLat, terrain.gradeNorthPct) : 0;
   const gcr = SiteCapacity.groundCoverageRatio(centerLat, rowTilt, rowGrade);
   const flatGcr = SiteCapacity.groundCoverageRatio(centerLat, rowTilt);
   const spacing = gcr ? PANEL_ROW_HEIGHT_M / gcr : null;
@@ -1247,8 +1279,8 @@ function computeSiteStats(data) {
   let bifacial = null;
   const bifaciality = currentBifaciality();
   if (bifaciality != null && yieldSource === 'satellite' && gcr) {
-    const opts = { ...modelOptions, bifaciality, bifacialGcr: gcr };
-    const front = SolarModel.monthlyYield(clim, centerLat, rowTilt, avgAz ?? facingAz, modelOptions);
+    const opts = { ...arrayOptions, bifaciality, bifacialGcr: gcr };
+    const front = SolarModel.monthlyYield(clim, centerLat, rowTilt, avgAz ?? facingAz, arrayOptions);
     const both = SolarModel.monthlyYield(clim, centerLat, rowTilt, avgAz ?? facingAz, opts);
     bifacial = {
       yield: Math.round(both.annual), gainPct: Math.round((both.annual / front.annual - 1) * 1000) / 10,
@@ -1259,7 +1291,7 @@ function computeSiteStats(data) {
     // Sensitivity (issue #71): the same at albedo + 0.1, front and rear. The rear is affine
     // in the albedo; the gain is a ratio, so it is computed rather than scaled.
     const up = { groundAlbedo: Math.min(1, ground.albedo + 0.1) };
-    const frontUp = SolarModel.monthlyYield(clim, centerLat, rowTilt, avgAz ?? facingAz, { ...modelOptions, ...up });
+    const frontUp = SolarModel.monthlyYield(clim, centerLat, rowTilt, avgAz ?? facingAz, { ...arrayOptions, ...up });
     const bothUp = SolarModel.monthlyYield(clim, centerLat, rowTilt, avgAz ?? facingAz, { ...opts, ...up });
     bifacial.albedoStep = {
       rear: Math.round(bothUp.rearAnnual - both.rearAnnual),
@@ -1292,14 +1324,15 @@ function computeSiteStats(data) {
     }
   }
 
-  const benchmarkPct = Math.round((yieldEst - optimalYield) / optimalYield * 100);
+  // Orientation alone: the array in an open field against the optimal one.
+  const benchmarkPct = Math.round(((rowShading ? rowShading.openYield : yieldEst) - optimalYield) / optimalYield * 100);
   const shadingFlags = detectShading(data, centerLat);
   const outlierFlags = detectOutliers(data);
 
   const stats = {
     ratings, counts, avgSlope, avgAz, avgElev, centerLat, centerLon,
     yieldEst, optTilt, optimalYield: Math.round(optimalYield), yieldSource, ghiAnnual, tiltCurve,
-    systemLossPct: Math.round(systemLoss * 1000) / 10, ground, snow, snowEdge, climFetchedAt, climPeriod, variability, horizon, horizonLossPct,
+    systemLossPct: Math.round(systemLoss * 1000) / 10, ground, snow, snowEdge, rowShading, climFetchedAt, climPeriod, variability, horizon, horizonLossPct,
     facing, facingAz, hull, area, capacity, tracker, bifacial,
     spacing, rows, benchmarkPct, shadingFlags, outlierFlags, seasonal, terrain,
     // No rows because of the slope alone: flat ground at this latitude would take them.
@@ -1518,6 +1551,13 @@ function renderHorizonStatus(stats) {
     : t('horizon.loss', { pct: stats.horizonLossPct.toFixed(1), max: Math.max(...stats.horizon).toFixed(1) });
 }
 
+function renderRowShadeStatus(stats) {
+  const r = stats.rowShading;
+  document.getElementById('row-shade-status').textContent = r
+    ? t('rows.loss', { pct: r.lossPct.toLocaleString(), gcr: r.gcr.toFixed(2), light: r.lightLossPct.toLocaleString() })
+    : t('rows.none');
+}
+
 function renderSnowStatus(stats) {
   const el = document.getElementById('snow-status');
   const entry = stats.snowEdge != null ? snowSeries.get(stats.centerLat, stats.centerLon) : null;
@@ -1548,6 +1588,7 @@ function renderCharts(stats) {
   document.getElementById('chart-horizon').innerHTML = chartHorizon(stats.horizon, stats.centerLat);
   renderHorizonStatus(stats);
   renderSnowStatus(stats);
+  renderRowShadeStatus(stats);
 }
 
 // CSV parsing lives in csv.js (window.SurveyCSV), with its own tests.
@@ -2018,6 +2059,13 @@ function buildInitialPrompt(stats) {
       : `YIELD SOURCE: rough latitude-based estimate (satellite data unavailable)\n`) +
     `SYSTEM LOSSES (user setting: wiring, inverter, soiling, mismatch): ${stats.systemLossPct}%\n` +
     `GROUND ALBEDO (user setting): ${stats.ground.albedo} (${stats.ground.surface === 'custom' ? 'own value' : `typical value for ${stats.ground.surface} from pvlib's table, not measured`})\n` +
+    (stats.rowShading
+      ? `ROW SHADING (infinite fixed rows as in pvlib, at the capacity card's GCR ${stats.rowShading.gcr.toFixed(2)}): ` +
+        `${stats.rowShading.lossPct}% of the array's yield against one array in an open field (${stats.rowShading.openYield} kWh/kWp); ` +
+        `the shaded light alone ${stats.rowShading.lightLossPct}%` +
+        (stats.rowShading.blocks ? `, the rest from ${stats.rowShading.blocks} bypass-diode blocks up the row (Martínez-Moreno 2010; user setting)` : ' (linear, no diode effect)') +
+        `. Included in the array's yield, P50/P90 and energy; the optimal tilt and the tracker comparison are for an open field.\n`
+      : '') +
     (stats.snow
       ? `SNOW (Townsend monthly model as in pvlib, NASA POWER daily snowfall ${stats.snow.first}–${stats.snow.last} at an assumed 10:1 snow-to-water ratio, ` +
         `rows' lower edge ${stats.snow.lowerEdgeHeight} m above ground, user setting): about ${stats.snow.snowCm} cm of snow and ${stats.snow.events} snow days (>1 inch) a year; ` +
