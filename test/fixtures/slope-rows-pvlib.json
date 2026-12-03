@@ -1,0 +1,3933 @@
+{
+"source": "pvlib 0.16.1 shading.shaded_fraction1d (cross_axis_slope) and shading.direct_martinez on the app's mean-day moments; view factors and the ground's sunlit share by ray casting (numpy)",
+"beam": [
+{
+"name": "warsaw",
+"month": 0,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 1.024099,
+"beam": 0.427899,
+"shadedSum": 158.939403,
+"beamElectrical": {
+"2": 0.219946
+}
+},
+{
+"name": "warsaw",
+"month": 0,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 1.024099,
+"beam": 0.565219,
+"shadedSum": 128.233937,
+"beamElectrical": {
+"2": 0.350215
+}
+},
+{
+"name": "warsaw",
+"month": 0,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 1.024099,
+"beam": 0.848245,
+"shadedSum": 60.539727,
+"beamElectrical": {
+"2": 0.55888
+}
+},
+{
+"name": "warsaw",
+"month": 0,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 1.024099,
+"beam": 0.959045,
+"shadedSum": 31.266339,
+"beamElectrical": {
+"2": 0.837549
+}
+},
+{
+"name": "warsaw",
+"month": 1,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 1.677606,
+"beam": 1.265409,
+"shadedSum": 106.511489,
+"beamElectrical": {
+"2": 0.831569
+}
+},
+{
+"name": "warsaw",
+"month": 1,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 1.677606,
+"beam": 1.471822,
+"shadedSum": 70.819129,
+"beamElectrical": {
+"2": 0.973824
+}
+},
+{
+"name": "warsaw",
+"month": 1,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 1.677606,
+"beam": 1.634282,
+"shadedSum": 27.351714,
+"beamElectrical": {
+"2": 1.574798
+}
+},
+{
+"name": "warsaw",
+"month": 1,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 1.677606,
+"beam": 1.656599,
+"shadedSum": 15.911187,
+"beamElectrical": {
+"2": 1.627229
+}
+},
+{
+"name": "warsaw",
+"month": 2,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 2.688723,
+"beam": 2.680012,
+"shadedSum": 14.770067,
+"beamElectrical": {
+"2": 2.66791
+}
+},
+{
+"name": "warsaw",
+"month": 2,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 2.688723,
+"beam": 2.683793,
+"shadedSum": 10.14787,
+"beamElectrical": {
+"2": 2.6783
+}
+},
+{
+"name": "warsaw",
+"month": 2,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 2.688723,
+"beam": 2.68715,
+"shadedSum": 4.150158,
+"beamElectrical": {
+"2": 2.6855
+}
+},
+{
+"name": "warsaw",
+"month": 2,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 2.688723,
+"beam": 2.6879,
+"shadedSum": 2.372765,
+"beamElectrical": {
+"2": 2.68685
+}
+},
+{
+"name": "warsaw",
+"month": 3,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.510386,
+"beam": 3.510386,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.510386
+}
+},
+{
+"name": "warsaw",
+"month": 3,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.510386,
+"beam": 3.510386,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.510386
+}
+},
+{
+"name": "warsaw",
+"month": 3,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.510386,
+"beam": 3.510386,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.510386
+}
+},
+{
+"name": "warsaw",
+"month": 3,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.510386,
+"beam": 3.510386,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.510386
+}
+},
+{
+"name": "warsaw",
+"month": 4,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.383116,
+"beam": 3.383116,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.383116
+}
+},
+{
+"name": "warsaw",
+"month": 4,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.383116,
+"beam": 3.383116,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.383116
+}
+},
+{
+"name": "warsaw",
+"month": 4,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.383116,
+"beam": 3.383116,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.383116
+}
+},
+{
+"name": "warsaw",
+"month": 4,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.383116,
+"beam": 3.383116,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.383116
+}
+},
+{
+"name": "warsaw",
+"month": 5,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.276847,
+"beam": 3.276847,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.276847
+}
+},
+{
+"name": "warsaw",
+"month": 5,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.276847,
+"beam": 3.276847,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.276847
+}
+},
+{
+"name": "warsaw",
+"month": 5,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.276847,
+"beam": 3.276847,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.276847
+}
+},
+{
+"name": "warsaw",
+"month": 5,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.276847,
+"beam": 3.276847,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.276847
+}
+},
+{
+"name": "warsaw",
+"month": 6,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.028334,
+"beam": 3.028334,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.028334
+}
+},
+{
+"name": "warsaw",
+"month": 6,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.028334,
+"beam": 3.028334,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.028334
+}
+},
+{
+"name": "warsaw",
+"month": 6,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.028334,
+"beam": 3.028334,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.028334
+}
+},
+{
+"name": "warsaw",
+"month": 6,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.028334,
+"beam": 3.028334,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.028334
+}
+},
+{
+"name": "warsaw",
+"month": 7,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.300684,
+"beam": 3.300684,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.300684
+}
+},
+{
+"name": "warsaw",
+"month": 7,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.300684,
+"beam": 3.300684,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.300684
+}
+},
+{
+"name": "warsaw",
+"month": 7,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.300684,
+"beam": 3.300684,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.300684
+}
+},
+{
+"name": "warsaw",
+"month": 7,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.300684,
+"beam": 3.300684,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.300684
+}
+},
+{
+"name": "warsaw",
+"month": 8,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.139674,
+"beam": 3.139674,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.139674
+}
+},
+{
+"name": "warsaw",
+"month": 8,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.139674,
+"beam": 3.139674,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.139674
+}
+},
+{
+"name": "warsaw",
+"month": 8,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.139674,
+"beam": 3.139674,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.139674
+}
+},
+{
+"name": "warsaw",
+"month": 8,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.139674,
+"beam": 3.139674,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.139674
+}
+},
+{
+"name": "warsaw",
+"month": 9,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 2.204857,
+"beam": 1.972761,
+"shadedSum": 70.245114,
+"beamElectrical": {
+"2": 1.307927
+}
+},
+{
+"name": "warsaw",
+"month": 9,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 2.204857,
+"beam": 2.102322,
+"shadedSum": 45.517392,
+"beamElectrical": {
+"2": 1.947245
+}
+},
+{
+"name": "warsaw",
+"month": 9,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 2.204857,
+"beam": 2.176529,
+"shadedSum": 18.690189,
+"beamElectrical": {
+"2": 2.14107
+}
+},
+{
+"name": "warsaw",
+"month": 9,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 2.204857,
+"beam": 2.190467,
+"shadedSum": 10.863685,
+"beamElectrical": {
+"2": 2.170385
+}
+},
+{
+"name": "warsaw",
+"month": 10,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 1.019227,
+"beam": 0.513727,
+"shadedSum": 150.194407,
+"beamElectrical": {
+"2": 0.308489
+}
+},
+{
+"name": "warsaw",
+"month": 10,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 1.019227,
+"beam": 0.648074,
+"shadedSum": 117.894763,
+"beamElectrical": {
+"2": 0.416305
+}
+},
+{
+"name": "warsaw",
+"month": 10,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 1.019227,
+"beam": 0.919326,
+"shadedSum": 48.261842,
+"beamElectrical": {
+"2": 0.708654
+}
+},
+{
+"name": "warsaw",
+"month": 10,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 1.019227,
+"beam": 0.978122,
+"shadedSum": 26.570463,
+"beamElectrical": {
+"2": 0.907145
+}
+},
+{
+"name": "warsaw",
+"month": 11,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 0.808262,
+"beam": 0.265387,
+"shadedSum": 166.949713,
+"beamElectrical": {
+"2": 0.088462
+}
+},
+{
+"name": "warsaw",
+"month": 11,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 0.808262,
+"beam": 0.375066,
+"shadedSum": 138.276269,
+"beamElectrical": {
+"2": 0.212089
+}
+},
+{
+"name": "warsaw",
+"month": 11,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 0.808262,
+"beam": 0.604256,
+"shadedSum": 73.342745,
+"beamElectrical": {
+"2": 0.39488
+}
+},
+{
+"name": "warsaw",
+"month": 11,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 0.808262,
+"beam": 0.719605,
+"shadedSum": 40.162143,
+"beamElectrical": {
+"2": 0.476838
+}
+},
+{
+"name": "lisbon",
+"month": 0,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.127387,
+"beam": 2.845033,
+"shadedSum": 60.36173,
+"beamElectrical": {
+"2": 2.592949
+}
+},
+{
+"name": "lisbon",
+"month": 0,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.127387,
+"beam": 2.954226,
+"shadedSum": 42.996762,
+"beamElectrical": {
+"2": 2.808742
+}
+},
+{
+"name": "lisbon",
+"month": 0,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.127387,
+"beam": 3.07258,
+"shadedSum": 17.072329,
+"beamElectrical": {
+"2": 3.018041
+}
+},
+{
+"name": "lisbon",
+"month": 0,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.127387,
+"beam": 3.101853,
+"shadedSum": 8.742025,
+"beamElectrical": {
+"2": 3.069159
+}
+},
+{
+"name": "lisbon",
+"month": 1,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.894116,
+"beam": 3.799041,
+"shadedSum": 32.509235,
+"beamElectrical": {
+"2": 3.728353
+}
+},
+{
+"name": "lisbon",
+"month": 1,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.894116,
+"beam": 3.832964,
+"shadedSum": 23.409209,
+"beamElectrical": {
+"2": 3.787341
+}
+},
+{
+"name": "lisbon",
+"month": 1,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.894116,
+"beam": 3.873943,
+"shadedSum": 9.224764,
+"beamElectrical": {
+"2": 3.854014
+}
+},
+{
+"name": "lisbon",
+"month": 1,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.894116,
+"beam": 3.88472,
+"shadedSum": 4.640566,
+"beamElectrical": {
+"2": 3.872354
+}
+},
+{
+"name": "lisbon",
+"month": 2,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.343281,
+"beam": 4.34014,
+"shadedSum": 6.565967,
+"beamElectrical": {
+"2": 4.338111
+}
+},
+{
+"name": "lisbon",
+"month": 2,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.343281,
+"beam": 4.34111,
+"shadedSum": 4.983088,
+"beamElectrical": {
+"2": 4.340006
+}
+},
+{
+"name": "lisbon",
+"month": 2,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.343281,
+"beam": 4.342393,
+"shadedSum": 2.353295,
+"beamElectrical": {
+"2": 4.341773
+}
+},
+{
+"name": "lisbon",
+"month": 2,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.343281,
+"beam": 4.342802,
+"shadedSum": 1.346404,
+"beamElectrical": {
+"2": 4.342347
+}
+},
+{
+"name": "lisbon",
+"month": 3,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.769832,
+"beam": 4.769832,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.769832
+}
+},
+{
+"name": "lisbon",
+"month": 3,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.769832,
+"beam": 4.769832,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.769832
+}
+},
+{
+"name": "lisbon",
+"month": 3,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.769832,
+"beam": 4.769832,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.769832
+}
+},
+{
+"name": "lisbon",
+"month": 3,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.769832,
+"beam": 4.769832,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.769832
+}
+},
+{
+"name": "lisbon",
+"month": 4,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 5.084912,
+"beam": 5.084912,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.084912
+}
+},
+{
+"name": "lisbon",
+"month": 4,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 5.084912,
+"beam": 5.084912,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.084912
+}
+},
+{
+"name": "lisbon",
+"month": 4,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 5.084912,
+"beam": 5.084912,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.084912
+}
+},
+{
+"name": "lisbon",
+"month": 4,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 5.084912,
+"beam": 5.084912,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.084912
+}
+},
+{
+"name": "lisbon",
+"month": 5,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 5.021718,
+"beam": 5.021718,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.021718
+}
+},
+{
+"name": "lisbon",
+"month": 5,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 5.021718,
+"beam": 5.021718,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.021718
+}
+},
+{
+"name": "lisbon",
+"month": 5,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 5.021718,
+"beam": 5.021718,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.021718
+}
+},
+{
+"name": "lisbon",
+"month": 5,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 5.021718,
+"beam": 5.021718,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.021718
+}
+},
+{
+"name": "lisbon",
+"month": 6,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 5.429886,
+"beam": 5.429886,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.429886
+}
+},
+{
+"name": "lisbon",
+"month": 6,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 5.429886,
+"beam": 5.429886,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.429886
+}
+},
+{
+"name": "lisbon",
+"month": 6,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 5.429886,
+"beam": 5.429886,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.429886
+}
+},
+{
+"name": "lisbon",
+"month": 6,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 5.429886,
+"beam": 5.429886,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.429886
+}
+},
+{
+"name": "lisbon",
+"month": 7,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 5.688491,
+"beam": 5.688491,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.688491
+}
+},
+{
+"name": "lisbon",
+"month": 7,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 5.688491,
+"beam": 5.688491,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.688491
+}
+},
+{
+"name": "lisbon",
+"month": 7,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 5.688491,
+"beam": 5.688491,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.688491
+}
+},
+{
+"name": "lisbon",
+"month": 7,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 5.688491,
+"beam": 5.688491,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.688491
+}
+},
+{
+"name": "lisbon",
+"month": 8,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 5.183956,
+"beam": 5.183956,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.183956
+}
+},
+{
+"name": "lisbon",
+"month": 8,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 5.183956,
+"beam": 5.183956,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.183956
+}
+},
+{
+"name": "lisbon",
+"month": 8,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 5.183956,
+"beam": 5.183956,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.183956
+}
+},
+{
+"name": "lisbon",
+"month": 8,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 5.183956,
+"beam": 5.183956,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.183956
+}
+},
+{
+"name": "lisbon",
+"month": 9,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.176572,
+"beam": 4.124511,
+"shadedSum": 23.959389,
+"beamElectrical": {
+"2": 4.086476
+}
+},
+{
+"name": "lisbon",
+"month": 9,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.176572,
+"beam": 4.142383,
+"shadedSum": 17.45542,
+"beamElectrical": {
+"2": 4.11881
+}
+},
+{
+"name": "lisbon",
+"month": 9,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.176572,
+"beam": 4.164765,
+"shadedSum": 7.105927,
+"beamElectrical": {
+"2": 4.153627
+}
+},
+{
+"name": "lisbon",
+"month": 9,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.176572,
+"beam": 4.170917,
+"shadedSum": 3.658411,
+"beamElectrical": {
+"2": 4.164546
+}
+},
+{
+"name": "lisbon",
+"month": 10,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.401396,
+"beam": 3.173111,
+"shadedSum": 52.908097,
+"beamElectrical": {
+"2": 2.982777
+}
+},
+{
+"name": "lisbon",
+"month": 10,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.401396,
+"beam": 3.25821,
+"shadedSum": 38.097045,
+"beamElectrical": {
+"2": 3.143521
+}
+},
+{
+"name": "lisbon",
+"month": 10,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.401396,
+"beam": 3.354567,
+"shadedSum": 15.41233,
+"beamElectrical": {
+"2": 3.308699
+}
+},
+{
+"name": "lisbon",
+"month": 10,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.401396,
+"beam": 3.379207,
+"shadedSum": 7.983427,
+"beamElectrical": {
+"2": 3.351783
+}
+},
+{
+"name": "lisbon",
+"month": 11,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.044054,
+"beam": 2.657849,
+"shadedSum": 70.522536,
+"beamElectrical": {
+"2": 2.274366
+}
+},
+{
+"name": "lisbon",
+"month": 11,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.044054,
+"beam": 2.813088,
+"shadedSum": 49.719163,
+"beamElectrical": {
+"2": 2.612669
+}
+},
+{
+"name": "lisbon",
+"month": 11,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.044054,
+"beam": 2.972221,
+"shadedSum": 19.682328,
+"beamElectrical": {
+"2": 2.899266
+}
+},
+{
+"name": "lisbon",
+"month": 11,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.044054,
+"beam": 3.010648,
+"shadedSum": 10.107694,
+"beamElectrical": {
+"2": 2.967115
+}
+},
+{
+"name": "oslo",
+"month": 0,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 0.900513,
+"beam": 0.087222,
+"shadedSum": 179.823065,
+"beamElectrical": {
+"2": 0.029074
+}
+},
+{
+"name": "oslo",
+"month": 0,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 0.900513,
+"beam": 0.196955,
+"shadedSum": 158.643896,
+"beamElectrical": {
+"2": 0.065652
+}
+},
+{
+"name": "oslo",
+"month": 0,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 0.900513,
+"beam": 0.447686,
+"shadedSum": 104.863736,
+"beamElectrical": {
+"2": 0.257555
+}
+},
+{
+"name": "oslo",
+"month": 0,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 0.900513,
+"beam": 0.575192,
+"shadedSum": 76.996639,
+"beamElectrical": {
+"2": 0.369183
+}
+},
+{
+"name": "oslo",
+"month": 1,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 1.700236,
+"beam": 0.719083,
+"shadedSum": 173.925963,
+"beamElectrical": {
+"2": 0.355791
+}
+},
+{
+"name": "oslo",
+"month": 1,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 1.700236,
+"beam": 0.934313,
+"shadedSum": 141.601748,
+"beamElectrical": {
+"2": 0.579934
+}
+},
+{
+"name": "oslo",
+"month": 1,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 1.700236,
+"beam": 1.374311,
+"shadedSum": 71.724368,
+"beamElectrical": {
+"2": 0.90583
+}
+},
+{
+"name": "oslo",
+"month": 1,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 1.700236,
+"beam": 1.578874,
+"shadedSum": 37.978342,
+"beamElectrical": {
+"2": 1.301151
+}
+},
+{
+"name": "oslo",
+"month": 2,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.21246,
+"beam": 2.93992,
+"shadedSum": 55.978601,
+"beamElectrical": {
+"2": 1.957738
+}
+},
+{
+"name": "oslo",
+"month": 2,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.21246,
+"beam": 3.169837,
+"shadedSum": 26.253741,
+"beamElectrical": {
+"2": 3.030201
+}
+},
+{
+"name": "oslo",
+"month": 2,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.21246,
+"beam": 3.204812,
+"shadedSum": 9.261667,
+"beamElectrical": {
+"2": 3.193136
+}
+},
+{
+"name": "oslo",
+"month": 2,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.21246,
+"beam": 3.20867,
+"shadedSum": 5.391152,
+"beamElectrical": {
+"2": 3.203414
+}
+},
+{
+"name": "oslo",
+"month": 3,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.470397,
+"beam": 3.470397,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.470397
+}
+},
+{
+"name": "oslo",
+"month": 3,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.470397,
+"beam": 3.470397,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.470397
+}
+},
+{
+"name": "oslo",
+"month": 3,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.470397,
+"beam": 3.470397,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.470397
+}
+},
+{
+"name": "oslo",
+"month": 3,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.470397,
+"beam": 3.470397,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.470397
+}
+},
+{
+"name": "oslo",
+"month": 4,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.528619,
+"beam": 3.528619,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.528619
+}
+},
+{
+"name": "oslo",
+"month": 4,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.528619,
+"beam": 3.528619,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.528619
+}
+},
+{
+"name": "oslo",
+"month": 4,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.528619,
+"beam": 3.528619,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.528619
+}
+},
+{
+"name": "oslo",
+"month": 4,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.528619,
+"beam": 3.528619,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.528619
+}
+},
+{
+"name": "oslo",
+"month": 5,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.565162,
+"beam": 3.565162,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.565162
+}
+},
+{
+"name": "oslo",
+"month": 5,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.565162,
+"beam": 3.565162,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.565162
+}
+},
+{
+"name": "oslo",
+"month": 5,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.565162,
+"beam": 3.565162,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.565162
+}
+},
+{
+"name": "oslo",
+"month": 5,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.565162,
+"beam": 3.565162,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.565162
+}
+},
+{
+"name": "oslo",
+"month": 6,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.207618,
+"beam": 3.207618,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.207618
+}
+},
+{
+"name": "oslo",
+"month": 6,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.207618,
+"beam": 3.207618,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.207618
+}
+},
+{
+"name": "oslo",
+"month": 6,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.207618,
+"beam": 3.207618,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.207618
+}
+},
+{
+"name": "oslo",
+"month": 6,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.207618,
+"beam": 3.207618,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.207618
+}
+},
+{
+"name": "oslo",
+"month": 7,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.081948,
+"beam": 3.081948,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.081948
+}
+},
+{
+"name": "oslo",
+"month": 7,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.081948,
+"beam": 3.081948,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.081948
+}
+},
+{
+"name": "oslo",
+"month": 7,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.081948,
+"beam": 3.081948,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.081948
+}
+},
+{
+"name": "oslo",
+"month": 7,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.081948,
+"beam": 3.081948,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.081948
+}
+},
+{
+"name": "oslo",
+"month": 8,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.050343,
+"beam": 3.050343,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.050343
+}
+},
+{
+"name": "oslo",
+"month": 8,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.050343,
+"beam": 3.050343,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.050343
+}
+},
+{
+"name": "oslo",
+"month": 8,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.050343,
+"beam": 3.050343,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.050343
+}
+},
+{
+"name": "oslo",
+"month": 8,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.050343,
+"beam": 3.050343,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 3.050343
+}
+},
+{
+"name": "oslo",
+"month": 9,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 2.282845,
+"beam": 1.29902,
+"shadedSum": 152.410489,
+"beamElectrical": {
+"2": 0.819609
+}
+},
+{
+"name": "oslo",
+"month": 9,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 2.282845,
+"beam": 1.58018,
+"shadedSum": 117.117422,
+"beamElectrical": {
+"2": 1.031725
+}
+},
+{
+"name": "oslo",
+"month": 9,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 2.282845,
+"beam": 2.126868,
+"shadedSum": 44.666766,
+"beamElectrical": {
+"2": 1.768148
+}
+},
+{
+"name": "oslo",
+"month": 9,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 2.282845,
+"beam": 2.217165,
+"shadedSum": 25.198529,
+"beamElectrical": {
+"2": 2.101709
+}
+},
+{
+"name": "oslo",
+"month": 10,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 1.259899,
+"beam": 0.216282,
+"shadedSum": 184.840108,
+"beamElectrical": {
+"2": 0.072094
+}
+},
+{
+"name": "oslo",
+"month": 10,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 1.259899,
+"beam": 0.375108,
+"shadedSum": 160.040443,
+"beamElectrical": {
+"2": 0.125036
+}
+},
+{
+"name": "oslo",
+"month": 10,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 1.259899,
+"beam": 0.720695,
+"shadedSum": 101.275793,
+"beamElectrical": {
+"2": 0.447779
+}
+},
+{
+"name": "oslo",
+"month": 10,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 1.259899,
+"beam": 0.895531,
+"shadedSum": 71.091221,
+"beamElectrical": {
+"2": 0.584267
+}
+},
+{
+"name": "oslo",
+"month": 11,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 0.684011,
+"beam": 0.018209,
+"shadedSum": 167.382601,
+"beamElectrical": {
+"2": 0.00607
+}
+},
+{
+"name": "oslo",
+"month": 11,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 0.684011,
+"beam": 0.092251,
+"shadedSum": 151.34657,
+"beamElectrical": {
+"2": 0.03075
+}
+},
+{
+"name": "oslo",
+"month": 11,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 0.684011,
+"beam": 0.284672,
+"shadedSum": 104.008102,
+"beamElectrical": {
+"2": 0.094891
+}
+},
+{
+"name": "oslo",
+"month": 11,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 0.684011,
+"beam": 0.383611,
+"shadedSum": 79.116533,
+"beamElectrical": {
+"2": 0.236194
+}
+},
+{
+"name": "sydney",
+"month": 0,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.382756,
+"beam": 4.382756,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.382756
+}
+},
+{
+"name": "sydney",
+"month": 0,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.382756,
+"beam": 4.382756,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.382756
+}
+},
+{
+"name": "sydney",
+"month": 0,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.382756,
+"beam": 4.382756,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.382756
+}
+},
+{
+"name": "sydney",
+"month": 0,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.382756,
+"beam": 4.382756,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.382756
+}
+},
+{
+"name": "sydney",
+"month": 1,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.144839,
+"beam": 4.144839,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.144839
+}
+},
+{
+"name": "sydney",
+"month": 1,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.144839,
+"beam": 4.144839,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.144839
+}
+},
+{
+"name": "sydney",
+"month": 1,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.144839,
+"beam": 4.144839,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.144839
+}
+},
+{
+"name": "sydney",
+"month": 1,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.144839,
+"beam": 4.144839,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.144839
+}
+},
+{
+"name": "sydney",
+"month": 2,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.113104,
+"beam": 4.113104,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.113104
+}
+},
+{
+"name": "sydney",
+"month": 2,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.113104,
+"beam": 4.113104,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.113104
+}
+},
+{
+"name": "sydney",
+"month": 2,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.113104,
+"beam": 4.113104,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.113104
+}
+},
+{
+"name": "sydney",
+"month": 2,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.113104,
+"beam": 4.113104,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.113104
+}
+},
+{
+"name": "sydney",
+"month": 3,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.027214,
+"beam": 3.998051,
+"shadedSum": 18.400579,
+"beamElectrical": {
+"2": 3.980858
+}
+},
+{
+"name": "sydney",
+"month": 3,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.027214,
+"beam": 4.007831,
+"shadedSum": 13.436812,
+"beamElectrical": {
+"2": 3.995293
+}
+},
+{
+"name": "sydney",
+"month": 3,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.027214,
+"beam": 4.020858,
+"shadedSum": 5.141223,
+"beamElectrical": {
+"2": 4.014969
+}
+},
+{
+"name": "sydney",
+"month": 3,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.027214,
+"beam": 4.024463,
+"shadedSum": 2.383507,
+"beamElectrical": {
+"2": 4.021229
+}
+},
+{
+"name": "sydney",
+"month": 4,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.852856,
+"beam": 3.711042,
+"shadedSum": 38.17346,
+"beamElectrical": {
+"2": 3.617066
+}
+},
+{
+"name": "sydney",
+"month": 4,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.852856,
+"beam": 3.76203,
+"shadedSum": 27.285851,
+"beamElectrical": {
+"2": 3.700547
+}
+},
+{
+"name": "sydney",
+"month": 4,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.852856,
+"beam": 3.825459,
+"shadedSum": 9.826895,
+"beamElectrical": {
+"2": 3.798101
+}
+},
+{
+"name": "sydney",
+"month": 4,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.852856,
+"beam": 3.841725,
+"shadedSum": 4.321588,
+"beamElectrical": {
+"2": 3.826769
+}
+},
+{
+"name": "sydney",
+"month": 5,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.107269,
+"beam": 2.909943,
+"shadedSum": 49.498868,
+"beamElectrical": {
+"2": 2.765736
+}
+},
+{
+"name": "sydney",
+"month": 5,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.107269,
+"beam": 2.983958,
+"shadedSum": 35.050251,
+"beamElectrical": {
+"2": 2.893841
+}
+},
+{
+"name": "sydney",
+"month": 5,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.107269,
+"beam": 3.071495,
+"shadedSum": 12.406918,
+"beamElectrical": {
+"2": 3.037001
+}
+},
+{
+"name": "sydney",
+"month": 5,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.107269,
+"beam": 3.093021,
+"shadedSum": 5.395717,
+"beamElectrical": {
+"2": 3.072562
+}
+},
+{
+"name": "sydney",
+"month": 6,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 3.817707,
+"beam": 3.622938,
+"shadedSum": 43.890466,
+"beamElectrical": {
+"2": 3.489548
+}
+},
+{
+"name": "sydney",
+"month": 6,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 3.817707,
+"beam": 3.694515,
+"shadedSum": 31.123097,
+"beamElectrical": {
+"2": 3.60756
+}
+},
+{
+"name": "sydney",
+"month": 6,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 3.817707,
+"beam": 3.781516,
+"shadedSum": 10.981575,
+"beamElectrical": {
+"2": 3.745646
+}
+},
+{
+"name": "sydney",
+"month": 6,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 3.817707,
+"beam": 3.803298,
+"shadedSum": 4.744962,
+"beamElectrical": {
+"2": 3.78402
+}
+},
+{
+"name": "sydney",
+"month": 7,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.432377,
+"beam": 4.359396,
+"shadedSum": 26.094532,
+"beamElectrical": {
+"2": 4.311854
+}
+},
+{
+"name": "sydney",
+"month": 7,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.432377,
+"beam": 4.384743,
+"shadedSum": 18.774933,
+"beamElectrical": {
+"2": 4.354405
+}
+},
+{
+"name": "sydney",
+"month": 7,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.432377,
+"beam": 4.417578,
+"shadedSum": 6.841632,
+"beamElectrical": {
+"2": 4.403075
+}
+},
+{
+"name": "sydney",
+"month": 7,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.432377,
+"beam": 4.426277,
+"shadedSum": 3.030429,
+"beamElectrical": {
+"2": 4.41815
+}
+},
+{
+"name": "sydney",
+"month": 8,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.860963,
+"beam": 4.858911,
+"shadedSum": 5.034694,
+"beamElectrical": {
+"2": 4.8578
+}
+},
+{
+"name": "sydney",
+"month": 8,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.860963,
+"beam": 4.859505,
+"shadedSum": 3.909857,
+"beamElectrical": {
+"2": 4.858646
+}
+},
+{
+"name": "sydney",
+"month": 8,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.860963,
+"beam": 4.860345,
+"shadedSum": 1.919044,
+"beamElectrical": {
+"2": 4.86003
+}
+},
+{
+"name": "sydney",
+"month": 8,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.860963,
+"beam": 4.860655,
+"shadedSum": 1.021534,
+"beamElectrical": {
+"2": 4.860289
+}
+},
+{
+"name": "sydney",
+"month": 9,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.625897,
+"beam": 4.625897,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.625897
+}
+},
+{
+"name": "sydney",
+"month": 9,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.625897,
+"beam": 4.625897,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.625897
+}
+},
+{
+"name": "sydney",
+"month": 9,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.625897,
+"beam": 4.625897,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.625897
+}
+},
+{
+"name": "sydney",
+"month": 9,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.625897,
+"beam": 4.625897,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.625897
+}
+},
+{
+"name": "sydney",
+"month": 10,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.228653,
+"beam": 4.228653,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.228653
+}
+},
+{
+"name": "sydney",
+"month": 10,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.228653,
+"beam": 4.228653,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.228653
+}
+},
+{
+"name": "sydney",
+"month": 10,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.228653,
+"beam": 4.228653,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.228653
+}
+},
+{
+"name": "sydney",
+"month": 10,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.228653,
+"beam": 4.228653,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.228653
+}
+},
+{
+"name": "sydney",
+"month": 11,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.236321,
+"beam": 4.236321,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.236321
+}
+},
+{
+"name": "sydney",
+"month": 11,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.236321,
+"beam": 4.236321,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.236321
+}
+},
+{
+"name": "sydney",
+"month": 11,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.236321,
+"beam": 4.236321,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.236321
+}
+},
+{
+"name": "sydney",
+"month": 11,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.236321,
+"beam": 4.236321,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.236321
+}
+},
+{
+"name": "johannesburg",
+"month": 0,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.351199,
+"beam": 4.351199,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.351199
+}
+},
+{
+"name": "johannesburg",
+"month": 0,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.351199,
+"beam": 4.351199,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.351199
+}
+},
+{
+"name": "johannesburg",
+"month": 0,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.351199,
+"beam": 4.351199,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.351199
+}
+},
+{
+"name": "johannesburg",
+"month": 0,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.351199,
+"beam": 4.351199,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.351199
+}
+},
+{
+"name": "johannesburg",
+"month": 1,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.450998,
+"beam": 4.450998,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.450998
+}
+},
+{
+"name": "johannesburg",
+"month": 1,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.450998,
+"beam": 4.450998,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.450998
+}
+},
+{
+"name": "johannesburg",
+"month": 1,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.450998,
+"beam": 4.450998,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.450998
+}
+},
+{
+"name": "johannesburg",
+"month": 1,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.450998,
+"beam": 4.450998,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.450998
+}
+},
+{
+"name": "johannesburg",
+"month": 2,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.602201,
+"beam": 4.602201,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.602201
+}
+},
+{
+"name": "johannesburg",
+"month": 2,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.602201,
+"beam": 4.602201,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.602201
+}
+},
+{
+"name": "johannesburg",
+"month": 2,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.602201,
+"beam": 4.602201,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.602201
+}
+},
+{
+"name": "johannesburg",
+"month": 2,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.602201,
+"beam": 4.602201,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.602201
+}
+},
+{
+"name": "johannesburg",
+"month": 3,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.669054,
+"beam": 4.65191,
+"shadedSum": 12.533582,
+"beamElectrical": {
+"2": 4.643446
+}
+},
+{
+"name": "johannesburg",
+"month": 3,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.669054,
+"beam": 4.658036,
+"shadedSum": 8.77359,
+"beamElectrical": {
+"2": 4.652295
+}
+},
+{
+"name": "johannesburg",
+"month": 3,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.669054,
+"beam": 4.666316,
+"shadedSum": 2.521454,
+"beamElectrical": {
+"2": 4.663857
+}
+},
+{
+"name": "johannesburg",
+"month": 3,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.669054,
+"beam": 4.668296,
+"shadedSum": 0.747051,
+"beamElectrical": {
+"2": 4.667164
+}
+},
+{
+"name": "johannesburg",
+"month": 4,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 5.459942,
+"beam": 5.359811,
+"shadedSum": 26.437363,
+"beamElectrical": {
+"2": 5.307001
+}
+},
+{
+"name": "johannesburg",
+"month": 4,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 5.459942,
+"beam": 5.396004,
+"shadedSum": 18.548818,
+"beamElectrical": {
+"2": 5.358777
+}
+},
+{
+"name": "johannesburg",
+"month": 4,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 5.459942,
+"beam": 5.444077,
+"shadedSum": 5.396656,
+"beamElectrical": {
+"2": 5.428664
+}
+},
+{
+"name": "johannesburg",
+"month": 4,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 5.459942,
+"beam": 5.455481,
+"shadedSum": 1.636391,
+"beamElectrical": {
+"2": 5.447402
+}
+},
+{
+"name": "johannesburg",
+"month": 5,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 5.433085,
+"beam": 5.265,
+"shadedSum": 33.723726,
+"beamElectrical": {
+"2": 5.170798
+}
+},
+{
+"name": "johannesburg",
+"month": 5,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 5.433085,
+"beam": 5.32667,
+"shadedSum": 23.572642,
+"beamElectrical": {
+"2": 5.264996
+}
+},
+{
+"name": "johannesburg",
+"month": 5,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 5.433085,
+"beam": 5.406911,
+"shadedSum": 6.84431,
+"beamElectrical": {
+"2": 5.380013
+}
+},
+{
+"name": "johannesburg",
+"month": 5,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 5.433085,
+"beam": 5.425781,
+"shadedSum": 2.067464,
+"beamElectrical": {
+"2": 5.413416
+}
+},
+{
+"name": "johannesburg",
+"month": 6,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 5.814541,
+"beam": 5.664767,
+"shadedSum": 31.89503,
+"beamElectrical": {
+"2": 5.584909
+}
+},
+{
+"name": "johannesburg",
+"month": 6,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 5.814541,
+"beam": 5.717647,
+"shadedSum": 22.77852,
+"beamElectrical": {
+"2": 5.662083
+}
+},
+{
+"name": "johannesburg",
+"month": 6,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 5.814541,
+"beam": 5.788549,
+"shadedSum": 7.229161,
+"beamElectrical": {
+"2": 5.762321
+}
+},
+{
+"name": "johannesburg",
+"month": 6,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 5.814541,
+"beam": 5.80638,
+"shadedSum": 2.454687,
+"beamElectrical": {
+"2": 5.795123
+}
+},
+{
+"name": "johannesburg",
+"month": 7,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 6.025491,
+"beam": 5.972878,
+"shadedSum": 18.66892,
+"beamElectrical": {
+"2": 5.945997
+}
+},
+{
+"name": "johannesburg",
+"month": 7,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 6.025491,
+"beam": 5.991389,
+"shadedSum": 13.221859,
+"beamElectrical": {
+"2": 5.972095
+}
+},
+{
+"name": "johannesburg",
+"month": 7,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 6.025491,
+"beam": 6.01663,
+"shadedSum": 3.994642,
+"beamElectrical": {
+"2": 6.00763
+}
+},
+{
+"name": "johannesburg",
+"month": 7,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 6.025491,
+"beam": 6.022898,
+"shadedSum": 1.257465,
+"beamElectrical": {
+"2": 6.017894
+}
+},
+{
+"name": "johannesburg",
+"month": 8,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 6.169538,
+"beam": 6.168475,
+"shadedSum": 2.285806,
+"beamElectrical": {
+"2": 6.167633
+}
+},
+{
+"name": "johannesburg",
+"month": 8,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 6.169538,
+"beam": 6.168904,
+"shadedSum": 1.418343,
+"beamElectrical": {
+"2": 6.168338
+}
+},
+{
+"name": "johannesburg",
+"month": 8,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 6.169538,
+"beam": 6.169439,
+"shadedSum": 0.234653,
+"beamElectrical": {
+"2": 6.169192
+}
+},
+{
+"name": "johannesburg",
+"month": 8,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 6.169538,
+"beam": 6.169538,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 6.169538
+}
+},
+{
+"name": "johannesburg",
+"month": 9,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 5.379728,
+"beam": 5.379728,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.379728
+}
+},
+{
+"name": "johannesburg",
+"month": 9,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 5.379728,
+"beam": 5.379728,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.379728
+}
+},
+{
+"name": "johannesburg",
+"month": 9,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 5.379728,
+"beam": 5.379728,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.379728
+}
+},
+{
+"name": "johannesburg",
+"month": 9,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 5.379728,
+"beam": 5.379728,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 5.379728
+}
+},
+{
+"name": "johannesburg",
+"month": 10,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.861087,
+"beam": 4.861087,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.861087
+}
+},
+{
+"name": "johannesburg",
+"month": 10,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.861087,
+"beam": 4.861087,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.861087
+}
+},
+{
+"name": "johannesburg",
+"month": 10,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.861087,
+"beam": 4.861087,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.861087
+}
+},
+{
+"name": "johannesburg",
+"month": 10,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.861087,
+"beam": 4.861087,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.861087
+}
+},
+{
+"name": "johannesburg",
+"month": 11,
+"gcr": 0.4,
+"grade": -0.1,
+"beamOpen": 4.284415,
+"beam": 4.284415,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.284415
+}
+},
+{
+"name": "johannesburg",
+"month": 11,
+"gcr": 0.4,
+"grade": -0.05,
+"beamOpen": 4.284415,
+"beam": 4.284415,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.284415
+}
+},
+{
+"name": "johannesburg",
+"month": 11,
+"gcr": 0.4,
+"grade": 0.05,
+"beamOpen": 4.284415,
+"beam": 4.284415,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.284415
+}
+},
+{
+"name": "johannesburg",
+"month": 11,
+"gcr": 0.4,
+"grade": 0.1,
+"beamOpen": 4.284415,
+"beam": 4.284415,
+"shadedSum": 0.0,
+"beamElectrical": {
+"2": 4.284415
+}
+}
+],
+"views": [
+{
+"tilt": 20,
+"gcr": 0.3,
+"grade": -0.15,
+"front": {
+"ground": 0.0473397,
+"row": 0.0360593,
+"sky": 0.916601,
+"far": 0.0
+},
+"rear": {
+"ground": 0.916601,
+"row": 0.0360593,
+"sky": 0.0301537,
+"far": 0.017186
+},
+"groundSky": 0.7135843
+},
+{
+"tilt": 20,
+"gcr": 0.3,
+"grade": -0.05,
+"front": {
+"ground": 0.0304375,
+"row": 0.0243618,
+"sky": 0.9452008,
+"far": 0.0
+},
+"rear": {
+"ground": 0.9452008,
+"row": 0.0243618,
+"sky": 0.0283554,
+"far": 0.002082
+},
+"groundSky": 0.7076738
+},
+{
+"tilt": 20,
+"gcr": 0.3,
+"grade": 0,
+"front": {
+"ground": 0.0233206,
+"row": 0.0189889,
+"sky": 0.9576905,
+"far": 0.0
+},
+"rear": {
+"ground": 0.9576905,
+"row": 0.0189889,
+"sky": 0.0233206,
+"far": 0.0
+},
+"groundSky": 0.7056968
+},
+{
+"tilt": 20,
+"gcr": 0.3,
+"grade": 0.05,
+"front": {
+"ground": 0.0171497,
+"row": 0.0141292,
+"sky": 0.9666391,
+"far": 0.002082
+},
+"rear": {
+"ground": 0.9687211,
+"row": 0.0141292,
+"sky": 0.0171497,
+"far": 0.0
+},
+"groundSky": 0.7046078
+},
+{
+"tilt": 20,
+"gcr": 0.3,
+"grade": 0.15,
+"front": {
+"ground": 0.0077134,
+"row": 0.0063984,
+"sky": 0.9698463,
+"far": 0.0160419
+},
+"rear": {
+"ground": 0.9858882,
+"row": 0.0063984,
+"sky": 0.0077134,
+"far": 0.0
+},
+"groundSky": 0.7044449
+},
+{
+"tilt": 20,
+"gcr": 0.6,
+"grade": -0.15,
+"front": {
+"ground": 0.0386646,
+"row": 0.0874486,
+"sky": 0.8738868,
+"far": 0.0
+},
+"rear": {
+"ground": 0.8738868,
+"row": 0.0874486,
+"sky": 0.0293417,
+"far": 0.0093228
+},
+"groundSky": 0.4585269
+},
+{
+"tilt": 20,
+"gcr": 0.6,
+"grade": -0.05,
+"front": {
+"ground": 0.0247916,
+"row": 0.0619684,
+"sky": 0.91324,
+"far": 0.0
+},
+"rear": {
+"ground": 0.91324,
+"row": 0.0619684,
+"sky": 0.0237506,
+"far": 0.001041
+},
+"groundSky": 0.4378833
+},
+{
+"tilt": 20,
+"gcr": 0.6,
+"grade": 0,
+"front": {
+"ground": 0.0189812,
+"row": 0.0493909,
+"sky": 0.9316279,
+"far": 0.0
+},
+"rear": {
+"ground": 0.9316279,
+"row": 0.0493909,
+"sky": 0.0189812,
+"far": 0.0
+},
+"groundSky": 0.4296346
+},
+{
+"tilt": 20,
+"gcr": 0.6,
+"grade": 0.05,
+"front": {
+"ground": 0.0139545,
+"row": 0.0374852,
+"sky": 0.9475192,
+"far": 0.001041
+},
+"rear": {
+"ground": 0.9485603,
+"row": 0.0374852,
+"sky": 0.0139545,
+"far": 0.0
+},
+"groundSky": 0.4232117
+},
+{
+"tilt": 20,
+"gcr": 0.6,
+"grade": 0.15,
+"front": {
+"ground": 0.0062808,
+"row": 0.0174504,
+"sky": 0.9669459,
+"far": 0.0093228
+},
+"rear": {
+"ground": 0.9762688,
+"row": 0.0174504,
+"sky": 0.0062808,
+"far": 0.0
+},
+"groundSky": 0.4169926
+},
+{
+"tilt": 39,
+"gcr": 0.3,
+"grade": -0.15,
+"front": {
+"ground": 0.1290558,
+"row": 0.0829022,
+"sky": 0.788042,
+"far": 0.0
+},
+"rear": {
+"ground": 0.788042,
+"row": 0.0829022,
+"sky": 0.1104101,
+"far": 0.0186457
+},
+"groundSky": 0.7279151
+},
+{
+"tilt": 39,
+"gcr": 0.3,
+"grade": -0.05,
+"front": {
+"ground": 0.1005316,
+"row": 0.0693468,
+"sky": 0.8301217,
+"far": 0.0
+},
+"rear": {
+"ground": 0.8301217,
+"row": 0.0693468,
+"sky": 0.0984495,
+"far": 0.002082
+},
+"groundSky": 0.7211527
+},
+{
+"tilt": 39,
+"gcr": 0.3,
+"grade": 0,
+"front": {
+"ground": 0.0874791,
+"row": 0.062112,
+"sky": 0.8504089,
+"far": 0.0
+},
+"rear": {
+"ground": 0.8504089,
+"row": 0.062112,
+"sky": 0.0874791,
+"far": 0.0
+},
+"groundSky": 0.7186339
+},
+{
+"tilt": 39,
+"gcr": 0.3,
+"grade": 0.05,
+"front": {
+"ground": 0.0753283,
+"row": 0.0547823,
+"sky": 0.8678073,
+"far": 0.002082
+},
+"rear": {
+"ground": 0.8698894,
+"row": 0.0547823,
+"sky": 0.0753283,
+"far": 0.0
+},
+"groundSky": 0.7167888
+},
+{
+"tilt": 39,
+"gcr": 0.3,
+"grade": 0.15,
+"front": {
+"ground": 0.0539158,
+"row": 0.0405,
+"sky": 0.8869384,
+"far": 0.0186457
+},
+"rear": {
+"ground": 0.9055841,
+"row": 0.0405,
+"sky": 0.0539158,
+"far": 0.0
+},
+"groundSky": 0.7153349
+},
+{
+"tilt": 39,
+"gcr": 0.6,
+"grade": -0.15,
+"front": {
+"ground": 0.1061183,
+"row": 0.1766157,
+"sky": 0.717266,
+"far": 0.0
+},
+"rear": {
+"ground": 0.717266,
+"row": 0.1766157,
+"sky": 0.0967954,
+"far": 0.0093228
+},
+"groundSky": 0.5114354
+},
+{
+"tilt": 39,
+"gcr": 0.6,
+"grade": -0.05,
+"front": {
+"ground": 0.0823438,
+"row": 0.1531771,
+"sky": 0.7644791,
+"far": 0.0
+},
+"rear": {
+"ground": 0.7644791,
+"row": 0.1531771,
+"sky": 0.0813028,
+"far": 0.001041
+},
+"groundSky": 0.4925403
+},
+{
+"tilt": 39,
+"gcr": 0.6,
+"grade": 0,
+"front": {
+"ground": 0.0715623,
+"row": 0.1399188,
+"sky": 0.7885189,
+"far": 0.0
+},
+"rear": {
+"ground": 0.7885189,
+"row": 0.1399188,
+"sky": 0.0715623,
+"far": 0.0
+},
+"groundSky": 0.4839514
+},
+{
+"tilt": 39,
+"gcr": 0.6,
+"grade": 0.05,
+"front": {
+"ground": 0.0615728,
+"row": 0.1259123,
+"sky": 0.811474,
+"far": 0.001041
+},
+"rear": {
+"ground": 0.812515,
+"row": 0.1259123,
+"sky": 0.0615728,
+"far": 0.0
+},
+"groundSky": 0.4762018
+},
+{
+"tilt": 39,
+"gcr": 0.6,
+"grade": 0.15,
+"front": {
+"ground": 0.0440584,
+"row": 0.0967962,
+"sky": 0.8498225,
+"far": 0.0093228
+},
+"rear": {
+"ground": 0.8591454,
+"row": 0.0967962,
+"sky": 0.0440584,
+"far": 0.0
+},
+"groundSky": 0.4640734
+},
+{
+"tilt": 55,
+"gcr": 0.3,
+"grade": -0.15,
+"front": {
+"ground": 0.2253505,
+"row": 0.1187504,
+"sky": 0.6558991,
+"far": 0.0
+},
+"rear": {
+"ground": 0.6558991,
+"row": 0.1187504,
+"sky": 0.2067048,
+"far": 0.0186457
+},
+"groundSky": 0.7385508
+},
+{
+"tilt": 55,
+"gcr": 0.3,
+"grade": -0.05,
+"front": {
+"ground": 0.1882386,
+"row": 0.1082854,
+"sky": 0.703476,
+"far": 0.0
+},
+"rear": {
+"ground": 0.703476,
+"row": 0.1082854,
+"sky": 0.1861566,
+"far": 0.002082
+},
+"groundSky": 0.73282
+},
+{
+"tilt": 55,
+"gcr": 0.3,
+"grade": 0,
+"front": {
+"ground": 0.1707362,
+"row": 0.1019779,
+"sky": 0.7272859,
+"far": 0.0
+},
+"rear": {
+"ground": 0.7272859,
+"row": 0.1019779,
+"sky": 0.1707362,
+"far": 0.0
+},
+"groundSky": 0.7305939
+},
+{
+"tilt": 55,
+"gcr": 0.3,
+"grade": 0.05,
+"front": {
+"ground": 0.1540662,
+"row": 0.0951057,
+"sky": 0.7487461,
+"far": 0.002082
+},
+"rear": {
+"ground": 0.7508281,
+"row": 0.0951057,
+"sky": 0.1540662,
+"far": 0.0
+},
+"groundSky": 0.7288709
+},
+{
+"tilt": 55,
+"gcr": 0.3,
+"grade": 0.15,
+"front": {
+"ground": 0.1235106,
+"row": 0.0802519,
+"sky": 0.7775918,
+"far": 0.0186457
+},
+"rear": {
+"ground": 0.7962375,
+"row": 0.0802519,
+"sky": 0.1235106,
+"far": 0.0
+},
+"groundSky": 0.7271288
+},
+{
+"tilt": 55,
+"gcr": 0.6,
+"grade": -0.15,
+"front": {
+"ground": 0.1869504,
+"row": 0.2349083,
+"sky": 0.5781413,
+"far": 0.0
+},
+"rear": {
+"ground": 0.5781413,
+"row": 0.2349083,
+"sky": 0.1776276,
+"far": 0.0093228
+},
+"groundSky": 0.5460241
+},
+{
+"tilt": 55,
+"gcr": 0.6,
+"grade": -0.05,
+"front": {
+"ground": 0.1553792,
+"row": 0.219,
+"sky": 0.6256209,
+"far": 0.0
+},
+"rear": {
+"ground": 0.6256209,
+"row": 0.219,
+"sky": 0.1543382,
+"far": 0.001041
+},
+"groundSky": 0.5319849
+},
+{
+"tilt": 55,
+"gcr": 0.6,
+"grade": 0,
+"front": {
+"ground": 0.1406788,
+"row": 0.2089696,
+"sky": 0.6503516,
+"far": 0.0
+},
+"rear": {
+"ground": 0.6503516,
+"row": 0.2089696,
+"sky": 0.1406788,
+"far": 0.0
+},
+"groundSky": 0.525382
+},
+{
+"tilt": 55,
+"gcr": 0.6,
+"grade": 0.05,
+"front": {
+"ground": 0.1267766,
+"row": 0.197688,
+"sky": 0.6744943,
+"far": 0.001041
+},
+"rear": {
+"ground": 0.6755354,
+"row": 0.197688,
+"sky": 0.1267766,
+"far": 0.0
+},
+"groundSky": 0.5192136
+},
+{
+"tilt": 55,
+"gcr": 0.6,
+"grade": 0.15,
+"front": {
+"ground": 0.10151,
+"row": 0.1720278,
+"sky": 0.7171393,
+"far": 0.0093229
+},
+"rear": {
+"ground": 0.7264622,
+"row": 0.1720278,
+"sky": 0.10151,
+"far": 0.0
+},
+"groundSky": 0.5087131
+}
+],
+"sunlit": [
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": -0.1,
+"profile": -70,
+"sunlit": 0.930035
+},
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": -0.1,
+"profile": -40,
+"sunlit": 0.821855
+},
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": -0.1,
+"profile": 0,
+"sunlit": 0.68279
+},
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": -0.1,
+"profile": 30,
+"sunlit": 0.572725
+},
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": -0.1,
+"profile": 60,
+"sunlit": 0.30647
+},
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": -0.1,
+"profile": 75,
+"sunlit": 0.0
+},
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": 0,
+"profile": -70,
+"sunlit": 0.91081
+},
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": 0,
+"profile": -40,
+"sunlit": 0.80691
+},
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": 0,
+"profile": 0,
+"sunlit": 0.68279
+},
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": 0,
+"profile": 30,
+"sunlit": 0.597395
+},
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": 0,
+"profile": 60,
+"sunlit": 0.426595
+},
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": 0,
+"profile": 75,
+"sunlit": 0.13076
+},
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": 0.1,
+"profile": -70,
+"sunlit": 0.877025
+},
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": 0.1,
+"profile": -40,
+"sunlit": 0.789225
+},
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": 0.1,
+"profile": 0,
+"sunlit": 0.68279
+},
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": 0.1,
+"profile": 30,
+"sunlit": 0.61937
+},
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": 0.1,
+"profile": 60,
+"sunlit": 0.51125
+},
+{
+"tilt": 25,
+"gcr": 0.35,
+"grade": 0.1,
+"profile": 75,
+"sunlit": 0.367
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": -0.1,
+"profile": -70,
+"sunlit": 0.88006
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": -0.1,
+"profile": -40,
+"sunlit": 0.69461
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": -0.1,
+"profile": 0,
+"sunlit": 0.456215
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": -0.1,
+"profile": 30,
+"sunlit": 0.267525
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": -0.1,
+"profile": 60,
+"sunlit": 0.0
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": -0.1,
+"profile": 75,
+"sunlit": 0.0
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": 0,
+"profile": -70,
+"sunlit": 0.847105
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": 0,
+"profile": -40,
+"sunlit": 0.668985
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": 0,
+"profile": 0,
+"sunlit": 0.456215
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": 0,
+"profile": 30,
+"sunlit": 0.309815
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": 0,
+"profile": 60,
+"sunlit": 0.01702
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": 0,
+"profile": 75,
+"sunlit": 0.0
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": 0.1,
+"profile": -70,
+"sunlit": 0.789185
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": 0.1,
+"profile": -40,
+"sunlit": 0.638665
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": 0.1,
+"profile": 0,
+"sunlit": 0.456215
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": 0.1,
+"profile": 30,
+"sunlit": 0.34749
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": 0.1,
+"profile": 60,
+"sunlit": 0.16214
+},
+{
+"tilt": 25,
+"gcr": 0.6,
+"grade": 0.1,
+"profile": 75,
+"sunlit": 0.0
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": -0.1,
+"profile": -70,
+"sunlit": 0.660735
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": -0.1,
+"profile": -40,
+"sunlit": 0.96326
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": -0.1,
+"profile": 0,
+"sunlit": 0.752515
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": -0.1,
+"profile": 30,
+"sunlit": 0.585705
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": -0.1,
+"profile": 60,
+"sunlit": 0.182205
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": -0.1,
+"profile": 75,
+"sunlit": 0.0
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": 0,
+"profile": -70,
+"sunlit": 0.56752
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": 0,
+"profile": -40,
+"sunlit": 0.96018
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": 0,
+"profile": 0,
+"sunlit": 0.752515
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": 0,
+"profile": 30,
+"sunlit": 0.609625
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": 0,
+"profile": 60,
+"sunlit": 0.32385
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": 0,
+"profile": 75,
+"sunlit": 0.0
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": 0.1,
+"profile": -70,
+"sunlit": 0.403685
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": 0.1,
+"profile": -40,
+"sunlit": 0.95653
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": 0.1,
+"profile": 0,
+"sunlit": 0.752515
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": 0.1,
+"profile": 30,
+"sunlit": 0.630935
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": 0.1,
+"profile": 60,
+"sunlit": 0.423675
+},
+{
+"tilt": 45,
+"gcr": 0.35,
+"grade": 0.1,
+"profile": 75,
+"sunlit": 0.14716
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": -0.1,
+"profile": -70,
+"sunlit": 0.4184
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": -0.1,
+"profile": -40,
+"sunlit": 0.93702
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": -0.1,
+"profile": 0,
+"sunlit": 0.575735
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": -0.1,
+"profile": 30,
+"sunlit": 0.289785
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": -0.1,
+"profile": 60,
+"sunlit": 0.0
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": -0.1,
+"profile": 75,
+"sunlit": 0.0
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": 0,
+"profile": -70,
+"sunlit": 0.25861
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": 0,
+"profile": -40,
+"sunlit": 0.931735
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": 0,
+"profile": 0,
+"sunlit": 0.575735
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": 0,
+"profile": 30,
+"sunlit": 0.330785
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": 0,
+"profile": 60,
+"sunlit": 0.0
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": 0,
+"profile": 75,
+"sunlit": 0.0
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": 0.1,
+"profile": -70,
+"sunlit": 0.0
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": 0.1,
+"profile": -40,
+"sunlit": 0.925485
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": 0.1,
+"profile": 0,
+"sunlit": 0.575735
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": 0.1,
+"profile": 30,
+"sunlit": 0.367315
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": 0.1,
+"profile": 60,
+"sunlit": 0.012015
+},
+{
+"tilt": 45,
+"gcr": 0.6,
+"grade": 0.1,
+"profile": 75,
+"sunlit": 0.0
+}
+]
+}

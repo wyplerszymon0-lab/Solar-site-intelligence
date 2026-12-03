@@ -497,7 +497,7 @@ The heights come from the survey, not the DEM. The horizon's Copernicus GLO-90 c
 
 **No plane:** fewer than three heights, or points along one line. A transect gives the slope along it only, so the spread across the line must be at least 5% of the spread along it, as a ratio of the principal standard deviations. The demo survey is such a transect, so its Terrain card stays empty.
 
-No pass/fail threshold is set (no "too steep" flag) without a source for the limit, and the yield does not use the plane. The row layout does ([below](#rows-on-sloping-ground-issue-65)). The GeoJSON site boundary carries `terrain_slope_deg`, `terrain_aspect_deg`, `terrain_grade_north_pct`, `terrain_grade_east_pct` and `terrain_rms_m`.
+No pass/fail threshold is set (no "too steep" flag) without a source for the limit. The plane does not change the orientation the yield uses. Its north–south grade sets the row layout ([below](#rows-on-sloping-ground-issue-65)) and the shading between those rows ([#83](#shading-between-the-rows-on-sloping-ground-issue-83)). The GeoJSON site boundary carries `terrain_slope_deg`, `terrain_aspect_deg`, `terrain_grade_north_pct`, `terrain_grade_east_pct` and `terrain_rms_m`.
 
 ## Site capacity (issue #45)
 
@@ -520,7 +520,7 @@ The tilt β is the same one the yield and the P50/P90 use: the surveyed slope, o
 
 The demo's 0.12 ha hold 177 kWp, 266 MWh a year at P50 (as computed before snow, #77, and row shading, #79, which lower it).
 
-**Limits.** The survey points' hull stands in for the parcel, which is usually larger. Shading between rows is avoided only at winter noon; what the rows still lose to each other is [below](#shading-between-the-rows-issue-79). The `slope` column is read as the panel tilt, so a sloping field is treated as panels at that slope. The capacity is DC: no inverter sizing, AC limit or grid connection. This card is for fixed-tilt rows. The [tracker card](#tracker-rows-and-backtracking-issue-53) gives the capacity of a tracker layout at its own GCR.
+**Limits.** The survey points' hull stands in for the parcel, which is usually larger. Shading between rows is avoided only at winter noon; what the rows still lose to each other, on the same slope, is [below](#shading-between-the-rows-issue-79). The `slope` column is read as the panel tilt, so a sloping field is treated as panels at that slope. The capacity is DC: no inverter sizing, AC limit or grid connection. This card is for fixed-tilt rows. The [tracker card](#tracker-rows-and-backtracking-issue-53) gives the capacity of a tracker layout at its own GCR.
 
 ### Rows on sloping ground (issue #65)
 
@@ -591,9 +591,57 @@ The yield of the array is the open-field front times the share the rows leave, b
 Each kWp yields less as the rows close in, but the extra modules more than make up for it, so the energy per hectare keeps rising up to GCR 0.7. Physics alone gives no optimal density. The choice is economic: modules and racking against land and grid capacity. The winter-noon rule is a convention, and the table shows what it trades. [#81](#row-density-issue-81) prices it.
 
 **Limits:**
-- **Infinite, flat rows.** Row ends and sloping ground ([#65](#rows-on-sloping-ground-issue-65)) are left out: on a slope, the rows' GCR comes from the slope rule but they shade as if on flat ground.
+- **Infinite rows.** Row ends are left out. Sloping ground came later, in [#83](#shading-between-the-rows-on-sloping-ground-issue-83).
 - **Blocks.** The block model is Martínez's experimental fit. The number of blocks depends on the module and its wiring.
 - **Neighbours' reflections.** Light reflected by the neighbouring rows is left out, as for the rear.
+
+### Shading between the rows on sloping ground (issue #83)
+
+[#65](#rows-on-sloping-ground-issue-65) spaces the rows for the surveyed north–south grade. #79 then shaded them as if they stood on flat ground. Now they stand on the plane, in the same 2-D model, with grade g (positive on an equator-facing slope) and slope s = atan g ([`solar-model.js`](solar-model.js), `rowViews`):
+- **Beam.** The row in front shades 1 − cos θ_g / (GCR · cos s · cos θ) of the slant. Here θ_g is the sun's incidence on the ground and θ its incidence on the modules. This is pvlib's `shaded_fraction1d` with `cross_axis_slope`. The bifacial rear is shaded the same way by the row behind it.
+- **What each face sees.** Hottel's crossed strings give the view factors in closed form, in four parts:
+  - the ground between the rows;
+  - the neighbouring row;
+  - the sky;
+  - **distant ground below the horizon**, which is new. A face that looks downhill sees between the row tops down below the horizontal. That ground is lit like an open field's, and on flat ground the term is zero.
+- **The ground between the rows** gets the beam by its own incidence on the slope, on its sunlit share, 1 − GCR · cos s · |cos θ| / cos θ_g. It gets diffuse light by its sky view, which reciprocity gives as on flat ground. On a slope it sees the sky only above the horizon: (1 + cos s)/2 in an open field.
+
+On flat ground every term is the one before, to 10⁻¹². The grade is the capacity card's, so it applies wherever those rows do:
+- the yield and its P50/P90;
+- the energy;
+- the bifacial rear;
+- the row-density sweep ([#81](#row-density-issue-81)).
+
+The status line under the diode setting gives the loss the same rows would have on flat ground.
+
+**Check:**
+- **Beam:** on 240 mean days (five sites, twelve months, grades ±5% and ±10%, GCR 0.4), the shaded share, the beam and the beam after the diodes (`direct_martinez`) agree with pvlib 0.16.1 to the fixture's rounding (10⁻⁶).
+- **View factors:** pvlib's infinite sheds have no slope, so [`make-slope-rows-pvlib.py`](test/fixtures/make-slope-rows-pvlib.py) casts rays instead. Rays leave points along the face, against 121 rows and the ground line, and are classed by what they hit first, with the class boundaries found by bisection. Across 30 geometries, the faces' four views agree to 10⁻⁷ and the ground's sky view to 10⁻⁶.
+- **The ground's sunlit share:** agrees with ray casting to 2·10⁻⁵.
+
+| Rows at ¾ latitude, 2 blocks | Grade −5%: GCR · shaded as flat → on the slope | Flat: GCR · loss | Grade +5%: GCR · shaded as flat → on the slope |
+|---|---:|---:|---:|
+| Warsaw (39°) | 0.25 · −2.4% → −3.8% | 0.31 · −3.6% | 0.37 · −5.6% → −3.4% |
+| Lisbon (29°) | 0.50 · −3.3% → −5.4% | 0.56 · −5.1% | 0.61 · −8.6% → −4.8% |
+| Cairo (23°) | 0.64 · −3.2% → −5.6% | 0.69 · −5.3% | 0.74 · −9.2% → −5.0% |
+| Oslo (45°) | 0.08 · −1.2% → −2.7% | 0.15 · −2.5% | 0.21 · −4.8% → −2.4% |
+| Madrid (30°) | 0.48 · −3.4% → −5.6% | 0.53 · −5.3% | 0.58 · −8.8% → −5.0% |
+| Sydney (25°) | 0.59 · −3.5% → −6.0% | 0.64 · −5.7% | 0.69 · −9.8% → −5.3% |
+| Johannesburg (20°) | 0.70 · −3.6% → −6.9% | 0.75 · −6.5% | 0.79 · −11.6% → −6.2% |
+
+(Yield loss against one array in an open field on flat ground, monthly NASA POWER fixtures 2001–2025.)
+
+**What the table shows:**
+- **Flat shading was biased both ways.** On an equator-facing slope, each row stands lower than the one behind. Shaded as if flat, those denser rows lost up to twice as much as they do (Johannesburg −11.6% against −6.2%). On a pole-facing slope the error went the other way.
+- **The slope-aware rule keeps the loss steady.** Spaced for their slope, the rows lose about as much as on flat ground, within 0.7 points. The winter-noon rule of #65 does what it is meant to.
+- **Pole-facing slopes still lose slightly more**, although their rows are sparser. On such a slope the sun is lower relative to the ground for more of the day.
+- **The bifacial rear changes little:** under 3% of its light, and at most 0.3 points of the bifacial gain (Warsaw and Lisbon at ±5%).
+
+**Limits:**
+- **The plane is an average.** Only the north–south grade enters, as in #65, and on uneven ground single rows differ.
+- **No multiple reflections.** The distant ground's reflection onto the ground between the rows is left out (albedo squared), as is light reflected by the rows.
+- **Steep ground.** Where the ground is steeper than the panels, they are taken as lying on it.
+- **Trackers stay on flat ground.**
 
 ## Bifacial modules (issue #67)
 
@@ -616,7 +664,7 @@ With the Hay–Davies sky, the circumsolar share counts as beam. Yield = front +
 
 **Limits.**
 - **The ground is averaged.** Like pvlib's, the model takes the ground's brightness as uniform across the pitch. In an infinite array, the average sky view of the ground then does not depend on the rows' height: pvlib gives the same value to 10⁻¹² for heights from 0.4 to 4 row widths, and the closed form of #73 shows why. So the height does not enter the model, although real rows mounted higher get a more evenly lit ground under them. There is therefore no height setting.
-- **Not modelled:** light reflected by other rows, the rear's glass reflection loss, row ends and sloping ground.
+- **Not modelled:** light reflected by other rows, the rear's glass reflection loss and row ends. Sloping ground came in [#83](#shading-between-the-rows-on-sloping-ground-issue-83).
 - **Albedo:** a typical value for the chosen ground, not a measurement (see [Ground albedo](#ground-albedo-issue-71)).
 - **No field data.** The check is against pvlib only, so it shows that the geometry is computed right, not that the gain is what a real plant measures.
 - **Trackers:** see [Bifacial trackers](#bifacial-trackers-issue-73).

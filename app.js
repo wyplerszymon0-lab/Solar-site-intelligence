@@ -102,7 +102,7 @@ const I18N = {
     'stat.avgAz': 'Avg Azimuth °',
     'stat.avgElev': 'Avg Elevation m',
     'stat.terrain': 'Terrain, best-fit plane through the surveyed heights: slope · falls towards · grade N–S / E–W',
-    'stat.terrainTitle': 'Least-squares plane through the {n} points with an elevation, in local metres. The ground falls {slope}° towards {aspect}° (compass, 0° = north). Going north it rises {north}% (per 100 m), going east {east}%; a negative grade falls. The heights depart from the plane by {rms} m (RMS): a large value means uneven ground or an elevation outlier, and the plane is then only a rough summary. The north–south grade sets the row spacing and the capacity of the fixed rows; the yield does not use the plane.',
+    'stat.terrainTitle': 'Least-squares plane through the {n} points with an elevation, in local metres. The ground falls {slope}° towards {aspect}° (compass, 0° = north). Going north it rises {north}% (per 100 m), going east {east}%; a negative grade falls. The heights depart from the plane by {rms} m (RMS): a large value means uneven ground or an elevation outlier, and the plane is then only a rough summary. The north–south grade sets the fixed rows\' spacing, their capacity and the shading between them; the yield\'s orientation does not use the plane.',
     'stat.terrainNone': 'Needs at least three points with an elevation, spread out in both directions: points along one line (a transect) give the slope along it only.',
     'stat.area': 'Site Area est. m²',
     'stat.rows': 'Est. Panel Rows',
@@ -195,6 +195,7 @@ const I18N = {
     'horizon.open': 'Open horizon assumed. Computing it uses 577 terrain heights (Copernicus DEM via Open-Meteo), about a minute of the free service.',
     'horizon.computed': 'Horizon computed; it applies once satellite irradiance is in.',
     'rows.none': 'Row shading applies to the capacity card\'s rows, once satellite irradiance is in and rows fit.',
+    'rows.grade': ' The rows stand on the surveyed grade of {grade}% (positive: facing the equator); the same rows on flat ground would lose {flat}%.',
     'rows.loss': 'Row shading: {pct}% of the array\'s yield (rows at GCR {gcr}; the shaded light alone: {light}%). The array\'s yield, P50/P90, energy and bifacial front include it; the optimal tilt and the tracker comparison are for one array in an open field.',
     'snow.off': 'Snow off: the yields leave it out.',
     'snow.loading': 'Loading NASA POWER snow data…',
@@ -360,7 +361,7 @@ const I18N = {
     'stat.avgAz': 'Śr. azymut °',
     'stat.avgElev': 'Śr. wysokość m',
     'stat.terrain': 'Teren, płaszczyzna dopasowana do zmierzonych wysokości: spadek · kierunek spadku · spadek N–S / E–W',
-    'stat.terrainTitle': 'Płaszczyzna najmniejszych kwadratów przez {n} punktów z wysokością, w lokalnych metrach. Teren opada o {slope}° w kierunku {aspect}° (kompas, 0° = północ). Na północ wznosi się o {north}% (na 100 m), na wschód o {east}%; wartość ujemna oznacza spadek. Wysokości odbiegają od płaszczyzny o {rms} m (RMS): duża wartość oznacza nierówny teren albo odstającą wysokość i wtedy płaszczyzna jest tylko przybliżeniem. Spadek północ–południe wpływa na odstępy rzędów i moc układu stałego; uzysk nie korzysta z płaszczyzny.',
+    'stat.terrainTitle': 'Płaszczyzna najmniejszych kwadratów przez {n} punktów z wysokością, w lokalnych metrach. Teren opada o {slope}° w kierunku {aspect}° (kompas, 0° = północ). Na północ wznosi się o {north}% (na 100 m), na wschód o {east}%; wartość ujemna oznacza spadek. Wysokości odbiegają od płaszczyzny o {rms} m (RMS): duża wartość oznacza nierówny teren albo odstającą wysokość i wtedy płaszczyzna jest tylko przybliżeniem. Spadek północ–południe wpływa na odstępy rzędów układu stałego, ich moc i zacienienie między nimi; orientacja przyjęta do uzysku nie korzysta z płaszczyzny.',
     'stat.terrainNone': 'Potrzeba co najmniej trzech punktów z wysokością, rozłożonych w obu kierunkach: punkty na jednej linii (przekrój) dają spadek tylko wzdłuż niej.',
     'stat.area': 'Szac. powierzchnia m²',
     'stat.rows': 'Szac. liczba rzędów',
@@ -453,6 +454,7 @@ const I18N = {
     'horizon.open': 'Założony otwarty horyzont. Policzenie go zużywa 577 wysokości terenu (Copernicus DEM przez Open-Meteo), około minuty darmowego limitu.',
     'horizon.computed': 'Horyzont policzony; zadziała, gdy dojdą dane satelitarne.',
     'rows.none': 'Zacienienie między rzędami dotyczy rzędów z karty mocy, gdy są dane satelitarne i rzędy się mieszczą.',
+    'rows.grade': ' Rzędy stoją na zmierzonym spadku {grade}% (dodatni: zbocze zwrócone ku równikowi); te same rzędy na płaskim terenie straciłyby {flat}%.',
     'rows.loss': 'Zacienienie między rzędami: {pct}% uzysku układu (rzędy przy GCR {gcr}; samo zacienione światło: {light}%). Uzysk układu, P50/P90, energia i przód modułów bifacjalnych je uwzględniają; optymalne nachylenie i porównanie z trackerem dotyczą jednego układu w otwartym terenie.',
     'snow.off': 'Śnieg wyłączony: uzyski go pomijają.',
     'snow.loading': 'Wczytuję dane o śniegu z NASA POWER…',
@@ -1136,9 +1138,13 @@ function computeSiteStats(data) {
     optTilt = opt.tilt;
     optimalYield = opt.yield;
     tiltCurve = opt.curve.slice(0, 61).map(Math.round); // chart shows 0–60°
-    const layoutGcr = SiteCapacity.groundCoverageRatio(centerLat, Math.min(Math.max(avgSlope ?? optTilt, 0), 90), rowGrade);
+    const rowTilt = Math.min(Math.max(avgSlope ?? optTilt, 0), 90);
+    const layoutGcr = SiteCapacity.groundCoverageRatio(centerLat, rowTilt, rowGrade);
     const rowBlocks = currentRowBlocks();
-    if (layoutGcr) arrayOptions = { ...modelOptions, rowGcr: layoutGcr, rowBlocks };
+    // The rows shade each other on the same ground (issue #83). Where the ground is steeper
+    // than the panels, they are taken as lying on it.
+    const shadeGrade = Math.min(rowGrade, Math.tan(rowTilt * Math.PI / 180));
+    if (layoutGcr) arrayOptions = { ...modelOptions, rowGcr: layoutGcr, rowBlocks, rowGrade: shadeGrade };
     const site = SolarModel.monthlyYield(clim, centerLat, avgSlope ?? optTilt, avgAz ?? facingAz, arrayOptions);
     // The same array in an open field: the benchmark against the optimal orientation.
     const siteOpen = SolarModel.monthlyYield(clim, centerLat, avgSlope ?? optTilt, avgAz ?? facingAz, modelOptions);
@@ -1150,6 +1156,12 @@ function computeSiteStats(data) {
         gcr: layoutGcr, blocks: rowBlocks, openYield: Math.round(siteOpen.annual),
         lossPct: Math.round((site.annual / siteOpen.annual - 1) * 1000) / 10 || 0,
         lightLossPct: Math.round((light / siteOpen.annual - 1) * 1000) / 10 || 0,
+        // On a terrain plane: its grade and the loss the same rows would have on flat ground.
+        gradePct: terrain ? shadeGrade * 100 : null,
+        flatLossPct: terrain
+          ? Math.round((SolarModel.monthlyYield(clim, centerLat, avgSlope ?? optTilt, avgAz ?? facingAz, { ...arrayOptions, rowGrade: 0 }).annual /
+            siteOpen.annual - 1) * 1000) / 10 || 0
+          : null,
       };
     }
     if (horizon) {
@@ -1601,7 +1613,10 @@ function renderHorizonStatus(stats) {
 function renderRowShadeStatus(stats) {
   const r = stats.rowShading;
   document.getElementById('row-shade-status').textContent = r
-    ? t('rows.loss', { pct: r.lossPct.toLocaleString(), gcr: r.gcr.toFixed(2), light: r.lightLossPct.toLocaleString() })
+    ? t('rows.loss', { pct: r.lossPct.toLocaleString(), gcr: r.gcr.toFixed(2), light: r.lightLossPct.toLocaleString() }) +
+      (r.gradePct == null ? '' : t('rows.grade', {
+        grade: (r.gradePct >= 0 ? '+' : '−') + Math.abs(r.gradePct).toFixed(1), flat: r.flatLossPct.toLocaleString(),
+      }))
     : t('rows.none');
 }
 
@@ -2160,6 +2175,9 @@ function buildInitialPrompt(stats) {
         `${stats.rowShading.lossPct}% of the array's yield against one array in an open field (${stats.rowShading.openYield} kWh/kWp); ` +
         `the shaded light alone ${stats.rowShading.lightLossPct}%` +
         (stats.rowShading.blocks ? `, the rest from ${stats.rowShading.blocks} bypass-diode blocks up the row (Martínez-Moreno 2010; user setting)` : ' (linear, no diode effect)') +
+        (stats.rowShading.gradePct != null
+          ? `; on the surveyed grade of ${stats.rowShading.gradePct.toFixed(1)}% (positive = facing the equator), against ${stats.rowShading.flatLossPct}% for the same rows on flat ground`
+          : '') +
         `. Included in the array's yield, P50/P90 and energy; the optimal tilt and the tracker comparison are for an open field.\n`
       : '') +
     (stats.snow

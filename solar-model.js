@@ -47,6 +47,10 @@
     // rowBlocks = bypass-diode blocks up the slant for Martínez's electrical loss, null = linear.
     rowGcr: null,
     rowBlocks: null,
+    // The ground under the fixed rows (issue #83): the rise per metre across the rows going
+    // away from the equator, as the layout's grade (#65); 0 = flat. Used with rowGcr and by
+    // the rear of bifacial fixed rows.
+    rowGrade: 0,
   };
   const SKY_MODELS = ['isotropic', 'hay-davies'];
   const BEAM_PROFILES = ['constant-clearness', 'collares-pereira-rabl'];
@@ -296,6 +300,66 @@
     return 1 - gcr * (v.ground + v.sky);
   }
 
+  // ─── Rows on sloping ground (issue #83) ───
+  // The same infinite rows, standing on a plane of grade g across them: the rise per metre
+  // going away from the equator (positive on an equator-facing slope, as in #65), so each
+  // row's lower edge is g·pitch below the one behind. gcr is the slant width over the
+  // horizontal pitch, as the layout gives it. In the cross-section, x forward (the way the
+  // modules face) and z up, in slant widths: row k's lower edge A_k = (k a, −g k a), its top
+  // B_k = A_k + (−cos β, sin β), a = 1/GCR.
+  //
+  // A face sees, in order from its lower edge round to its top: the ground through the gap
+  // between the lower edges, the neighbouring row, and the opening between the tops. On
+  // flat ground the opening is all sky. On a slope, a face looking downhill also sees through
+  // it below the horizontal: the distant ground (`far`), lit as an open field's. Its view
+  // factors follow from Hottel's crossed strings, with the horizontal as a string to a point
+  // at infinity. Along the face P(t), t ∈ [0, 1] from the lower edge, the view of the
+  // directions between two boundaries is ½∫(σ_upper − σ_lower) dt, σ = the direction's
+  // component along the face: σ to a point X integrates to |X − P(t₀)| − |X − P(t₁)|, and a
+  // fixed direction has a constant σ. The opening's lower boundary is the neighbour's top
+  // where that top stands above P, and the horizontal where it stands below.
+  //
+  // The ground between the rows sees the sky by reciprocity, as on flat ground (groundSkyView):
+  // what the plane of the tops lets through, (1 + cos s)/2 above the horizon for a slope s,
+  // less what the two faces intercept, GCR·cos s·(F_front→sky + F_rear→sky) per unit of
+  // ground. At g = 0 every view is rearViewFactors' (tested).
+  function rowViews(tilt, gcr, grade = 0) {
+    if (!Number.isFinite(grade)) throw new Error('the grade must be a number');
+    const b = tilt * DEG, c = Math.cos(b), s = Math.sin(b), a = 1 / gcr;
+    if (s < grade * c - 1e-12) throw new Error('the rows must be steeper than the ground');
+    const dist = (X, t) => Math.hypot(X[0] + t * c, X[1] - t * s);
+    const S = (t0, t1, X) => dist(X, t0) - dist(X, t1);
+    const cut = (h) => (s > 0 ? Math.min(1, Math.max(0, h / s)) : (h > 0 ? 1 : 0));
+    const lower = (k) => [k * a, -grade * k * a], top = (k) => [k * a - c, -grade * k * a + s];
+    // One face: neighbour k = +1 (front) or −1 (rear); h = σ of the horizontal looking that
+    // way; t* where P stands level with the neighbour's top.
+    const face = (k, h) => {
+      const T = top(k), t = cut(T[1]);
+      const ground = (1 + S(0, 1, lower(k))) / 2;
+      const sky = (t - S(0, t, T) + (1 - t) * (1 - h)) / 2;
+      const far = ((1 - t) * h - S(t, 1, T)) / 2;
+      return { ground, sky, far, row: 1 - ground - sky - far };
+    };
+    const front = face(1, -c), rear = face(-1, c);
+    const cosS = 1 / Math.hypot(1, grade);
+    return { front, rear, groundSky: (1 + cosS) / 2 - gcr * cosS * (front.sky + rear.sky), cosS };
+  }
+
+  // The ground between the rows at one moment (issue #83; flat ground at g = 0, #67): its
+  // irradiance per unit of its own area, the beam on its sunlit share by its own incidence
+  // (the ground plane tilts by s towards the modules' azimuth, or away from it where g < 0)
+  // and the isotropic sky by its sky view. The rows' shadow covers GCR·cos s·|cos θ| / cos θ_g
+  // of it, θ and θ_g the sun's incidence on the modules and on the ground: on flat ground
+  // GCR·|cos β + sin β tan φ|, φ the sun's zenith angle across the rows.
+  const groundSunlitShare = (cosT, cosG, gcr, grade = 0) =>
+    (cosG > 0 ? Math.max(0, 1 - gcr / Math.hypot(1, grade) * Math.abs(cosT) / cosG) : 0);
+  function groundLight(phi, d, m, beta, gamma, gcr, grade, B, iso, views) {
+    const cosT = cosIncidence(phi, d, beta, gamma, m.omega);
+    const cosG = grade === 0 ? m.cosZ : cosIncidence(phi, d, Math.atan(grade), gamma, m.omega);
+    const sunlit = groundSunlitShare(cosT, cosG, gcr, grade);
+    return { cosT, cosG, E: sunlit * B * Math.max(0, cosG) / m.cosZ + views.groundSky * iso };
+  }
+
   // Cosine of the beam's incidence angle on a plane of tilt beta, azimuth gamma (from
   // south, west positive), at hour angle omega (Duffie & Beckman eq. 1.6.2).
   const cosIncidence = (phi, d, beta, gamma, omega) =>
@@ -310,27 +374,20 @@
   // circumsolar share A of the diffuse light comes from the sun's direction, so it counts as
   // beam (as pvlib does); the rest is isotropic. Moment by moment (rearAtMoment):
   //  - sky: the isotropic diffuse light times the rear's sky view;
-  //  - ground: the light on the ground between the rows times the albedo and the rear's
-  //    ground view. The ground gets beam on its sunlit share (1 − the rows' shadow,
-  //    GCR·|cos β + sin β tan φ| of the pitch, φ the sun's angle from the zenith across
-  //    the rows) and diffuse light by its own sky view (groundSkyView). Like pvlib, its
-  //    brightness is averaged over the pitch, and light reflected by other rows is left out;
+  //  - ground: the light on the ground between the rows (groundLight) times the albedo and
+  //    the rear's ground view. The ground gets beam on its sunlit share and diffuse light by
+  //    its own sky view. Like pvlib, its brightness is averaged over the pitch, and light
+  //    reflected by other rows is left out. On a slope (#83) the rear may also look down
+  //    past the row behind, below the horizon, at distant ground lit as an open field's;
   //  - beam: when the sun is behind the rows (early and late in summer), on the part of
-  //    the rear the row behind does not shade.
+  //    the rear the row behind does not shade: 1 − cos θ_g / (GCR·cos s·cos θ) is shaded,
+  //    as for the front.
   // No glass reflection loss on the rear (pvlib's default too).
-  function rearAtMoment(phi, d, m, beta, gamma, gcr, B, iso, albedo) {
-    const view = rearViewFactors(beta / DEG, gcr), gndSky = groundSkyView(beta / DEG, gcr);
-    const tanZ = Math.sqrt(Math.max(0, 1 - m.cosZ * m.cosZ)) / m.cosZ;
-    const tanPhi = Math.cos(sunAzimuthFromSouth(phi, d, m.omega) - gamma) * tanZ; // + towards the front
-    const sunlit = Math.max(0, 1 - gcr * Math.abs(Math.cos(beta) + Math.sin(beta) * tanPhi));
-    let beam = 0;
-    const cosRear = -cosIncidence(phi, d, beta, gamma, m.omega);
-    if (cosRear > 0 && B > 0) {
-      const x = gcr * (-Math.sin(beta) * tanPhi - Math.cos(beta)); // shadow of the row behind
-      const shaded = x > 1 ? 1 - 1 / x : 0;
-      beam = B / m.cosZ * cosRear * (1 - shaded);
-    }
-    return { sky: iso * view.sky, ground: albedo * (sunlit * B + gndSky * iso) * view.ground, beam };
+  function rearAtMoment(phi, d, m, beta, gamma, gcr, B, iso, albedo, grade = 0) {
+    const v = rowViews(beta / DEG, gcr, grade), lit = groundLight(phi, d, m, beta, gamma, gcr, grade, B, iso, v);
+    const cosRear = -lit.cosT;
+    const beam = cosRear > 0 && B > 0 ? B / m.cosZ * cosRear * (1 - rowShadedFraction(lit.cosG, cosRear, gcr * v.cosS)) : 0;
+    return { sky: iso * v.rear.sky, ground: albedo * (lit.E * v.rear.ground + (B + iso) * v.rear.far), beam };
   }
 
   // The day's light split into moments: beam-like (beam + circumsolar, none behind the
@@ -348,12 +405,12 @@
     }
   }
 
-  // Fixed rows (issue #67). geometry: {gcr}.
-  function rearDayIrradiation(lat, tilt, compassAz, n, day, { gcr }, albedo, skyA = 0, horizon = null) {
+  // Fixed rows (issue #67). geometry: {gcr, grade} (grade: #83, 0 = flat ground).
+  function rearDayIrradiation(lat, tilt, compassAz, n, day, { gcr, grade = 0 }, albedo, skyA = 0, horizon = null) {
     const phi = lat * DEG, beta = tilt * DEG, gamma = (compassAz - 180) * DEG, d = declination(n) * DEG;
     let sky = 0, ground = 0, beam = 0;
     for (const { m, B, iso } of lightMoments(phi, d, day, skyA, horizon)) {
-      const r = rearAtMoment(phi, d, m, beta, gamma, gcr, B, iso, albedo);
+      const r = rearAtMoment(phi, d, m, beta, gamma, gcr, B, iso, albedo, grade);
       sky += r.sky; ground += r.ground; beam += r.beam;
     }
     return { total: sky + ground + beam, sky, ground, beam };
@@ -370,23 +427,25 @@
   //  - the isotropic sky by the front's sky view, which the row in front cuts near the horizon;
   //  - the ground between the rows as for the rear (sunlit share and its own sky view).
   // As GCR → 0 every term becomes the open-field front of monthlyYield.
+  // On sloping ground (#83, rowViews) the shadow covers 1 − cos θ_g / (GCR·cos s·cos θ),
+  // θ_g the sun's incidence on the ground (pvlib's shaded_fraction1d with cross_axis_slope),
+  // and the front may see distant ground below the horizon, lit as an open field's.
   //
   // Electrical effect (Martínez-Moreno et al. 2010, pvlib.shading.direct_martinez): a shaded
   // cell takes its whole bypass-diode block down, so the beam left on a row with `blocks`
   // blocks up its slant is (1 − f)(1 − ⌈blocks · f⌉ / (blocks + 1)) instead of (1 − f).
+  // cosZ is the cosine of the sun's incidence on the ground (cos θ_g on a slope), and gcr the
+  // coverage along the ground (GCR·cos s).
   const rowShadedFraction = (cosZ, cosT, gcr) => (cosT > 0 ? Math.min(1, Math.max(0, 1 - cosZ / (gcr * cosT))) : 0);
-  function frontAtMoment(phi, d, m, beta, gamma, gcr, B, iso, albedo, b0 = 0, blocks = null) {
-    const view = rearViewFactors(beta / DEG, gcr), gndSky = groundSkyView(beta / DEG, gcr);
-    const tanZ = Math.sqrt(Math.max(0, 1 - m.cosZ * m.cosZ)) / m.cosZ;
-    const tanPhi = Math.cos(sunAzimuthFromSouth(phi, d, m.omega) - gamma) * tanZ;
-    const sunlit = Math.max(0, 1 - gcr * Math.abs(Math.cos(beta) + Math.sin(beta) * tanPhi));
-    const cosT = cosIncidence(phi, d, beta, gamma, m.omega);
-    const f = rowShadedFraction(m.cosZ, cosT, gcr);
+  function frontAtMoment(phi, d, m, beta, gamma, gcr, B, iso, albedo, b0 = 0, blocks = null, grade = 0) {
+    const v = rowViews(beta / DEG, gcr, grade), lit = groundLight(phi, d, m, beta, gamma, gcr, grade, B, iso, v);
+    const cosT = lit.cosT;
+    const f = rowShadedFraction(lit.cosG, cosT, gcr * v.cosS);
     const open = cosT > 0 && B > 0 ? B / m.cosZ * cosT * (b0 > 0 ? incidenceModifier(cosT, b0) : 1) : 0;
     const electrical = blocks ? (1 - f) * (1 - Math.ceil(blocks * f) / (blocks + 1)) : 1 - f;
     const c = Math.cos(beta);
     return {
-      sky: iso * view.ground, ground: albedo * (sunlit * B + gndSky * iso) * view.sky,
+      sky: iso * v.front.sky, ground: albedo * (lit.E * v.front.ground + (B + iso) * v.front.far),
       beam: open * (1 - f), beamElectrical: open * electrical, shaded: open > 0 ? f : 0,
       // The same moment in an open field.
       beamOpen: open, skyOpen: iso * (1 + c) / 2, groundOpen: albedo * (B + iso) * (1 - c) / 2,
@@ -397,12 +456,12 @@
   // reflection when b0 > 0; sky and ground before it). beamElectrical is the beam after
   // Martínez's block loss, equal to beam when blocks is null; the *Open terms are the same
   // moments with no rows in front.
-  function frontDayIrradiation(lat, tilt, compassAz, n, day, { gcr, blocks = null }, albedo, skyA = 0, horizon = null, b0 = 0) {
+  function frontDayIrradiation(lat, tilt, compassAz, n, day, { gcr, blocks = null, grade = 0 }, albedo, skyA = 0, horizon = null, b0 = 0) {
     const phi = lat * DEG, beta = tilt * DEG, gamma = (compassAz - 180) * DEG, d = declination(n) * DEG;
     // shaded: the shaded fractions of the lit moments, summed (for the tests).
     const t = { sky: 0, ground: 0, beam: 0, beamElectrical: 0, beamOpen: 0, skyOpen: 0, groundOpen: 0, shaded: 0 };
     for (const { m, B, iso } of lightMoments(phi, d, day, skyA, horizon)) {
-      const r = frontAtMoment(phi, d, m, beta, gamma, validGcr(gcr), B, iso, albedo, b0, blocks);
+      const r = frontAtMoment(phi, d, m, beta, gamma, validGcr(gcr), B, iso, albedo, b0, blocks, grade);
       for (const k of Object.keys(t)) t[k] += r[k];
     }
     return t;
@@ -439,6 +498,7 @@
     }
     if (o.rowGcr != null && !tracking) validGcr(o.rowGcr);
     if (o.rowBlocks != null && !(Number.isInteger(o.rowBlocks) && o.rowBlocks >= 1)) throw new Error('row blocks must be a whole number ≥ 1');
+    if (!Number.isFinite(o.rowGrade)) throw new Error('the row grade must be a number');
     if (o.snow) {
       const r = o.snowRows;
       if (!(r?.slantHeight > 0 && r?.lowerEdgeHeight >= 0)) throw new Error('snow needs the rows: set snowRows');
@@ -460,7 +520,7 @@
       const H0 = extraterrestrialDaily(lat, n);
       const A = o.skyModel === 'hay-davies' && H0 > 0 ? Math.min(1, (H - Hd) / H0) : 0;
       const rowFront = o.rowGcr != null && !tracking
-        ? frontDayIrradiation(lat, tilt, compassAz, n, day, { gcr: o.rowGcr, blocks: o.rowBlocks }, albedo, A, o.horizon, o.iamB0)
+        ? frontDayIrradiation(lat, tilt, compassAz, n, day, { gcr: o.rowGcr, blocks: o.rowBlocks, grade: o.rowGrade }, albedo, A, o.horizon, o.iamB0)
         : null;
       const openDaily = (H - Hd) * Rb + Hd * (A * Rb + (1 - A) * f.sky) + H * albedo * f.ground;
       // Among rows: the open-field front times the share the rows leave, both from the same
@@ -473,7 +533,7 @@
       const rearDaily = bifacial
         ? (tracking
           ? trackerRearDayIrradiation(lat, n, day, { gcr: o.trackerGcr, limit: o.trackerLimit }, albedo, A, o.horizon)
-          : rearDayIrradiation(lat, tilt, compassAz, n, day, { gcr: o.bifacialGcr }, albedo, A, o.horizon)).total
+          : rearDayIrradiation(lat, tilt, compassAz, n, day, { gcr: o.bifacialGcr, grade: o.rowGrade }, albedo, A, o.horizon)).total
         : 0;
       const poaDaily = frontDaily + (bifacial ? o.bifaciality * (1 - o.rearLoss) * rearDaily : 0);
       const cellTemp = climatology.temp[m] + o.cellTempRise;
@@ -876,7 +936,7 @@
     systemLossFraction, SYSTEM_LOSS_MAX_PCT, climatologyIsFresh, CLIMATOLOGY_MAX_AGE_DAYS, DEFAULTS,
     extraterrestrialDaily, SKY_MODELS, BEAM_PROFILES, MOUNTINGS, trackerDayFactors, trackerAngles, dayMoments,
     sunPosition, parsePowerHourly, hourlyYield, huldEfficiency,
-    rearViewFactors, groundSkyView, rearDayIrradiation, trackerRearDayIrradiation, MEAN_DAY,
+    rearViewFactors, groundSkyView, rowViews, groundSunlitShare, rearDayIrradiation, trackerRearDayIrradiation, MEAN_DAY,
     frontDayIrradiation, rowShadedFraction,
     powerSnowUrl, parsePowerSnow, snowClimatology, townsendSnowLoss, SNOW_TO_WATER, SNOW_EVENT_CM, SNOW_ALBEDO,
   };

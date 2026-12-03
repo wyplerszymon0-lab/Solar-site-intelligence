@@ -82,6 +82,13 @@ All notable changes to this project are documented here. The format follows
   - It shows the GCR with the lowest LCOE (with a new land lease per ha) and the GCR with the highest NPV on the
     parcel, against the winter-noon rule, in two charts and a table.
   - In an illustration at Warsaw, filling the parcel pays best at GCR 0.45 against the rule's 0.31 (#81).
+- **Shading between the rows on sloping ground.**
+  - The fixed rows and the bifacial rear now stand on the surveyed north–south grade, in closed form.
+  - The beam is shaded as pvlib's `shaded_fraction1d` with `cross_axis_slope`.
+  - A face looking downhill can see the distant ground below the horizon.
+  - The view factors are checked against ray casting to 10⁻⁷.
+  - Shaded as if flat, rows on a +5% slope lost up to twice as much as they do. Rows spaced for their slope
+    lose about as much as on flat ground (#83).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:
