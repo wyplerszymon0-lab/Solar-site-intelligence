@@ -171,6 +171,18 @@ const I18N = {
     'econ.trackerNote': 'Tracker: its yield with backtracking from the tracker card. Its P90 uses the estimate uncertainty of the tracker (5.6% against PVGIS, measured on the ideal tracker), larger than that of the fixed array; set against the fixed P90 as if the two errors were independent, which is cautious for the tracker, since both come from the same data. Enter its extra investment to see its LCOE, payback and NPV; the break-even needs none. Whole site: each layout at its own MWp on the same land.',
     'econ.years': '{n} yr',
     'econ.bifacialCapex': 'BIFACIAL: EXTRA INVESTMENT / kWp',
+    'econ.land': 'LAND LEASE / ha / YEAR',
+    'econ.densityHead': 'Row density: the capacity card\'s fixed rows at other spacings',
+    'econ.densitySummary': 'Lowest LCOE at GCR {lcoeGcr} ({lcoe}/kWh with the land lease); highest NPV on this parcel at GCR {npvGcr} ({npv}). The winter-noon rule gives GCR {rule}: {ruleLcoe}/kWh, NPV {ruleNpv}.',
+    'econ.densityNoLand': ' With no land lease the sparsest rows have the lowest LCOE: enter one to weigh land against modules.',
+    'econ.densityNote': 'P50 yield per kWp at each spacing, with the shading between rows and the diode setting (Configuration), at the array\'s tilt; the parcel\'s area and usable share stay. LCOE counts the land lease per kWp; NPV counts the whole parcel\'s lease, which does not move its optimum. Left out: cabling and racking costs that scale with rows or hectares, and any grid connection limit.',
+    'econ.densityRule': 'Winter-noon rule',
+    'econ.densityLowestLcoe': 'Lowest LCOE',
+    'econ.densityHighestNpv': 'Highest NPV',
+    'econ.densityCols': 'GCR|kWh/kWp|MWp|MWh/yr|LCOE|NPV, site',
+    'charts.densityLcoe': 'LCOE with the land lease against GCR',
+    'charts.densityNpv': 'NPV of the parcel against GCR',
+    'aria.density': '{title}: from GCR {from} to {to}; best at GCR {best}; winter-noon rule at {rule}.',
     'econ.bifacialCol': 'Bifacial {p}',
     'econ.bifacialBreakEven': 'Bifacial modules pay off against monofacial ones (same NPV)',
     'econ.bifacialNote': 'Bifacial: the same rows, capacity and O&M, with the rear side from the Bifacial card. Its P90 has the same uncertainty as the monofacial P90; the rear model\'s own, above all the assumed albedo, is not in it. Enter the extra investment for bifacial modules to see their LCOE, payback and NPV; the break-even needs none.',
@@ -417,6 +429,18 @@ const I18N = {
     'econ.trackerNote': 'Tracker: jego uzysk z backtrackingiem z karty trackera. Jego P90 ma własną niepewność szacunku trackera (5,6% względem PVGIS, zmierzoną dla idealnego trackera), większą niż układ stały; porównanie z P90 układu stałego traktuje oba błędy jak niezależne, co jest ostrożne dla trackera, bo oba szacunki pochodzą z tych samych danych. Wpisz dopłatę do inwestycji, żeby zobaczyć jego LCOE, zwrot i NPV; próg opłacalności jej nie wymaga. Cały teren: każdy układ przy własnej mocy MWp na tym samym terenie.',
     'econ.years': '{n} lat',
     'econ.bifacialCapex': 'BIFACJALNE: DOPŁATA DO INWESTYCJI / kWp',
+    'econ.land': 'DZIERŻAWA ZIEMI / ha / ROK',
+    'econ.densityHead': 'Gęstość rzędów: rzędy stałe z karty mocy przy innym rozstawie',
+    'econ.densitySummary': 'Najniższe LCOE przy GCR {lcoeGcr} ({lcoe}/kWh z dzierżawą ziemi); najwyższe NPV tej działki przy GCR {npvGcr} ({npv}). Zasada zimowego południa daje GCR {rule}: {ruleLcoe}/kWh, NPV {ruleNpv}.',
+    'econ.densityNoLand': ' Bez dzierżawy ziemi najniższe LCOE mają najrzadsze rzędy: wpisz ją, żeby zważyć ziemię względem modułów.',
+    'econ.densityNote': 'Uzysk P50 na kWp przy każdym rozstawie, z zacienieniem między rzędami i ustawieniem diod (Konfiguracja), przy nachyleniu układu; powierzchnia działki i jej użyteczna część się nie zmieniają. LCOE liczy dzierżawę ziemi na kWp; NPV liczy dzierżawę całej działki, która nie przesuwa jego optimum. Pominięte: koszty okablowania i konstrukcji zależne od liczby rzędów lub hektarów oraz limit przyłącza.',
+    'econ.densityRule': 'Zasada zimowego południa',
+    'econ.densityLowestLcoe': 'Najniższe LCOE',
+    'econ.densityHighestNpv': 'Najwyższe NPV',
+    'econ.densityCols': 'GCR|kWh/kWp|MWp|MWh/rok|LCOE|NPV, teren',
+    'charts.densityLcoe': 'LCOE z dzierżawą ziemi względem GCR',
+    'charts.densityNpv': 'NPV działki względem GCR',
+    'aria.density': '{title}: od GCR {from} do {to}; najlepiej przy GCR {best}; zasada zimowego południa przy {rule}.',
     'econ.bifacialCol': 'Bifacjalne {p}',
     'econ.bifacialBreakEven': 'Moduły bifacjalne opłacają się względem jednostronnych (to samo NPV)',
     'econ.bifacialNote': 'Bifacjalne: te same rzędy, moc i O&M, z tylną stroną z karty modułów bifacjalnych. Ich P90 ma tę samą niepewność co P90 modułów jednostronnych; nie ma w nim niepewności samego modelu tyłu, przede wszystkim przyjętego albedo. Wpisz dopłatę za moduły bifacjalne, żeby zobaczyć ich LCOE, zwrot i NPV; próg opłacalności jej nie wymaga.',
@@ -783,7 +807,7 @@ function currentCRS() {
 
 // ─── Economics inputs (the user's own prices, remembered in this browser) ───
 
-const ECONOMICS_FIELDS = ['currency', 'capex', 'price', 'om', 'rate', 'degradation', 'lifetime', 'tracker-capex', 'tracker-om', 'bifacial-capex'];
+const ECONOMICS_FIELDS = ['currency', 'capex', 'price', 'om', 'rate', 'degradation', 'lifetime', 'tracker-capex', 'tracker-om', 'bifacial-capex', 'land'];
 const econInput = (field) => document.getElementById('econ-' + field);
 
 // The inputs as numbers for economics.js, or null until investment, energy value
@@ -806,6 +830,8 @@ function currentEconomics() {
     trackerExtraOm: Math.max(0, n('tracker-om') ?? 0),
     // Bifacial over monofacial modules (issue #69): optional, the same way.
     bifacialExtraCapex: n('bifacial-capex'),
+    // Row density (issue #81): the land's lease per hectare a year, blank = 0.
+    landPerHa: Math.max(0, n('land') ?? 0),
   };
 }
 
@@ -867,6 +893,10 @@ function economicsFor(stats) {
     p90: stats.variability ? run(stats.variability.p90LongTerm) : null, // issue #43: the 10-year P90
     tracker,
     bifacial,
+    density: stats.density
+      ? { ...SolarEconomics.densityEconomics(stats.density.points, inputs, { landPerHa: inputs.landPerHa, areaHa: stats.area / 10000 }),
+        ruleGcr: stats.density.ruleGcr }
+      : null,
   };
 }
 
@@ -1263,6 +1293,23 @@ function computeSiteStats(data) {
   }
 
   // The tracker layout's capacity: same area, usable share and modules, the tracker GCR.
+  // Row density (issue #81): the capacity card's rows at other spacings, same tilt, parcel and
+  // modules, with the shading between rows. Yields are scaled to the P50 by its ratio to the
+  // climatology at the rule's spacing (they agree to 0.2%), so the rule's point is the card's.
+  let density = null;
+  if (capacity && yieldSource === 'satellite' && arrayOptions.rowGcr != null) {
+    const scale = capacity.p50PerKwp / yieldEst;
+    const gcrs = [...new Set([...Array.from({ length: 27 }, (_, i) => Math.round((0.15 + i * 0.025) * 1000) / 1000), gcr])].sort((a, b) => a - b);
+    density = {
+      ruleGcr: gcr, tilt: arrayTilt,
+      points: gcrs.map(g => {
+        const c = SiteCapacity.siteCapacity({ areaM2: area, gcr: g, moduleEfficiency: capacity.moduleEfficiency, usableShare: capacity.usableShare });
+        const y = g === gcr ? yieldEst : SolarModel.monthlyYield(clim, centerLat, arrayTilt, avgAz ?? facingAz, { ...arrayOptions, rowGcr: g }).annual;
+        return { gcr: g, yieldKwh: y * scale, kWp: c.kWp, haPerKwp: c.haPerMWp / 1000 };
+      }),
+    };
+  }
+
   if (tracker && area > 0) {
     const moduleEfficiency = currentModuleEfficiency(), usableShare = currentUsableShare();
     const c = SiteCapacity.siteCapacity({ areaM2: area, gcr: tracker.gcr, moduleEfficiency, usableShare });
@@ -1333,7 +1380,7 @@ function computeSiteStats(data) {
     ratings, counts, avgSlope, avgAz, avgElev, centerLat, centerLon,
     yieldEst, optTilt, optimalYield: Math.round(optimalYield), yieldSource, ghiAnnual, tiltCurve,
     systemLossPct: Math.round(systemLoss * 1000) / 10, ground, snow, snowEdge, rowShading, climFetchedAt, climPeriod, variability, horizon, horizonLossPct,
-    facing, facingAz, hull, area, capacity, tracker, bifacial,
+    facing, facingAz, hull, area, capacity, tracker, bifacial, density,
     spacing, rows, benchmarkPct, shadingFlags, outlierFlags, seasonal, terrain,
     // No rows because of the slope alone: flat ground at this latitude would take them.
     noRowsFromSlope: !gcr && !!flatGcr,
@@ -1964,7 +2011,56 @@ function renderEconomics(econ, capacity = null, trackerCapacity = null) {
     `</tbody></table>` +
     `<div class="key-note">${t('econ.resultNote', { years: econ.inputs.lifetime, deg: +(econ.inputs.degradation * 100).toFixed(2) })}` +
     (tr ? ' ' + t('econ.trackerNote') : '') + (tr?.bifacial ? ' ' + t('econ.trackerBifacialNote') : '') +
-    (bf ? ' ' + t('econ.bifacialNote') : '') + `</div>`;
+    (bf ? ' ' + t('econ.bifacialNote') : '') + `</div>` +
+    (econ.density ? densityBlock(econ.density, econ.inputs, money, lcoeDigits, locale) : '');
+}
+
+// Row density (issue #81): a summary, the rule and the two optima as a table, and LCOE and
+// site NPV against GCR as two small charts (two measures, two scales: never one dual axis).
+function densityBlock(d, inputs, money, lcoeDigits, locale) {
+  const rule = d.rows.find(r => r.gcr === d.ruleGcr), lo = d.lowestLcoe, hi = d.highestNpv;
+  const g = (x) => x.toFixed(2);
+  const cols = t('econ.densityCols').split('|');
+  const line = (label, r) => `<tr><td>${label}</td><td>${g(r.gcr)}</td><td>${Math.round(r.yieldKwh).toLocaleString(locale)}</td>` +
+    `<td>${(r.kWp / 1000).toFixed(2)}</td><td>${Math.round(r.mwh).toLocaleString(locale)}</td>` +
+    `<td>${money(r.lcoe, lcoeDigits)}</td><td>${money(r.siteNpv)}</td></tr>`;
+  return `<h4 class="econ-subhead">${t('econ.densityHead')}</h4>` +
+    `<div class="key-note">${t('econ.densitySummary', {
+      lcoeGcr: g(lo.gcr), lcoe: money(lo.lcoe, lcoeDigits), npvGcr: g(hi.gcr), npv: money(hi.siteNpv),
+      rule: g(rule.gcr), ruleLcoe: money(rule.lcoe, lcoeDigits), ruleNpv: money(rule.siteNpv),
+    })}${inputs.landPerHa > 0 ? '' : t('econ.densityNoLand')}</div>` +
+    `<div class="density-charts">` +
+    chartDensity(d.rows, 'lcoe', d.ruleGcr, lo, (v) => money(v, lcoeDigits) + '/kWh', t('charts.densityLcoe')) +
+    chartDensity(d.rows, 'siteNpv', d.ruleGcr, hi, (v) => money(v), t('charts.densityNpv')) + `</div>` +
+    `<table class="data-table"><thead><tr><th></th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>` +
+    line(t('econ.densityRule'), rule) + line(t('econ.densityLowestLcoe'), lo) + line(t('econ.densityHighestNpv'), hi) +
+    `</tbody></table><div class="key-note">${t('econ.densityNote')}</div>`;
+}
+
+// One measure against GCR, in the tilt chart's style: the curve, the rule's spacing dashed,
+// the optimum as a dot with its label; each point carries a native tooltip.
+function chartDensity(rows, key, ruleGcr, best, fmt, title) {
+  const w = 260, h = 84, padL = 6, padR = 6, padT = 14, padB = 16;
+  const vals = rows.map(r => r[key]);
+  const max = Math.max(...vals), min = Math.min(...vals), range = (max - min) || 1;
+  const g0 = rows[0].gcr, g1 = rows.at(-1).gcr;
+  const x = (gcr) => padL + (gcr - g0) / (g1 - g0) * (w - padL - padR);
+  const y = (v) => padT + (1 - (v - min) / range) * (h - padT - padB);
+  const pts = rows.map(r => `${x(r.gcr).toFixed(1)},${y(r[key]).toFixed(1)}`).join(' ');
+  const ticks = [0.2, 0.4, 0.6, 0.8].filter(v => v >= g0 && v <= g1).map(v =>
+    `<text x="${x(v).toFixed(1)}" y="${h - 3}" font-size="7" fill="#838c90" text-anchor="middle">${v.toFixed(1)}</text>`).join('');
+  const rx = x(ruleGcr).toFixed(1), bx = x(best.gcr), by = y(best[key]);
+  const anchor = bx > w - 70 ? 'end' : bx < 70 ? 'start' : 'middle';
+  const hits = rows.map(r => `<circle cx="${x(r.gcr).toFixed(1)}" cy="${y(r[key]).toFixed(1)}" r="5" fill="transparent">` +
+    `<title>GCR ${r.gcr.toFixed(2)}: ${fmt(r[key])}</title></circle>`).join('');
+  const label = t('aria.density', { title, from: g0.toFixed(2), to: g1.toFixed(2), best: best.gcr.toFixed(2), rule: ruleGcr.toFixed(2) });
+  return `<div class="density-chart"><div class="stat-label">${title}</div>` +
+    `<svg class="site-chart-svg" viewBox="0 0 ${w} ${h}"${imgRole(label)}>` +
+    `<line x1="${rx}" y1="${padT}" x2="${rx}" y2="${h - padB}" stroke="#f0c040" stroke-width="1" stroke-dasharray="2 2"/>` +
+    `<polyline points="${pts}" fill="none" stroke="#e8eaeb" stroke-width="1.5"/>` +
+    `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="2.5" fill="#3ddc84"/>` +
+    `<text x="${bx.toFixed(1)}" y="${Math.max(8, by - 5).toFixed(1)}" font-size="7" fill="#3ddc84" text-anchor="${anchor}">GCR ${best.gcr.toFixed(2)} · ${fmt(best[key])}</text>` +
+    hits + ticks + `</svg></div>`;
 }
 
 // ─── Map view toggle (markers / heatmap) ──────────────────
@@ -2175,6 +2271,15 @@ function economicsPromptLine(econ) {
         (econ.tracker.priced ? '' : '; no tracker extra investment entered') +
         (econ.tracker.p90 ? '. The P90 comparison treats the two estimate errors as independent, which is cautious for the tracker' : '') +
         `. The tracker yield is uncertain by several percent either way, which moves this break-even.\n`
+      : '') +
+    (econ.density
+      ? (() => {
+        const d = econ.density, rule = d.rows.find(r => r.gcr === d.ruleGcr);
+        const p = (r) => `GCR ${r.gcr.toFixed(2)} (${Math.round(r.yieldKwh)} kWh/kWp, ${(r.kWp / 1000).toFixed(2)} MWp, LCOE ${r.lcoe.toFixed(4)} ${cur}/kWh, site NPV ${Math.round(r.siteNpv)} ${cur})`;
+        return `ROW DENSITY (the capacity card's fixed rows at GCR ${d.rows[0].gcr}–${d.rows.at(-1).gcr}, same tilt and parcel, shading between rows included; ` +
+          `land lease ${i.landPerHa} ${cur}/ha/yr, user setting): winter-noon rule ${p(rule)}; lowest LCOE ${p(d.lowestLcoe)}; highest site NPV ${p(d.highestNpv)}. ` +
+          `Costs that scale with rows or hectares (cabling, racking) and any grid limit are left out.\n`;
+      })()
       : '');
 }
 

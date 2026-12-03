@@ -449,6 +449,40 @@ The tracker rows run on every year since 2001 as the fixed array does: monofacia
 - **Measured on the ideal tracker.** The 5.6 % was measured against PVGIS's ideal tracker; no reference with backtracking was available ([#53](#tracker-rows-and-backtracking-issue-53)).
 - **Errors treated as independent.** Both estimates come from the same NASA data and sky model, so their errors are partly correlated. Setting one P90 against the other treats them as independent, which is cautious for the tracker. There is no data here to measure the correlation.
 
+### Row density (issue #81)
+
+The capacity card spaces its fixed rows by a convention: no shade at winter noon. [#79](#shading-between-the-rows-issue-79) showed that physics alone sets no density. Denser rows yield less per kWp, but the parcel carries more kWp. The economics card now prices that trade.
+
+**The sweep.** It runs from GCR 0.15 to 0.8 in steps of 0.025, plus the rule's own GCR. It keeps the array's tilt and the parcel's area and usable share. At each GCR it takes the yield per kWp with the shading between rows and the diode setting, scaled to the P50 by its ratio to the climatology at the rule's spacing (they agree to 0.2%), so the rule's point is the card's. It gives two answers, because they ask different questions:
+
+- **Lowest LCOE: the cost of energy.** A new field, **land lease per ha per year** (blank = 0), counts as O&M on the kWp each hectare carries. Sparse rows waste land, and dense rows waste modules. With no land cost the sparsest rows always win, and the card says so.
+- **Highest NPV on this parcel: filling a given site.** The whole parcel's lease does not depend on the spacing, so it shifts the NPV without moving the optimum. Rows are worth adding while the last kWp still earns its cost.
+
+Two small charts show LCOE and site NPV against GCR, with the rule's spacing dashed and the optimum marked. They are two measures on two scales, so they are not drawn on one double axis. A table lists the rule's spacing and the two optima.
+
+**An illustration.** The numbers below use illustrative prices, not a market survey:
+- investment 600 per kWp, O&M 10 a year, energy 0.08 per kWh, 6% real discount rate, 25 years, 0.5% degradation;
+- a 1 ha parcel, 80% usable, 21% modules;
+- rows at ¾ latitude with 2 diode blocks.
+
+| | Winter-noon rule | Lowest LCOE, no land cost | Lowest LCOE, lease 1500/ha | Lowest LCOE, lease 5000/ha | Highest site NPV |
+|---|---:|---:|---:|---:|---:|
+| Warsaw (39°) GCR | 0.31 | 0.15 | 0.275 | 0.375 | 0.45 |
+| Warsaw kWh/kWp · kWp | 1008 · 518 | 1032 · 252 | 1016 · 462 | 985 · 630 | 962 · 756 |
+| Lisbon (29°) GCR | 0.56 | 0.15 | 0.40 | 0.50 | 0.75 |
+| Lisbon kWh/kWp · kWp | 1509 · 937 | 1581 · 252 | 1560 · 672 | 1540 · 840 | 1348 · 1260 |
+
+**What the illustration shows:**
+- **Warsaw.** At a lease of 1500/ha the rule (0.31) is close to the cost optimum (0.275): its LCOE is 0.0621 against 0.0619. Filling the parcel is another matter. The highest NPV comes at GCR 0.45, with 46% more kWp than the rule and 161,000 against 134,000 without land cost. Each extra row still earns more than it costs, even though every kWp yields 5% less.
+- **Lisbon.** The rule is already dense (0.56), and the NPV optimum, at 0.75, is denser still.
+- **Energy per hectare** peaks at about GCR 0.78 in Warsaw at 39°. Beyond that, the rows shade each other more than the extra modules add.
+
+**Limits:**
+- **Costs that scale with the layout.** Cabling, racking and roads scale partly with the number of rows and with hectares, not only with kWp. They are left out, which favours dense rows.
+- **Grid connection.** A grid connection limit (an AC cap) would favour sparser rows. The capacity is DC.
+- **What is held fixed.** The tilt stays fixed, although denser rows favour lower tilts. The P90 and bifacial rows are not swept.
+- **Fixed rows only.** Tracker rows have their own GCR setting.
+
 ## Terrain from the survey (issue #63)
 
 The `slope` and `azimuth` columns describe each point, and the CSV format leaves open whether they mean the ground or the panels. The survey's heights also describe the ground as a whole, and that matters for a solar site: an equator-facing slope lets rows stand closer, and tracker rows follow the north–south grade. So [`geometry.js`](geometry.js) fits a plane, z = a + b·east + c·north, through every point with an elevation, by least squares. The **Terrain** card shows:
@@ -554,7 +588,7 @@ The yield of the array is the open-field front times the share the rows leave, b
 | kWh/kWp | 1021 | 1008 | 977 | 939 | 887 | 822 |
 | Energy per hectare | 1.00 | 1.22 | 1.53 | 1.84 | 2.09 | 2.25 |
 
-Each kWp yields less as the rows close in, but the extra modules more than make up for it, so the energy per hectare keeps rising up to GCR 0.7. Physics alone gives no optimal density. The choice is economic: modules and racking against land and grid capacity, which this app does not price. The winter-noon rule is a convention, and the table shows what it trades.
+Each kWp yields less as the rows close in, but the extra modules more than make up for it, so the energy per hectare keeps rising up to GCR 0.7. Physics alone gives no optimal density. The choice is economic: modules and racking against land and grid capacity. The winter-noon rule is a convention, and the table shows what it trades. [#81](#row-density-issue-81) prices it.
 
 **Limits:**
 - **Infinite, flat rows.** Row ends and sloping ground ([#65](#rows-on-sloping-ground-issue-65)) are left out: on a slope, the rows' GCR comes from the slope rule but they shade as if on flat ground.

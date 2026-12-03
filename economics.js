@@ -101,6 +101,30 @@
     }));
   }
 
+  // Row density (issue #81): the same fixed rows at several ground coverage ratios. Each point
+  // is { gcr, yieldKwh, kWp, haPerKwp }: the yield per kWp at that spacing, the parcel's kWp,
+  // and the land each kWp takes. Two answers, because they ask different questions:
+  //  - lcoe, with the land's lease (landPerHa a year) as O&M on the kWp each hectare carries:
+  //    the cost of energy, where sparse rows waste land and dense rows waste modules;
+  //  - siteNpv on the given parcel (areaHa), whose lease does not depend on the spacing: rows
+  //    are worth adding while the last kWp still earns its cost.
+  // Returns the points with lcoe, npvPerKwp (no land), siteNpv and mwh, and the two optima.
+  function densityEconomics(points, inputs, { landPerHa = 0, areaHa = 0 } = {}) {
+    const om = inputs.om ?? DEFAULTS.om, lifetime = inputs.lifetime ?? DEFAULTS.lifetime;
+    const annuity = Array.from({ length: lifetime }, (_, i) => 1 / (1 + inputs.rate) ** (i + 1)).reduce((s, v) => s + v, 0);
+    const rows = points.map(p => {
+      const landPerKwp = landPerHa * p.haPerKwp;
+      const npvPerKwp = npv(inputs.rate, cashFlows({ ...inputs, om, yieldKwh: p.yieldKwh }));
+      return {
+        ...p, landPerKwp, mwh: p.yieldKwh * p.kWp / 1000, npvPerKwp,
+        lcoe: lcoe({ ...inputs, om: om + landPerKwp, yieldKwh: p.yieldKwh }),
+        siteNpv: p.kWp * npvPerKwp - landPerHa * areaHa * annuity,
+      };
+    });
+    const best = (key, better) => rows.reduce((a, b) => (better(b[key], a[key]) ? b : a));
+    return { rows, lowestLcoe: best('lcoe', (b, a) => b < a), highestNpv: best('siteNpv', (b, a) => b > a) };
+  }
+
   // A number typed by the user ("1 200", "0,85") or null when empty or unusable.
   function parseAmount(input) {
     const s = String(input ?? '').replace(/\s/g, '').replace(',', '.');
@@ -109,7 +133,7 @@
     return Number.isFinite(n) ? n : null;
   }
 
-  const api = { cashFlows, npv, irr, payback, lcoe, evaluate, breakEvenExtraInvestment, compareAlternative, parseAmount, energyByYear, DEFAULTS };
+  const api = { cashFlows, npv, irr, payback, lcoe, evaluate, breakEvenExtraInvestment, compareAlternative, densityEconomics, parseAmount, energyByYear, DEFAULTS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SolarEconomics = api;
 })(typeof window !== 'undefined' ? window : globalThis);
