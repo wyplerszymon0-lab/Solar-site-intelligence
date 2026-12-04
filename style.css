@@ -944,3 +944,5 @@ input:focus, select:focus { border-color: var(--accent); }
 .econ-subhead { margin: 18px 0 6px; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim, #838c90); font-weight: 600; }
 .density-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 8px 0 10px; }
 .density-chart .stat-label { margin-bottom: 4px; }
+.density-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; color: var(--text-dim); margin: 6px 0 0; }
+.density-legend span { display: inline-flex; align-items: center; gap: 6px; }
