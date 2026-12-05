@@ -929,18 +929,46 @@
   // low-sun hours, where the model's beam is least certain. A test recomputes it.
   const TRACKER_ESTIMATE_UNCERTAINTY = 0.056;
 
-  // P90 over an N-year horizon, with the uncertainty of the estimate: the weather's
-  // year-to-year σ shrinks as σ/√N when years are averaged, an error in the estimate
-  // does not, and the two are independent, so they add in quadrature. years = 1 is one
-  // bad year; years = 10 is the long-term P90 of energy assessments, the average of ten.
-  // e is exceedance()'s result. Leaves out degradation, soiling and availability.
-  function exceedanceWithEstimate(e, years = 1, estimate = ESTIMATE_UNCERTAINTY) {
+  // Uncertainty of the losses that the fixed system loss stands for (issue #87). The 3.8%
+  // above cannot hold it: it was measured against PVGIS with the same 14% loss on both sides.
+  // - soiling: σ of the annual soiling loss, as a fraction of the yield. IEA PVPS
+  //   T13-12:2018, Table 9 (Fraunhofer ISE practice, 2016): 2.0% outside Germany at any tilt.
+  // - availability: NREL's PV Fleet data (Deline, DNV webinar 2024, preliminary): across 1128
+  //   US systems the mean availability is 97.9% and the P90 system's is 0.95. The normal σ
+  //   that puts the P90 there: (1 − 0.95 / 0.979) / 1.2816 ≈ 2.3%. The true spread is skewed,
+  //   with a long tail of poor systems. A loss like PVWatts' 14.1% already holds about the
+  //   mean (3% availability, NREL TP-5K00-78720, Table 1).
+  // - degradationRate: σ of the yearly degradation rate, 0.5 %/yr, the input of IEA
+  //   T13-12's worked example (Table 15). An error δ in the rate costs about δ (t − 1) in
+  //   year t, so δ (N − 1) / 2 on average over N years: nothing in year 1, 2.25% over ten.
+  // Soiling and availability belong to the site and its operation, so unlike the weather
+  // they do not average out over the years.
+  const LOSS_UNCERTAINTY = Object.freeze({ soiling: 0.02, availability: (1 - 0.95 / 0.979) / Z_P90, degradationRate: 0.005 });
+  const NO_LOSS_UNCERTAINTY = Object.freeze({ soiling: 0, availability: 0, degradationRate: 0 });
+
+  // P90 over an N-year horizon, with the uncertainty of the estimate and of the losses:
+  // the weather's year-to-year σ shrinks as σ/√N when years are averaged, the others do
+  // not (degradation grows), and all are taken as independent, so they add in quadrature
+  // (as IEA T13-12 §4.2.4 says is usual). years = 1 is one bad year; years = 10 is the
+  // long-term P90 of energy assessments, the average of ten. e is exceedance()'s result.
+  // p90WithoutLosses is the P90 with the weather and the estimate only (issue #43).
+  function exceedanceWithEstimate(e, years = 1, estimate = ESTIMATE_UNCERTAINTY, losses = LOSS_UNCERTAINTY) {
     if (!(years >= 1)) throw new Error('years must be at least 1');
     if (!(estimate >= 0)) throw new Error('estimate uncertainty must not be negative');
+    for (const k of Object.keys(NO_LOSS_UNCERTAINTY)) {
+      if (!(losses[k] >= 0)) throw new Error(`${k} uncertainty must not be negative`);
+    }
     const sigmaWeather = e.sd / Math.sqrt(years);
     const sigmaEstimate = estimate * e.mean;
-    const sigma = Math.hypot(sigmaWeather, sigmaEstimate);
-    return { years, sigma, sigmaWeather, sigmaEstimate, p50: e.mean, p90: e.mean - Z_P90 * sigma };
+    const sigmaSoiling = losses.soiling * e.mean;
+    const sigmaAvailability = losses.availability * e.mean;
+    const sigmaDegradation = losses.degradationRate * (years - 1) / 2 * e.mean;
+    const sigma = Math.hypot(sigmaWeather, sigmaEstimate, sigmaSoiling, sigmaAvailability, sigmaDegradation);
+    return {
+      years, sigma, sigmaWeather, sigmaEstimate, sigmaSoiling, sigmaAvailability, sigmaDegradation,
+      p50: e.mean, p90: e.mean - Z_P90 * sigma,
+      p90WithoutLosses: e.mean - Z_P90 * Math.hypot(sigmaWeather, sigmaEstimate),
+    };
   }
 
   // User-entered system losses in percent (input field or localStorage) as a
@@ -967,7 +995,7 @@
   const api = {
     beamTiltFactor, monthlyYield, tiltCurve, bestTilt, parsePowerClimatology, powerClimatologyUrl,
     powerMonthlyUrl, parsePowerMonthly, climatologyFromSeries, yearlyYields, exceedance,
-    exceedanceWithEstimate, ESTIMATE_UNCERTAINTY, TRACKER_ESTIMATE_UNCERTAINTY, FIRST_SERIES_YEAR, horizonAt, sunPath,
+    exceedanceWithEstimate, ESTIMATE_UNCERTAINTY, TRACKER_ESTIMATE_UNCERTAINTY, LOSS_UNCERTAINTY, NO_LOSS_UNCERTAINTY, FIRST_SERIES_YEAR, horizonAt, sunPath,
     systemLossFraction, SYSTEM_LOSS_MAX_PCT, climatologyIsFresh, CLIMATOLOGY_MAX_AGE_DAYS, DEFAULTS,
     extraterrestrialDaily, SKY_MODELS, BEAM_PROFILES, MOUNTINGS, trackerDayFactors, trackerAngles, dayMoments,
     sunPosition, parsePowerHourly, hourlyYield, huldEfficiency,

@@ -110,6 +110,7 @@ const I18N = {
     'stat.p90': 'P50 / P90, kWh/kWp per year',
     'stat.p90Years': 'P50 / P90, kWh/kWp per year ({first}–{last})',
     'stat.p90Title': 'Same model run on each year {first}–{last}. P50 is the average year. P90 is exceeded in 9 years out of 10, counting the weather (σ {cov}%) and the {est}% uncertainty of the estimate itself, measured against PVGIS. Weather alone: {weather} (empirical: {emp}). Average of 10 years: {longTerm}.',
+    'stat.p90Losses': ' Also counted: the uncertainty of the losses the system-loss setting stands for (σ, % of the yield): soiling {soil}% (IEA PVPS T13), availability {avail}% (NREL fleet data, US plants), degradation rate ±{rate}%/yr, {deg}% over ten years. Total σ: {year}% for 1 year, {long}% for 10. Without these: {noLossYear} and {noLossLong}. Curtailment is not included.',
     'stat.tracker': 'Single-axis tracker (N–S axis, backtracking): kWh/kWp per year · gain over the best fixed array · capacity · MWh per year',
     'stat.trackerTitle': 'Tracker rows on a horizontal north–south axis at ground coverage {gcr}, {limit}, on flat ground. At low sun the rows turn back towards flat so they do not shade each other (backtracking): {loss}% against an ideal tracker without neighbours ({ideal} kWh/kWp). Compared with a fixed array at the optimal {tilt}° tilt: {fixed} kWh/kWp. Capacity: {area} ha × {share}% usable × {gcr} × {eff}% module efficiency = {kwp} kWp, {haPerMWp} ha per MWp. Against PVGIS (ideal tracker, seven sites) the model is {unc}% off (RMS) and overrates the gain by about 3 points, and too much beam at low sun also overstates the backtracking loss: read the yield as uncertain in both directions by several percent. The P50 / P90 and the economics of the tracker are below the card and in the economics table.',
     'stat.trackerNoLimit': 'no rotation limit',
@@ -164,7 +165,7 @@ const I18N = {
     'econ.trackerBifacialNote': 'With a bifaciality set, the tracker is bifacial too and is compared with the bifacial fixed rows: the modules\' extra cost is common to both and cancels out of the break-even; its priced column needs both extra investments.',
     'stat.trackerBifacial': ' With bifacial modules (bifaciality {bf}): {yield} kWh/kWp, +{gain}% over monofacial tracker rows. The rear gets {rear} kWh/m² a year, {ratio}% of the front, from the fixed rows\' view-factor model at each moment\'s rotation, within 0.1% of pvlib.',
     'stat.trackerBifacialVsFixed': ' Against the bifacial fixed rows of the Bifacial card: {pct}%.',
-    'stat.trackerP90': ' P50 / P90 ({first}–{last}): {p50} / {p90} kWh/kWp, the year-to-year spread (σ {cov}%) with the tracker\'s {est}% estimate uncertainty.',
+    'stat.trackerP90': ' P50 / P90 ({first}–{last}): {p50} / {p90} kWh/kWp, the year-to-year spread (σ {cov}%) with the tracker\'s {est}% estimate uncertainty and the same loss uncertainties as the fixed array.',
     'stat.trackerBifacialP90': ' Bifacial P50 / P90: {p50} / {p90} kWh/kWp.',
     'econ.breakEvenUpTo': 'if it costs at most {v} per kWp more',
     'econ.breakEvenNever': 'never: even at no extra cost it is {v} per kWp worse',
@@ -197,7 +198,7 @@ const I18N = {
     'econ.bifacialNote': 'Bifacial: the same rows, capacity and O&M, with the rear side from the Bifacial card. Its P90 has the same uncertainty as the monofacial P90; the rear model\'s own, above all the assumed albedo, is not in it. Enter the extra investment for bifacial modules to see their LCOE, payback and NPV; the break-even needs none.',
     'stat.bifacialP90': ' P50 / P90 with the rear side: {p50} / {p90} kWh/kWp ({first}–{last}), the same years and estimate uncertainty as the monofacial P50 / P90.',
     'stat.capacityBifacial': ' With bifacial modules: {p50} / {p90} MWh a year.',
-    'econ.resultNote': '{years} years, {deg}% degradation a year. P90 is the 10-year P90 every year: the average yield exceeded with 90% confidence, weather and estimate uncertainty included. A cautious case, not a forecast.',
+    'econ.resultNote': '{years} years, {deg}% degradation a year. P90 is the 10-year P90 every year: the average yield exceeded with 90% confidence, with the uncertainty of the weather, the estimate and the losses. A cautious case, not a forecast.',
     'charts.horizon': 'Horizon and Sun Path',
     'charts.horizonSkyline': 'skyline',
     'horizon.btn': '⛰ Compute horizon from terrain',
@@ -378,6 +379,7 @@ const I18N = {
     'stat.p90': 'P50 / P90, kWh/kWp rocznie',
     'stat.p90Years': 'P50 / P90, kWh/kWp rocznie ({first}–{last})',
     'stat.p90Title': 'Ten sam model policzony dla każdego roku {first}–{last}. P50 to przeciętny rok. P90 jest przekraczany w 9 latach na 10, licząc pogodę (σ {cov}%) i {est}% niepewności samego szacunku, zmierzonej względem PVGIS. Sama pogoda: {weather} (empirycznie: {emp}). Średnia z 10 lat: {longTerm}.',
+    'stat.p90Losses': ' Liczona jest też niepewność strat, które obejmuje ustawienie strat systemu (σ, % uzysku): zabrudzenie {soil}% (IEA PVPS T13), dostępność {avail}% (dane floty NREL, elektrownie w USA), tempo degradacji ±{rate}%/rok, {deg}% w ciągu dziesięciu lat. Łącznie σ: {year}% dla 1 roku, {long}% dla 10. Bez nich: {noLossYear} i {noLossLong}. Ograniczenia mocy przez sieć nie są uwzględnione.',
     'stat.tracker': 'Tracker jednoosiowy (oś N–S, backtracking): kWh/kWp rocznie · zysk względem najlepszego układu stałego · moc · MWh rocznie',
     'stat.trackerTitle': 'Rzędy trackerów na poziomej osi północ–południe przy pokryciu terenu {gcr}, {limit}, na płaskim terenie. Przy niskim słońcu rzędy wracają w stronę poziomu, żeby się nie zacieniać (backtracking): {loss}% względem idealnego trackera bez sąsiadów ({ideal} kWh/kWp). Porównanie z układem stałym o optymalnym nachyleniu {tilt}°: {fixed} kWh/kWp. Moc: {area} ha × {share}% użytecznej części × {gcr} × sprawność modułów {eff}% = {kwp} kWp, {haPerMWp} ha na MWp. Względem PVGIS (idealny tracker, siedem miejsc) model myli się o {unc}% (RMS) i zawyża zysk o około 3 punkty, a za dużo promieniowania bezpośredniego przy niskim słońcu zawyża też stratę z backtrackingu: uzysk jest niepewny o kilka procent w obie strony. P50 / P90 i ekonomia trackera są niżej w podpowiedzi i w tabeli ekonomii.',
     'stat.trackerNoLimit': 'bez limitu obrotu',
@@ -432,7 +434,7 @@ const I18N = {
     'econ.trackerBifacialNote': 'Przy wpisanej bifacjalności tracker też ma moduły bifacjalne i jest porównywany z bifacjalnymi rzędami stałymi: dopłata za moduły jest wspólna i znosi się w progu opłacalności; kolumna z ceną wymaga obu dopłat.',
     'stat.trackerBifacial': ' Z modułami bifacjalnymi (bifacjalność {bf}): {yield} kWh/kWp, +{gain}% względem trackera z modułami jednostronnymi. Tył dostaje {rear} kWh/m² rocznie, {ratio}% tego co przód, z modelu współczynników widoku rzędów stałych przy chwilowym kącie obrotu, w granicach 0,1% od pvlib.',
     'stat.trackerBifacialVsFixed': ' Względem bifacjalnych rzędów stałych z karty modułów bifacjalnych: {pct}%.',
-    'stat.trackerP90': ' P50 / P90 ({first}–{last}): {p50} / {p90} kWh/kWp, zmienność między latami (σ {cov}%) z {est}% niepewności szacunku trackera.',
+    'stat.trackerP90': ' P50 / P90 ({first}–{last}): {p50} / {p90} kWh/kWp, zmienność między latami (σ {cov}%) z {est}% niepewności szacunku trackera i tą samą niepewnością strat co układ stały.',
     'stat.trackerBifacialP90': ' Bifacjalne P50 / P90: {p50} / {p90} kWh/kWp.',
     'econ.breakEvenUpTo': 'jeśli kosztuje najwyżej {v} na kWp więcej',
     'econ.breakEvenNever': 'nigdy: nawet bez dopłaty jest o {v} na kWp gorszy',
@@ -465,7 +467,7 @@ const I18N = {
     'econ.bifacialNote': 'Bifacjalne: te same rzędy, moc i O&M, z tylną stroną z karty modułów bifacjalnych. Ich P90 ma tę samą niepewność co P90 modułów jednostronnych; nie ma w nim niepewności samego modelu tyłu, przede wszystkim przyjętego albedo. Wpisz dopłatę za moduły bifacjalne, żeby zobaczyć ich LCOE, zwrot i NPV; próg opłacalności jej nie wymaga.',
     'stat.bifacialP90': ' P50 / P90 z tylną stroną: {p50} / {p90} kWh/kWp ({first}–{last}), te same lata i niepewność szacunku co P50 / P90 modułów jednostronnych.',
     'stat.capacityBifacial': ' Z modułami bifacjalnymi: {p50} / {p90} MWh rocznie.',
-    'econ.resultNote': '{years} lat, degradacja {deg}% rocznie. P90 to 10-letnie P90 co roku: średni uzysk przekraczany z 90% pewnością, z niepewnością pogody i szacunku. Wariant ostrożny, nie prognoza.',
+    'econ.resultNote': '{years} lat, degradacja {deg}% rocznie. P90 to 10-letnie P90 co roku: średni uzysk przekraczany z 90% pewnością, z niepewnością pogody, szacunku i strat. Wariant ostrożny, nie prognoza.',
     'charts.horizon': 'Horyzont i droga słońca',
     'charts.horizonSkyline': 'linia horyzontu',
     'horizon.btn': '⛰ Policz horyzont z terenu',
@@ -1248,13 +1250,21 @@ function computeSiteStats(data) {
     const years = SolarModel.yearlyYields(series.years, centerLat, avgSlope ?? optTilt, avgAz ?? facingAz, yearOptions(arrayOptions));
     const e = SolarModel.exceedance(years.map(y => y.annual));
     // p90 is the weather alone (the chart's line: 9 years in 10 above it); p90Year and
-    // p90LongTerm add the uncertainty of the estimate, for one year and for ten (issue #43).
+    // p90LongTerm add the uncertainty of the estimate, for one year and for ten (issue #43),
+    // and of soiling, availability and degradation (issue #87); budget lists the terms.
+    const one = SolarModel.exceedanceWithEstimate(e, 1), ten = SolarModel.exceedanceWithEstimate(e, 10);
+    const pctOf = (x) => Math.round(x / e.mean * 1000) / 10;
     variability = {
       years: years.map(y => ({ year: y.year, annual: Math.round(y.annual) })),
       p50: Math.round(e.p50), p90: Math.round(e.p90), p90Empirical: Math.round(e.p90Empirical),
-      p90Year: Math.round(SolarModel.exceedanceWithEstimate(e, 1).p90),
-      p90LongTerm: Math.round(SolarModel.exceedanceWithEstimate(e, 10).p90),
+      p90Year: Math.round(one.p90), p90LongTerm: Math.round(ten.p90),
+      p90YearNoLoss: Math.round(one.p90WithoutLosses), p90LongTermNoLoss: Math.round(ten.p90WithoutLosses),
       estimatePct: Math.round(SolarModel.ESTIMATE_UNCERTAINTY * 1000) / 10,
+      budget: {
+        soilingPct: pctOf(ten.sigmaSoiling), availabilityPct: pctOf(ten.sigmaAvailability),
+        degradationRatePct: SolarModel.LOSS_UNCERTAINTY.degradationRate * 100, degradationLongTermPct: pctOf(ten.sigmaDegradation),
+        yearPct: pctOf(one.sigma), longTermPct: pctOf(ten.sigma),
+      },
       covPct: Math.round(e.cov * 1000) / 10, first: years[0].year, last: years.at(-1).year,
     };
     // The tracker rows on the same years (issue #75), monofacial and bifacial, with the
@@ -1904,6 +1914,10 @@ function renderStats(data, stats) {
     ? t('stat.p90Title', {
       first: v.first, last: v.last, cov: v.covPct, est: v.estimatePct, emp: v.p90Empirical.toLocaleString(),
       weather: v.p90.toLocaleString(), longTerm: v.p90LongTerm.toLocaleString(),
+    }) + t('stat.p90Losses', {
+      soil: v.budget.soilingPct, avail: v.budget.availabilityPct, rate: v.budget.degradationRatePct,
+      deg: v.budget.degradationLongTermPct, year: v.budget.yearPct, long: v.budget.longTermPct,
+      noLossYear: v.p90YearNoLoss.toLocaleString(), noLossLong: v.p90LongTermNoLoss.toLocaleString(),
     })
     : '';
 
@@ -2267,8 +2281,11 @@ function buildInitialPrompt(stats) {
         `P50 ${stats.variability.p50} kWh/kWp/yr, year-to-year variation ${stats.variability.covPct}%. ` +
         `P90 from the weather alone ${stats.variability.p90} (normal approximation; empirical 10th percentile ${stats.variability.p90Empirical}). ` +
         `With the ${stats.variability.estimatePct}% uncertainty of the estimate itself (model and satellite data, the RMS error against PVGIS ` +
-        `at seven sites, in quadrature): 1-year P90 ${stats.variability.p90Year}, 10-year P90 ${stats.variability.p90LongTerm}. ` +
-        `Degradation, soiling and availability uncertainty are not included.\n`
+        `at seven sites) and of the losses (soiling σ ${stats.variability.budget.soilingPct}% from IEA PVPS T13-12, availability ` +
+        `${stats.variability.budget.availabilityPct}% from NREL fleet data, degradation rate ±${stats.variability.budget.degradationRatePct}%/yr: ` +
+        `${stats.variability.budget.degradationLongTermPct}% over ten years), all independent and in quadrature: ` +
+        `1-year P90 ${stats.variability.p90Year}, 10-year P90 ${stats.variability.p90LongTerm} ` +
+        `(without the losses' uncertainty ${stats.variability.p90YearNoLoss} and ${stats.variability.p90LongTermNoLoss}). Curtailment is not included.\n`
       : '') +
     (stats.economics ? economicsPromptLine(stats.economics) : '') +
     (stats.tracker

@@ -368,13 +368,15 @@ Backtracking only acts at low sun. At GCR 0.1 it starts with the sun below about
 The average year is not the whole story: lenders size a solar farm's debt on **P90**, the annual yield exceeded in 9 years out of 10. The app fetches NASA POWER's month-by-month values for every year since 2001 (the CERES-based record the climatology also comes from; earlier years use another satellite product and would mix two records), runs the same yield model on each year at the surveyed orientation, and reports:
 
 - **P50** = the mean;
-- **P90** = mean − 1.2816 σ (normal approximation, the usual convention), where σ combines the weather's year-to-year spread with the uncertainty of the estimate itself ([below](#adding-the-uncertainty-of-the-estimate-issue-43)). The card shows the 1-year P90; the tooltip adds the weather-only P90, its empirical 10th percentile as a check, and the 10-year P90; the economics use the 10-year P90;
+- **P90** = mean − 1.2816 σ (normal approximation, the usual convention), where σ combines the weather's year-to-year spread with the uncertainty of the estimate itself ([below](#adding-the-uncertainty-of-the-estimate-issue-43)) and of the losses ([soiling, availability, degradation](#adding-the-uncertainty-of-the-losses-issue-87)). The card shows the 1-year P90; the tooltip adds the weather-only P90, its empirical 10th percentile as a check, and the 10-year P90; the economics use the 10-year P90;
 - a chart of each year's yield with the P50 and the weather-only P90 lines, years below that P90 in red.
 
 | Site | Years | P50 | Year-to-year σ | P90, weather only | Empirical 10th pct. | **P90, 1 year** | P90, 10 years |
 |------|-------|-----|----------------|-------------------|---------------------|-----------------|---------------|
-| Warsaw, 35° S | 2001–2025 | 1043 | 4.4% | 984 (−5.6%) | 979 | **965 (−7.4%)** | 989 (−5.2%) |
-| Lisbon demo, surveyed 11.9° / 175° | 2001–2025 | 1500 | 2.5% | 1451 (−3.3%) | 1450 | **1412 (−5.9%)** | 1425 (−5.0%) |
+| Warsaw, 35° S | 2001–2025 | 1043 | 4.4% | 984 (−5.6%) | 979 | **955 (−8.4%)** | 969 (−7.1%) |
+| Lisbon demo, surveyed 11.9° / 175° | 2001–2025 | 1500 | 2.5% | 1451 (−3.3%) | 1450 | **1394 (−7.1%)** | 1396 (−7.0%) |
+
+<sub>1- and 10-year P90 with the weather and the estimate only, before issue #87: Warsaw 965 / 989, Lisbon demo 1412 / 1425.</sub>
 
 <sub>Weather-only P50 / P90 with constant clearness, before issue #41: Warsaw 1030 / 972, Lisbon demo 1489 / 1440. With the isotropic sky, before issue #35: Warsaw 990 / 936, Lisbon demo 1464 / 1417.</sub>
 
@@ -393,9 +395,44 @@ The spread between years is not the only uncertainty: the yield estimate itself,
 - **Seven sites are a small sample, and Oslo dominates.** Without Oslo, where NASA's irradiance is 2.5% above PVGIS's, the RMS is 2.3%.
 - **It is an extrapolation elsewhere.** Using it at any site on Earth extrapolates from Europe, North Africa, South Africa and Australia, and from a 1 kWp array at the stated orientations.
 
-The two sites in the table show why both numbers matter. In Warsaw the weather varies a lot (σ 4.4%), so the 10-year P90 (989) is above the weather-only P90 (984): averaging ten years removes more uncertainty than the estimate adds. Lisbon's weather is steady (σ 2.5%), so the estimate dominates, and even the 10-year P90 (1425) is well below the weather-only one (1451).
+The two sites in the table show why both numbers matter (with the figures before #87, in the note under it). In Warsaw the weather varies a lot (σ 4.4%), so the 10-year P90 (989) is above the weather-only P90 (984): averaging ten years removes more uncertainty than the estimate adds. Lisbon's weather is steady (σ 2.5%), so the estimate dominates, and even the 10-year P90 (1425) is well below the weather-only one (1451).
 
-Still left out: the uncertainty of degradation, soiling, availability and curtailment, and any correlation between years. Years NASA has not completed yet are left out of the series.
+Years NASA has not completed yet are left out of the series.
+
+#### Adding the uncertainty of the losses (issue #87)
+
+The 3.8% cannot cover how far a real plant's losses stray from the system-loss setting. It was measured against PVGIS with the same 14% loss on both sides. Three such terms now go into σ, each from a published source, each as a share of the yield:
+
+| Term | σ | Source | 1-year P90 | 10-year P90 |
+|---|---|---|---|---|
+| Soiling | 2.0% | IEA PVPS T13-12:2018, Table 9: the uncertainty of the annual soiling loss in Fraunhofer ISE's yield predictions, normal, 2.0% outside Germany at any tilt (0.5–1.0% in Germany) | ✓ | ✓ |
+| Availability | 2.3% | NREL PV Fleet data (C. Deline, DNV availability webinar, 2024, preliminary): across 1128 US systems after a start-up of about 6 months, mean availability 97.9% and P90 system availability 0.95. σ = (1 − 0.95 / 0.979) / 1.2816 | ✓ | ✓ |
+| Degradation rate | 0.5 %/yr → 2.25% | IEA PVPS T13-12:2018, Table 15: σ of the "system behavior" change rate in its worked example. An error δ in the rate costs about δ (t − 1) in year t, so δ (N − 1) / 2 on average over N years | – | ✓ |
+
+- **How they combine.** All terms are taken as independent and normal and add in quadrature with the weather and the estimate. IEA T13-12 (§4.2.4) calls this the usual simplification.
+- **No averaging out.** Unlike the weather, soiling and availability belong to the site and its operation, so they do not shrink over ten years, and the degradation term grows.
+- **Why availability fits a 14% loss.** The PVWatts default losses of 14.1% hold 3% for availability (NREL TP-5K00-78720, Table 1), about NREL's measured mean. The P50 stays where it was; only the spread is added.
+
+At the seven validation sites (rows at ¾ latitude, 2001–2025), the 10-year P90 falls by 1.5 to 2.5 points of the P50, which a test checks:
+
+| Site | P50 | 1-year P90, before → now | 10-year P90, before → now | 10-year σ |
+|---|---:|---:|---:|---:|
+| Warsaw, 35° | 1043 | 965 → 955 | 989 → 969 | 5.5% |
+| Lisbon, 29° | 1589 | 1490 → 1472 | 1510 → 1478 | 5.5% |
+| Cairo, 23° | 1760 | 1671 → 1647 | 1674 → 1639 | 5.4% |
+| Oslo, 45° | 1034 | 965 → 954 | 981 → 961 | 5.5% |
+| Madrid, 30° | 1590 | 1487 → 1470 | 1510 → 1479 | 5.5% |
+| Sydney, 25° N | 1501 | 1403 → 1387 | 1425 → 1395 | 5.5% |
+| Johannesburg, 20° N | 1767 | 1658 → 1638 | 1679 → 1644 | 5.5% |
+
+(kWh/kWp a year; Warsaw at 35° as in the table above.) The steadier the weather, the more the losses dominate: Cairo's year-to-year σ is 1.2%, so its 10-year P90 falls by 2 points. Over ten years the σ is about 5.5% everywhere.
+
+The P90 tooltip lists the terms in % and gives the P90 without them. The fixed, tracker and bifacial P90, the economics (which use the 10-year P90), the GeoJSON and the AI prompt all carry them. The tracker keeps its own estimate uncertainty (5.6%) and gets the same loss terms. The P90 figures in the sections on the tracker (#75), bifacial modules (#69) and snow (#77) were written before this change.
+
+**Limits.**
+- **The sources are not this site.** The 2.0% soiling term is one institute's practice. NREL's availability figure comes from US commercial and utility plants and is preliminary. The degradation σ is the input of IEA's worked example, not a fleet statistic.
+- **Shapes are simplified.** Availability's long tail of poor plants is cut to a normal, so a really bad plant is less likely here than in the data. Soiling is the same 2.0% at a dusty desert site as in a rainy one.
+- **Curtailment is still out.** It depends on the grid and the contract, and there is no general figure to use. Any correlation between years is still out too.
 
 ## Economics (per kWp, your prices)
 
@@ -407,7 +444,7 @@ With yield *Y* (kWh/kWp in year 1), degradation *d*, O&M cost *M* per year, pric
 - **LCOE** = (*C* + Σ *M* / (1+*r*)<sup>*t*</sup>) / Σ *E<sub>t</sub>* / (1+*r*)<sup>*t*</sup>: selling at the LCOE gives NPV = 0, which the tests check
 - **NPV** at *r*, **IRR** (the rate where NPV = 0, by bisection; negative for a project that never earns its investment back), **payback** (years until the cumulative cash turns positive, interpolated within the year)
 
-Each is shown for the **P50** and the **10-year P90** yield (see above): the average yield exceeded with 90% confidence, weather and estimate uncertainty included, applied to every year. It is a cautious case rather than a forecast.
+Each is shown for the **P50** and the **10-year P90** yield (see above): the average yield exceeded with 90% confidence, with the uncertainty of the weather, the estimate and the losses, applied to every year. It is a cautious case rather than a forecast.
 
 Defaults only where a typical value is defensible: degradation **0.5 % a year** (the median of field measurements in Jordan & Kurtz, "Photovoltaic Degradation Rates — an Analytical Review", NREL 2013) and a **25-year** lifetime (the usual module performance warranty). O&M defaults to 0. Investment, energy value and discount rate have no default.
 
