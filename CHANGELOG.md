@@ -94,6 +94,11 @@ All notable changes to this project are documented here. The format follows
   - It gives the lowest LCOE and the highest site NPV at that tilt, next to the array's tilt: a second curve
     on both charts, a chart of the best tilt and two more rows in the table.
   - In the Warsaw illustration, filling the parcel pays best at GCR 0.675 and 13°, 27% more than at 39° (#85).
+- **The losses' uncertainty in the P90.**
+  - σ now adds soiling (2.0%, IEA PVPS T13-12 Table 9) and availability (2.3%, fitted to NREL's fleet
+    mean 97.9% and P90 0.95). The 10-year P90 also adds the degradation rate (±0.5 %/yr, IEA Table 15).
+  - The P90 tooltip lists the terms and the P90 without them. The tracker, bifacial and economics P90 carry them too.
+  - At the seven validation sites the 10-year P90 falls by 1.5–2.5 points of the P50 (Warsaw 989 → 969) (#87).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:
