@@ -383,8 +383,9 @@
   //    the rear the row behind does not shade: 1 − cos θ_g / (GCR·cos s·cos θ) is shaded,
   //    as for the front.
   // No glass reflection loss on the rear (pvlib's default too).
-  function rearAtMoment(phi, d, m, beta, gamma, gcr, B, iso, albedo, grade = 0) {
-    const v = rowViews(beta / DEG, gcr, grade), lit = groundLight(phi, d, m, beta, gamma, gcr, grade, B, iso, v);
+  // views: rowViews(β, gcr, grade), passed in when it is the same for every moment.
+  function rearAtMoment(phi, d, m, beta, gamma, gcr, B, iso, albedo, grade = 0, views = null) {
+    const v = views ?? rowViews(beta / DEG, gcr, grade), lit = groundLight(phi, d, m, beta, gamma, gcr, grade, B, iso, v);
     const cosRear = -lit.cosT;
     const beam = cosRear > 0 && B > 0 ? B / m.cosZ * cosRear * (1 - rowShadedFraction(lit.cosG, cosRear, gcr * v.cosS)) : 0;
     return { sky: iso * v.rear.sky, ground: albedo * (lit.E * v.rear.ground + (B + iso) * v.rear.far), beam };
@@ -409,8 +410,9 @@
   function rearDayIrradiation(lat, tilt, compassAz, n, day, { gcr, grade = 0 }, albedo, skyA = 0, horizon = null) {
     const phi = lat * DEG, beta = tilt * DEG, gamma = (compassAz - 180) * DEG, d = declination(n) * DEG;
     let sky = 0, ground = 0, beam = 0;
+    const views = rowViews(tilt, gcr, grade);
     for (const { m, B, iso } of lightMoments(phi, d, day, skyA, horizon)) {
-      const r = rearAtMoment(phi, d, m, beta, gamma, gcr, B, iso, albedo, grade);
+      const r = rearAtMoment(phi, d, m, beta, gamma, gcr, B, iso, albedo, grade, views);
       sky += r.sky; ground += r.ground; beam += r.beam;
     }
     return { total: sky + ground + beam, sky, ground, beam };
@@ -437,8 +439,8 @@
   // cosZ is the cosine of the sun's incidence on the ground (cos θ_g on a slope), and gcr the
   // coverage along the ground (GCR·cos s).
   const rowShadedFraction = (cosZ, cosT, gcr) => (cosT > 0 ? Math.min(1, Math.max(0, 1 - cosZ / (gcr * cosT))) : 0);
-  function frontAtMoment(phi, d, m, beta, gamma, gcr, B, iso, albedo, b0 = 0, blocks = null, grade = 0) {
-    const v = rowViews(beta / DEG, gcr, grade), lit = groundLight(phi, d, m, beta, gamma, gcr, grade, B, iso, v);
+  function frontAtMoment(phi, d, m, beta, gamma, gcr, B, iso, albedo, b0 = 0, blocks = null, grade = 0, views = null) {
+    const v = views ?? rowViews(beta / DEG, gcr, grade), lit = groundLight(phi, d, m, beta, gamma, gcr, grade, B, iso, v);
     const cosT = lit.cosT;
     const f = rowShadedFraction(lit.cosG, cosT, gcr * v.cosS);
     const open = cosT > 0 && B > 0 ? B / m.cosZ * cosT * (b0 > 0 ? incidenceModifier(cosT, b0) : 1) : 0;
@@ -460,8 +462,9 @@
     const phi = lat * DEG, beta = tilt * DEG, gamma = (compassAz - 180) * DEG, d = declination(n) * DEG;
     // shaded: the shaded fractions of the lit moments, summed (for the tests).
     const t = { sky: 0, ground: 0, beam: 0, beamElectrical: 0, beamOpen: 0, skyOpen: 0, groundOpen: 0, shaded: 0 };
+    const g = validGcr(gcr), views = rowViews(tilt, g, grade);
     for (const { m, B, iso } of lightMoments(phi, d, day, skyA, horizon)) {
-      const r = frontAtMoment(phi, d, m, beta, gamma, validGcr(gcr), B, iso, albedo, b0, blocks, grade);
+      const r = frontAtMoment(phi, d, m, beta, gamma, g, B, iso, albedo, b0, blocks, grade, views);
       for (const k of Object.keys(t)) t[k] += r[k];
     }
     return t;
@@ -704,6 +707,38 @@
     return curve;
   }
 
+  // The whole-degree tilt in [lo, hi] with the highest annual yield (issue #85), for rows
+  // among neighbours where a full tiltCurve would cost too many runs. A hill climb from
+  // `start` in steps of 4°, then 1°, then a look `window` degrees either side; each yield is
+  // computed once. With bypass-diode blocks the curve has ripples of a few hundredths of a
+  // percent (the block count steps with the shaded fraction), which can stop a climb a
+  // degree or two short; the look past them recovers the scan's maximum (tested against
+  // tiltCurve). Returns { tilt, yield, runs }.
+  function bestTilt(climatology, lat, compassAz, options = {}, { lo = 0, hi = 75, start, window = 3 } = {}) {
+    if (!(Number.isInteger(lo) && Number.isInteger(hi) && lo <= hi)) throw new Error('the tilt bounds must be whole degrees, lo ≤ hi');
+    const memo = new Map();
+    const y = (t) => {
+      if (!memo.has(t)) memo.set(t, monthlyYield(climatology, lat, t, compassAz, options).annual);
+      return memo.get(t);
+    };
+    let t = Math.min(hi, Math.max(lo, Math.round(start ?? (lo + hi) / 2)));
+    for (const step of [4, 1]) {
+      for (;;) {
+        const up = t + step <= hi ? y(t + step) : -Infinity, down = t - step >= lo ? y(t - step) : -Infinity;
+        if (up > y(t) && up >= down) t += step;
+        else if (down > y(t)) t -= step;
+        else break;
+      }
+    }
+    for (let moved = true; moved;) {
+      moved = false;
+      for (let u = Math.max(lo, t - window); u <= Math.min(hi, t + window); u++) {
+        if (y(u) > y(t)) { t = u; moved = true; }
+      }
+    }
+    return { tilt: t, yield: y(t), runs: memo.size };
+  }
+
   // Parse the NASA POWER climatology JSON into the monthly arrays above.
   function parsePowerClimatology(json) {
     const p = json?.properties?.parameter;
@@ -930,7 +965,7 @@
   }
 
   const api = {
-    beamTiltFactor, monthlyYield, tiltCurve, parsePowerClimatology, powerClimatologyUrl,
+    beamTiltFactor, monthlyYield, tiltCurve, bestTilt, parsePowerClimatology, powerClimatologyUrl,
     powerMonthlyUrl, parsePowerMonthly, climatologyFromSeries, yearlyYields, exceedance,
     exceedanceWithEstimate, ESTIMATE_UNCERTAINTY, TRACKER_ESTIMATE_UNCERTAINTY, FIRST_SERIES_YEAR, horizonAt, sunPath,
     systemLossFraction, SYSTEM_LOSS_MAX_PCT, climatologyIsFresh, CLIMATOLOGY_MAX_AGE_DAYS, DEFAULTS,

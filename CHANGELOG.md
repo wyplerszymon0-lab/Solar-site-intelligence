@@ -89,6 +89,11 @@ All notable changes to this project are documented here. The format follows
   - The view factors are checked against ray casting to 10⁻⁷.
   - Shaded as if flat, rows on a +5% slope lost up to twice as much as they do. Rows spaced for their slope
     lose about as much as on flat ground (#83).
+- **Row density with the tilt free.**
+  - At each GCR the density sweep also finds the tilt with the highest yield, by a warm-started hill climb.
+  - It gives the lowest LCOE and the highest site NPV at that tilt, next to the array's tilt: a second curve
+    on both charts, a chart of the best tilt and two more rows in the table.
+  - In the Warsaw illustration, filling the parcel pays best at GCR 0.675 and 13°, 27% more than at 39° (#85).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:

@@ -179,10 +179,19 @@ const I18N = {
     'econ.densityRule': 'Winter-noon rule',
     'econ.densityLowestLcoe': 'Lowest LCOE',
     'econ.densityHighestNpv': 'Highest NPV',
-    'econ.densityCols': 'GCR|kWh/kWp|MWp|MWh/yr|LCOE|NPV, site',
+    'econ.densityCols': 'GCR|Tilt|kWh/kWp|MWp|MWh/yr|LCOE|NPV, site',
+    'econ.densityFree': ' With the tilt free, at each spacing the tilt with the highest yield: lowest LCOE at GCR {lcoeGcr} and {lcoeTilt}° ({lcoe}/kWh); highest NPV at GCR {npvGcr} and {npvTilt}° ({npv}).',
+    'econ.densityEdge': ' The highest NPV is at the densest spacing swept (GCR {gcr}), so denser rows might pay more still.',
+    'econ.densityFreeLcoe': 'Lowest LCOE, tilt free',
+    'econ.densityFreeNpv': 'Highest NPV, tilt free',
+    'econ.densityFreeNote': 'With the tilt free, low tilts gather more dirt and shed less rain, which the fixed system loss does not count; snow, when on, is included.',
     'charts.densityLcoe': 'LCOE with the land lease against GCR',
     'charts.densityNpv': 'NPV of the parcel against GCR',
+    'charts.densityTilt': 'Best tilt against GCR',
+    'charts.densityArrayTilt': 'Array\'s tilt ({tilt}°)',
+    'charts.densityBestTilt': 'Best tilt for each GCR',
     'aria.density': '{title}: from GCR {from} to {to}; best at GCR {best}; winter-noon rule at {rule}.',
+    'aria.densityTilt': '{title}: the best tilt falls from {first}° at GCR {from} to {last}° at GCR {to}; the array\'s tilt is {tilt}°.',
     'econ.bifacialCol': 'Bifacial {p}',
     'econ.bifacialBreakEven': 'Bifacial modules pay off against monofacial ones (same NPV)',
     'econ.bifacialNote': 'Bifacial: the same rows, capacity and O&M, with the rear side from the Bifacial card. Its P90 has the same uncertainty as the monofacial P90; the rear model\'s own, above all the assumed albedo, is not in it. Enter the extra investment for bifacial modules to see their LCOE, payback and NPV; the break-even needs none.',
@@ -438,10 +447,19 @@ const I18N = {
     'econ.densityRule': 'Zasada zimowego południa',
     'econ.densityLowestLcoe': 'Najniższe LCOE',
     'econ.densityHighestNpv': 'Najwyższe NPV',
-    'econ.densityCols': 'GCR|kWh/kWp|MWp|MWh/rok|LCOE|NPV, teren',
+    'econ.densityCols': 'GCR|Nachylenie|kWh/kWp|MWp|MWh/rok|LCOE|NPV, teren',
+    'econ.densityFree': ' Przy dowolnym nachyleniu, dla każdego rozstawu nachylenie z najwyższym uzyskiem: najniższe LCOE przy GCR {lcoeGcr} i {lcoeTilt}° ({lcoe}/kWh); najwyższe NPV przy GCR {npvGcr} i {npvTilt}° ({npv}).',
+    'econ.densityEdge': ' Najwyższe NPV wypada przy najgęstszym sprawdzonym rozstawie (GCR {gcr}), więc jeszcze gęstsze rzędy mogą się opłacać bardziej.',
+    'econ.densityFreeLcoe': 'Najniższe LCOE, dowolne nachylenie',
+    'econ.densityFreeNpv': 'Najwyższe NPV, dowolne nachylenie',
+    'econ.densityFreeNote': 'Przy dowolnym nachyleniu niskie kąty zbierają więcej brudu i słabiej spłukuje je deszcz, czego stałe straty systemu nie uwzględniają; śnieg, gdy jest włączony, jest uwzględniony.',
     'charts.densityLcoe': 'LCOE z dzierżawą ziemi względem GCR',
     'charts.densityNpv': 'NPV działki względem GCR',
+    'charts.densityTilt': 'Najlepsze nachylenie względem GCR',
+    'charts.densityArrayTilt': 'Nachylenie układu ({tilt}°)',
+    'charts.densityBestTilt': 'Najlepsze nachylenie dla każdego GCR',
     'aria.density': '{title}: od GCR {from} do {to}; najlepiej przy GCR {best}; zasada zimowego południa przy {rule}.',
+    'aria.densityTilt': '{title}: najlepsze nachylenie spada z {first}° przy GCR {from} do {last}° przy GCR {to}; nachylenie układu to {tilt}°.',
     'econ.bifacialCol': 'Bifacjalne {p}',
     'econ.bifacialBreakEven': 'Moduły bifacjalne opłacają się względem jednostronnych (to samo NPV)',
     'econ.bifacialNote': 'Bifacjalne: te same rzędy, moc i O&M, z tylną stroną z karty modułów bifacjalnych. Ich P90 ma tę samą niepewność co P90 modułów jednostronnych; nie ma w nim niepewności samego modelu tyłu, przede wszystkim przyjętego albedo. Wpisz dopłatę za moduły bifacjalne, żeby zobaczyć ich LCOE, zwrot i NPV; próg opłacalności jej nie wymaga.',
@@ -897,7 +915,9 @@ function economicsFor(stats) {
     bifacial,
     density: stats.density
       ? { ...SolarEconomics.densityEconomics(stats.density.points, inputs, { landPerHa: inputs.landPerHa, areaHa: stats.area / 10000 }),
-        ruleGcr: stats.density.ruleGcr }
+        ruleGcr: stats.density.ruleGcr, tilt: stats.density.tilt,
+        // The same spacings with the best tilt at each (issue #85).
+        free: SolarEconomics.densityEconomics(stats.density.free, inputs, { landPerHa: inputs.landPerHa, areaHa: stats.area / 10000 }) }
       : null,
   };
 }
@@ -1320,6 +1340,17 @@ function computeSiteStats(data) {
         return { gcr: g, yieldKwh: y * scale, kWp: c.kWp, haPerKwp: c.haPerMWp / 1000 };
       }),
     };
+    // With the tilt free (issue #85): at each GCR the tilt with the highest yield. At a given GCR
+    // the modules per hectare do not depend on the tilt, so that tilt is also the best for the
+    // LCOE and the NPV there. Each search starts from the previous GCR's tilt; on a slope the
+    // rows stay steeper than the ground (#83).
+    const lo = Math.ceil(Math.atan(Math.max(rowGrade, 0)) * 180 / Math.PI);
+    let start = optTilt;
+    density.free = density.points.map(p => {
+      const b = SolarModel.bestTilt(clim, centerLat, avgAz ?? facingAz, { ...arrayOptions, rowGcr: p.gcr, rowGrade }, { lo, hi: 75, start });
+      start = b.tilt;
+      return { ...p, tilt: b.tilt, yieldKwh: b.yield * scale };
+    });
   }
 
   if (tracker && area > 0) {
@@ -2034,47 +2065,90 @@ function renderEconomics(econ, capacity = null, trackerCapacity = null) {
 // site NPV against GCR as two small charts (two measures, two scales: never one dual axis).
 function densityBlock(d, inputs, money, lcoeDigits, locale) {
   const rule = d.rows.find(r => r.gcr === d.ruleGcr), lo = d.lowestLcoe, hi = d.highestNpv;
+  const f = d.free, flo = f.lowestLcoe, fhi = f.highestNpv;
   const g = (x) => x.toFixed(2);
   const cols = t('econ.densityCols').split('|');
-  const line = (label, r) => `<tr><td>${label}</td><td>${g(r.gcr)}</td><td>${Math.round(r.yieldKwh).toLocaleString(locale)}</td>` +
+  const line = (label, r, tilt) => `<tr><td>${label}</td><td>${g(r.gcr)}</td><td>${Math.round(tilt)}°</td><td>${Math.round(r.yieldKwh).toLocaleString(locale)}</td>` +
     `<td>${(r.kWp / 1000).toFixed(2)}</td><td>${Math.round(r.mwh).toLocaleString(locale)}</td>` +
     `<td>${money(r.lcoe, lcoeDigits)}</td><td>${money(r.siteNpv)}</td></tr>`;
+  const densest = d.rows.at(-1).gcr;
+  const edge = [hi, fhi].some(r => r.gcr === densest) ? t('econ.densityEdge', { gcr: g(densest) }) : '';
+  // Two series on each chart: the array's tilt and the best tilt for each spacing (issue #85).
+  const arrayName = t('charts.densityArrayTilt', { tilt: Math.round(d.tilt) }), bestName = t('charts.densityBestTilt');
+  const series = [{ rows: d.rows, name: arrayName, color: '#e8eaeb' }, { rows: f.rows, name: bestName, color: '#4fc3f7', dash: '4 2' }];
+  const legend = `<div class="density-legend">` + series.map(s =>
+    `<span><svg width="18" height="6" aria-hidden="true"><line x1="0" y1="3" x2="18" y2="3" stroke="${s.color}" stroke-width="2"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''}/></svg>${s.name}</span>`).join('') + `</div>`;
   return `<h4 class="econ-subhead">${t('econ.densityHead')}</h4>` +
     `<div class="key-note">${t('econ.densitySummary', {
       lcoeGcr: g(lo.gcr), lcoe: money(lo.lcoe, lcoeDigits), npvGcr: g(hi.gcr), npv: money(hi.siteNpv),
       rule: g(rule.gcr), ruleLcoe: money(rule.lcoe, lcoeDigits), ruleNpv: money(rule.siteNpv),
-    })}${inputs.landPerHa > 0 ? '' : t('econ.densityNoLand')}</div>` +
+    })}${t('econ.densityFree', {
+      lcoeGcr: g(flo.gcr), lcoeTilt: flo.tilt, lcoe: money(flo.lcoe, lcoeDigits), npvGcr: g(fhi.gcr), npvTilt: fhi.tilt, npv: money(fhi.siteNpv),
+    })}${edge}${inputs.landPerHa > 0 ? '' : t('econ.densityNoLand')}</div>` +
+    legend +
     `<div class="density-charts">` +
-    chartDensity(d.rows, 'lcoe', d.ruleGcr, lo, (v) => money(v, lcoeDigits) + '/kWh', t('charts.densityLcoe')) +
-    chartDensity(d.rows, 'siteNpv', d.ruleGcr, hi, (v) => money(v), t('charts.densityNpv')) + `</div>` +
+    chartDensity(series, 'lcoe', d.ruleGcr, (r) => r.lowestLcoe, f, d, (v) => money(v, lcoeDigits) + '/kWh', t('charts.densityLcoe')) +
+    chartDensity(series, 'siteNpv', d.ruleGcr, (r) => r.highestNpv, f, d, (v) => money(v), t('charts.densityNpv')) +
+    chartDensityTilt(f.rows, d.tilt, t('charts.densityTilt')) + `</div>` +
     `<table class="data-table"><thead><tr><th></th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>` +
-    line(t('econ.densityRule'), rule) + line(t('econ.densityLowestLcoe'), lo) + line(t('econ.densityHighestNpv'), hi) +
-    `</tbody></table><div class="key-note">${t('econ.densityNote')}</div>`;
+    line(t('econ.densityRule'), rule, d.tilt) + line(t('econ.densityLowestLcoe'), lo, d.tilt) + line(t('econ.densityHighestNpv'), hi, d.tilt) +
+    line(t('econ.densityFreeLcoe'), flo, flo.tilt) + line(t('econ.densityFreeNpv'), fhi, fhi.tilt) +
+    `</tbody></table><div class="key-note">${t('econ.densityNote')} ${t('econ.densityFreeNote')}</div>`;
 }
 
-// One measure against GCR, in the tilt chart's style: the curve, the rule's spacing dashed,
-// the optimum as a dot with its label; each point carries a native tooltip.
-function chartDensity(rows, key, ruleGcr, best, fmt, title) {
-  const w = 260, h = 84, padL = 6, padR = 6, padT = 14, padB = 16;
-  const vals = rows.map(r => r[key]);
-  const max = Math.max(...vals), min = Math.min(...vals), range = (max - min) || 1;
+const densityAxis = (rows, w, h, padL, padR, padT, padB) => {
   const g0 = rows[0].gcr, g1 = rows.at(-1).gcr;
   const x = (gcr) => padL + (gcr - g0) / (g1 - g0) * (w - padL - padR);
-  const y = (v) => padT + (1 - (v - min) / range) * (h - padT - padB);
-  const pts = rows.map(r => `${x(r.gcr).toFixed(1)},${y(r[key]).toFixed(1)}`).join(' ');
   const ticks = [0.2, 0.4, 0.6, 0.8].filter(v => v >= g0 && v <= g1).map(v =>
     `<text x="${x(v).toFixed(1)}" y="${h - 3}" font-size="7" fill="#838c90" text-anchor="middle">${v.toFixed(1)}</text>`).join('');
+  return { g0, g1, x, ticks };
+};
+
+// One measure against GCR, in the tilt chart's style: a curve per series (the array's tilt,
+// the best tilt for each GCR), the rule's spacing dashed, each series' optimum as a dot and
+// the overall optimum (the tilt-free one) labelled; each point carries a native tooltip.
+function chartDensity(series, key, ruleGcr, pick, free, fixed, fmt, title) {
+  const w = 260, h = 84, padL = 6, padR = 6, padT = 14, padB = 16;
+  const vals = series.flatMap(s => s.rows.map(r => r[key]));
+  const max = Math.max(...vals), min = Math.min(...vals), range = (max - min) || 1;
+  const { g0, g1, x, ticks } = densityAxis(series[0].rows, w, h, padL, padR, padT, padB);
+  const y = (v) => padT + (1 - (v - min) / range) * (h - padT - padB);
+  const curves = series.map(s => `<polyline points="${s.rows.map(r => `${x(r.gcr).toFixed(1)},${y(r[key]).toFixed(1)}`).join(' ')}" ` +
+    `fill="none" stroke="${s.color}" stroke-width="1.5"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''}/>`).join('');
+  const best = pick(free), bestFixed = pick(fixed);
   const rx = x(ruleGcr).toFixed(1), bx = x(best.gcr), by = y(best[key]);
   const anchor = bx > w - 70 ? 'end' : bx < 70 ? 'start' : 'middle';
-  const hits = rows.map(r => `<circle cx="${x(r.gcr).toFixed(1)}" cy="${y(r[key]).toFixed(1)}" r="5" fill="transparent">` +
-    `<title>GCR ${r.gcr.toFixed(2)}: ${fmt(r[key])}</title></circle>`).join('');
+  const hits = series.flatMap(s => s.rows.map(r => `<circle cx="${x(r.gcr).toFixed(1)}" cy="${y(r[key]).toFixed(1)}" r="5" fill="transparent">` +
+    `<title>${s.name}: GCR ${r.gcr.toFixed(2)}${r.tilt != null ? `, ${r.tilt}°` : ''}: ${fmt(r[key])}</title></circle>`)).join('');
   const label = t('aria.density', { title, from: g0.toFixed(2), to: g1.toFixed(2), best: best.gcr.toFixed(2), rule: ruleGcr.toFixed(2) });
   return `<div class="density-chart"><div class="stat-label">${title}</div>` +
     `<svg class="site-chart-svg" viewBox="0 0 ${w} ${h}"${imgRole(label)}>` +
     `<line x1="${rx}" y1="${padT}" x2="${rx}" y2="${h - padB}" stroke="#f0c040" stroke-width="1" stroke-dasharray="2 2"/>` +
-    `<polyline points="${pts}" fill="none" stroke="#e8eaeb" stroke-width="1.5"/>` +
+    curves +
+    `<circle cx="${x(bestFixed.gcr).toFixed(1)}" cy="${y(bestFixed[key]).toFixed(1)}" r="2.5" fill="#3ddc84"/>` +
     `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="2.5" fill="#3ddc84"/>` +
-    `<text x="${bx.toFixed(1)}" y="${Math.max(8, by - 5).toFixed(1)}" font-size="7" fill="#3ddc84" text-anchor="${anchor}">GCR ${best.gcr.toFixed(2)} · ${fmt(best[key])}</text>` +
+    `<text x="${bx.toFixed(1)}" y="${Math.max(8, by - 5).toFixed(1)}" font-size="7" fill="#3ddc84" text-anchor="${anchor}">GCR ${best.gcr.toFixed(2)} · ${best.tilt}° · ${fmt(best[key])}</text>` +
+    hits + ticks + `</svg></div>`;
+}
+
+// The best tilt against GCR (issue #85), with the array's tilt as a dashed level.
+function chartDensityTilt(rows, arrayTilt, title) {
+  const w = 260, h = 84, padL = 6, padR = 18, padT = 10, padB = 16;
+  const tilts = rows.map(r => r.tilt), max = Math.max(...tilts, arrayTilt), min = Math.min(...tilts, arrayTilt), range = (max - min) || 1;
+  const { g0, g1, x, ticks } = densityAxis(rows, w, h, padL, padR, padT, padB);
+  const y = (v) => padT + (1 - (v - min) / range) * (h - padT - padB);
+  const pts = rows.map(r => `${x(r.gcr).toFixed(1)},${y(r.tilt).toFixed(1)}`).join(' ');
+  const ay = y(arrayTilt).toFixed(1);
+  const hits = rows.map(r => `<circle cx="${x(r.gcr).toFixed(1)}" cy="${y(r.tilt).toFixed(1)}" r="5" fill="transparent">` +
+    `<title>GCR ${r.gcr.toFixed(2)}: ${r.tilt}°</title></circle>`).join('');
+  const label = t('aria.densityTilt', { title, first: rows[0].tilt, from: g0.toFixed(2), last: rows.at(-1).tilt, to: g1.toFixed(2), tilt: Math.round(arrayTilt) });
+  return `<div class="density-chart"><div class="stat-label">${title}</div>` +
+    `<svg class="site-chart-svg" viewBox="0 0 ${w} ${h}"${imgRole(label)}>` +
+    `<line x1="${padL}" y1="${ay}" x2="${w - padR}" y2="${ay}" stroke="#e8eaeb" stroke-width="1" stroke-dasharray="2 2"/>` +
+    `<text x="${w - 2}" y="${(+ay + 2).toFixed(1)}" font-size="7" fill="#838c90" text-anchor="end">${Math.round(arrayTilt)}°</text>` +
+    `<polyline points="${pts}" fill="none" stroke="#4fc3f7" stroke-width="1.5" stroke-dasharray="4 2"/>` +
+    `<text x="${x(g0).toFixed(1)}" y="${Math.max(8, y(rows[0].tilt) - 4).toFixed(1)}" font-size="7" fill="#838c90">${rows[0].tilt}°</text>` +
+    `<text x="${x(g1).toFixed(1)}" y="${Math.min(h - padB - 2, y(rows.at(-1).tilt) + 9).toFixed(1)}" font-size="7" fill="#838c90" text-anchor="end">${rows.at(-1).tilt}°</text>` +
     hits + ticks + `</svg></div>`;
 }
 
@@ -2294,8 +2368,11 @@ function economicsPromptLine(econ) {
       ? (() => {
         const d = econ.density, rule = d.rows.find(r => r.gcr === d.ruleGcr);
         const p = (r) => `GCR ${r.gcr.toFixed(2)} (${Math.round(r.yieldKwh)} kWh/kWp, ${(r.kWp / 1000).toFixed(2)} MWp, LCOE ${r.lcoe.toFixed(4)} ${cur}/kWh, site NPV ${Math.round(r.siteNpv)} ${cur})`;
-        return `ROW DENSITY (the capacity card's fixed rows at GCR ${d.rows[0].gcr}–${d.rows.at(-1).gcr}, same tilt and parcel, shading between rows included; ` +
+        const pf = (r) => p(r).replace(/^GCR (\S+) /, `GCR $1 at ${r.tilt}° `);
+        return `ROW DENSITY (the capacity card's fixed rows at GCR ${d.rows[0].gcr}–${d.rows.at(-1).gcr}, same tilt (${Math.round(d.tilt)}°) and parcel, shading between rows included; ` +
           `land lease ${i.landPerHa} ${cur}/ha/yr, user setting): winter-noon rule ${p(rule)}; lowest LCOE ${p(d.lowestLcoe)}; highest site NPV ${p(d.highestNpv)}. ` +
+          `With the tilt free (the tilt with the highest yield at each GCR): lowest LCOE ${pf(d.free.lowestLcoe)}; highest site NPV ${pf(d.free.highestNpv)}; ` +
+          `low tilts' extra soiling is not modelled. ` +
           `Costs that scale with rows or hectares (cabling, racking) and any grid limit are left out.\n`;
       })()
       : '');

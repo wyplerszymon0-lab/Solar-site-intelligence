@@ -480,8 +480,41 @@ Two small charts show LCOE and site NPV against GCR, with the rule's spacing das
 **Limits:**
 - **Costs that scale with the layout.** Cabling, racking and roads scale partly with the number of rows and with hectares, not only with kWp. They are left out, which favours dense rows.
 - **Grid connection.** A grid connection limit (an AC cap) would favour sparser rows. The capacity is DC.
-- **What is held fixed.** The tilt stays fixed, although denser rows favour lower tilts. The P90 and bifacial rows are not swept.
+- **What is held fixed.** The P90 and bifacial rows are not swept. The tilt is swept below ([#85](#with-the-tilt-free-issue-85)).
 - **Fixed rows only.** Tracker rows have their own GCR setting.
+
+#### With the tilt free (issue #85)
+
+Denser rows shade each other more, so they favour a lower tilt. The sweep now also takes, at each GCR, the tilt with the highest yield. At a given GCR the modules per hectare do not depend on the tilt, so this tilt is also the best for both the LCOE and the NPV there.
+
+**The search** (`bestTilt` in [`solar-model.js`](solar-model.js)) climbs over whole degrees:
+- It starts from the previous GCR's tilt, moves in steps of 4°, then 1°, then looks 3° either side.
+- It costs about 8–9 yield runs per GCR, about 235 for the sweep and roughly a second in the browser.
+- With diode blocks, the yield curve near its peak ripples by a few hundredths of a percent, because the block count steps with the shaded share. The curve is also flat there, so the best tilt is fixed only to within a few degrees, and the plotted tilt can step up by a few degrees. Against a full 1° scan at seven sites and 27 spacings, the search finds the scan's maximum in 188 of 189 cases. In the other one it falls 0.03% short.
+- On a slope ([#83](#shading-between-the-rows-on-sloping-ground-issue-83)) the tilt stays steeper than the ground.
+
+The LCOE and NPV charts get a second curve, the best tilt, with a legend, and a third chart gives that tilt against GCR. The table adds the two tilt-free optima with their tilt.
+
+**The same illustration** (prices as above; rows with 2 blocks):
+
+| | Warsaw, array at 39° | Warsaw, tilt free | Lisbon, array at 29° | Lisbon, tilt free |
+|---|---:|---:|---:|---:|
+| Best tilt at GCR 0.15 / 0.425 / 0.725 | | 37° / 25° / 10° | | 32° / 28° / 11° |
+| Lowest LCOE, no land cost | 0.15 | 0.15 at 37° | 0.15 | 0.15 at 32° |
+| Lowest LCOE, lease 1500/ha | 0.275 (0.0622) | 0.31 at 32° (0.0619) | 0.40 (0.0396) | 0.425 at 28° (0.0396) |
+| Lowest LCOE, lease 5000/ha | 0.375 (0.0692) | 0.425 at 25° (0.0679) | 0.50 (0.0427) | 0.525 at 24° (0.0425) |
+| Highest site NPV, no land cost | 0.45 (157,700) | 0.675 at 13° (199,900) | 0.75 (744,900) | 0.80 at 7° (909,500)* |
+
+<sub>* At the edge of the sweep, which the card says.</sub>
+
+**What it shows:**
+- **The cost of energy hardly moves.** The lowest LCOE comes at sparse rows, where the best tilt is close to the array's. Freeing the tilt saves at most 2% (Warsaw at 5000/ha).
+- **Filling the parcel changes a lot.** In Warsaw, low and dense rows carry 50% more kWp than the fixed-tilt optimum, at a lower yield per kWp, and the parcel's NPV rises by 27%. In Lisbon the optimum reaches the densest spacing swept, at 7°: close to modules lying flat in rows.
+
+**Limits:**
+- **Low tilts collect dirt.** They gather more dirt, rain cleans them less and water pools on the frames. The fixed 14% system loss does not count this, so the tilt-free optima are optimistic, the more so the lower they are.
+- **Snow, when on, is included:** Townsend's loss rises as the tilt falls.
+- **The same exclusions as above:** costs that scale with rows or hectares, and any grid limit. Both favour dense rows.
 
 ## Terrain from the survey (issue #63)
 
