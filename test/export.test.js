@@ -46,6 +46,9 @@ test('site boundary carries annual and monthly yield with its source', () => {
     snow_lower_edge_m: null,
     koppen_class: null,
     soiling_loss_pct: null,
+    grid_connection_mw: null,
+    dc_ac_ratio: null,
+    clipping_loss_pct: null,
     capacity_kwp: null,
     ground_coverage_ratio: null,
     row_grade_pct: null,
@@ -87,6 +90,14 @@ test('the climate class and the soiling at the array tilt (issue #89)', () => {
   const off = props({ mode: 'fixed', koppen: 'Csb', tilt: 30, pct: 1, low: 1.5, lowest: 2.5, tracker: 1.5 });
   assert.equal(off.koppen_class, 'Csb');
   assert.equal(off.soiling_loss_pct, null);
+});
+
+test('the grid connection, its DC/AC ratio and the clipped share (issue #91)', () => {
+  const b = buildGeoJSON(data, stats({ clipping: { mw: 2, year: 2025, ratio: 1.2345, share: 0.004, pct: 0.4 } }))
+    .features.find(f => f.properties.name === 'site_boundary').properties;
+  assert.equal(b.grid_connection_mw, 2);
+  assert.equal(b.dc_ac_ratio, 1.23);
+  assert.equal(b.clipping_loss_pct, 0.4);
 });
 
 test('boundary ring is closed and uses [lon, lat] order', () => {

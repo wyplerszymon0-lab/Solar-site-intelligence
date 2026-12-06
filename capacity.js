@@ -2,7 +2,7 @@
 // How many kWp fit on the surveyed area, from the ground coverage ratio of the row
 // layout and the module efficiency (issue #45). Everything else in the app is per
 // kWp; multiplying by this capacity gives the whole site. DC capacity at standard test
-// conditions (1 kW/m²): no inverter sizing, no AC limit. Works in the browser
+// conditions (1 kW/m²); the grid connection's AC limit is a separate setting (issue #91). Works in the browser
 // (window.SiteCapacity) and in Node (require).
 
 (function (root) {
@@ -127,6 +127,15 @@
     return Math.min(Math.max(v, SNOW_EDGE_RANGE[0]), SNOW_EDGE_RANGE[1]);
   }
 
+  // Grid connection (issue #91): the AC limit in MW the site feeds; blank, unusable or not
+  // positive = no limit (null), else clamped to 0.01–10 000 MW.
+  const GRID_MW_RANGE = [0.01, 10000];
+  function gridLimitSetting(input) {
+    const v = parseNumber(input);
+    if (!(Number.isFinite(v) && v > 0)) return null;
+    return Math.min(Math.max(v, GRID_MW_RANGE[0]), GRID_MW_RANGE[1]);
+  }
+
   function albedoSetting(surface, customInput) {
     if (Object.hasOwn(SURFACE_ALBEDOS, surface)) return { surface, albedo: SURFACE_ALBEDOS[surface] };
     const v = parseNumber(customInput);
@@ -137,7 +146,7 @@
   }
 
   const api = {
-    bifacialitySetting, albedoSetting, SURFACE_ALBEDOS, ALBEDO_RANGE, snowEdgeSetting, SNOW_EDGE_RANGE, rowBlocksSetting, ROW_BLOCKS_RANGE,
+    bifacialitySetting, albedoSetting, SURFACE_ALBEDOS, ALBEDO_RANGE, snowEdgeSetting, SNOW_EDGE_RANGE, rowBlocksSetting, ROW_BLOCKS_RANGE, gridLimitSetting, GRID_MW_RANGE,
     winterNoonElevation, rowPitchFactor, groundCoverageRatio, gradeAwayFromEquator, siteCapacity,
     moduleEfficiencyFraction, usableShareFraction, trackerGcrSetting, trackerLimitSetting,
     DEFAULTS, MIN_SUN_ELEVATION_DEG, TRACKER_GCR_RANGE,

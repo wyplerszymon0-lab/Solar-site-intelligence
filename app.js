@@ -33,6 +33,7 @@ const BIFACIALITY_STORAGE = 'solarSite.bifaciality';
 const ALBEDO_STORAGE = 'solarSite.groundAlbedo';
 const SNOW_EDGE_STORAGE = 'solarSite.snowEdgeM';
 const SOILING_STORAGE = 'solarSite.soilingMode'; // 'climate' (issue #89) or 'fixed'
+const GRID_STORAGE = 'solarSite.gridMw';          // grid connection, MW AC (issue #91)
 const ROW_BLOCKS_STORAGE = 'solarSite.rowBlocks';
 const CRS_STORAGE         = 'solarSite.crs';
 const ECONOMICS_STORAGE   = 'solarSite.economics';
@@ -177,11 +178,12 @@ const I18N = {
     'econ.densityHead': 'Row density: the capacity card\'s fixed rows at other spacings',
     'econ.densitySummary': 'Lowest LCOE at GCR {lcoeGcr} ({lcoe}/kWh with the land lease); highest NPV on this parcel at GCR {npvGcr} ({npv}). The winter-noon rule gives GCR {rule}: {ruleLcoe}/kWh, NPV {ruleNpv}.',
     'econ.densityNoLand': ' With no land lease the sparsest rows have the lowest LCOE: enter one to weigh land against modules.',
-    'econ.densityNote': 'P50 yield per kWp at each spacing, with the shading between rows and the diode setting (Configuration), at the array\'s tilt; the parcel\'s area and usable share stay. LCOE counts the land lease per kWp; NPV counts the whole parcel\'s lease, which does not move its optimum. Left out: cabling and racking costs that scale with rows or hectares, and any grid connection limit.',
+    'econ.densityNote': 'P50 yield per kWp at each spacing, with the shading between rows and the diode setting (Configuration), at the array\'s tilt; the parcel\'s area and usable share stay. LCOE counts the land lease per kWp; NPV counts the whole parcel\'s lease, which does not move its optimum. Left out: cabling and racking costs that scale with rows or hectares.',
     'econ.densityRule': 'Winter-noon rule',
     'econ.densityLowestLcoe': 'Lowest LCOE',
     'econ.densityHighestNpv': 'Highest NPV',
     'econ.densityCols': 'GCR|Tilt|kWh/kWp|MWp|MWh/yr|LCOE|NPV, site',
+    'econ.densityRatio': 'DC/AC',
     'econ.densityFree': ' With the tilt free, at each spacing the tilt with the highest yield: lowest LCOE at GCR {lcoeGcr} and {lcoeTilt}° ({lcoe}/kWh); highest NPV at GCR {npvGcr} and {npvTilt}° ({npv}).',
     'econ.densityEdge': ' The highest NPV is at the densest spacing swept (GCR {gcr}), so denser rows might pay more still.',
     'econ.densityFreeLcoe': 'Lowest LCOE, tilt free',
@@ -215,6 +217,15 @@ const I18N = {
     'snow.waiting': 'Snow applies once satellite irradiance is in.',
     'snow.none': 'No snowfall over 1 inch a day here ({first}–{last}): no snow loss.',
     'snow.loss': 'Snow on the modules: {pct}% of the yield at the surveyed orientation (snow climatology {first}–{last}; snowiest year {worstYear}: {worst}%). Tracker: {tracker}%. All yields above include it, and P50/P90 take each year\'s own snow.',
+    'cfg.grid': 'GRID CONNECTION (MW AC, BLANK = NO LIMIT)',
+    'cfg.gridNote': 'The AC power the site may feed: the grid connection or the inverters\' rating. Above it the power is clipped. The clipped share comes from one year of NASA POWER hourly data at the array\'s orientation (about 650 kB, fetched only when this is set). Hourly means smooth out short peaks, so it is a lower bound.',
+    'grid.off': 'No limit: all the DC power reaches the grid.',
+    'grid.loading': 'Loading NASA POWER hourly data ({year})…',
+    'grid.error': 'Hourly data unavailable: no clipping counted.',
+    'grid.waiting': 'Clipping applies once satellite irradiance and the capacity card are in.',
+    'grid.loss': 'DC/AC {ratio} ({mwp} MWp on {mw} MW AC): {pct}% of the energy clipped (NASA POWER hourly {year}, a lower bound). The capacity card\'s energy, the fixed array\'s economics and every spacing of the density sweep include it; the tracker and bifacial columns do not.',
+    'econ.densityGrid': ' Grid connection {mw} MW AC: each spacing is clipped at its own DC/AC ratio, so denser rows lose more.',
+    'econ.densityNoGrid': ' No grid connection limit is set (Configuration), so every spacing feeds all its power.',
     'cfg.soiling': 'SOILING',
     'cfg.soilingClimate': 'By climate and tilt (IEA table)',
     'cfg.soilingFixed': 'Inside the system losses',
@@ -455,11 +466,12 @@ const I18N = {
     'econ.densityHead': 'Gęstość rzędów: rzędy stałe z karty mocy przy innym rozstawie',
     'econ.densitySummary': 'Najniższe LCOE przy GCR {lcoeGcr} ({lcoe}/kWh z dzierżawą ziemi); najwyższe NPV tej działki przy GCR {npvGcr} ({npv}). Zasada zimowego południa daje GCR {rule}: {ruleLcoe}/kWh, NPV {ruleNpv}.',
     'econ.densityNoLand': ' Bez dzierżawy ziemi najniższe LCOE mają najrzadsze rzędy: wpisz ją, żeby zważyć ziemię względem modułów.',
-    'econ.densityNote': 'Uzysk P50 na kWp przy każdym rozstawie, z zacienieniem między rzędami i ustawieniem diod (Konfiguracja), przy nachyleniu układu; powierzchnia działki i jej użyteczna część się nie zmieniają. LCOE liczy dzierżawę ziemi na kWp; NPV liczy dzierżawę całej działki, która nie przesuwa jego optimum. Pominięte: koszty okablowania i konstrukcji zależne od liczby rzędów lub hektarów oraz limit przyłącza.',
+    'econ.densityNote': 'Uzysk P50 na kWp przy każdym rozstawie, z zacienieniem między rzędami i ustawieniem diod (Konfiguracja), przy nachyleniu układu; powierzchnia działki i jej użyteczna część się nie zmieniają. LCOE liczy dzierżawę ziemi na kWp; NPV liczy dzierżawę całej działki, która nie przesuwa jego optimum. Pominięte: koszty okablowania i konstrukcji zależne od liczby rzędów lub hektarów.',
     'econ.densityRule': 'Zasada zimowego południa',
     'econ.densityLowestLcoe': 'Najniższe LCOE',
     'econ.densityHighestNpv': 'Najwyższe NPV',
     'econ.densityCols': 'GCR|Nachylenie|kWh/kWp|MWp|MWh/rok|LCOE|NPV, teren',
+    'econ.densityRatio': 'DC/AC',
     'econ.densityFree': ' Przy dowolnym nachyleniu, dla każdego rozstawu nachylenie z najwyższym uzyskiem: najniższe LCOE przy GCR {lcoeGcr} i {lcoeTilt}° ({lcoe}/kWh); najwyższe NPV przy GCR {npvGcr} i {npvTilt}° ({npv}).',
     'econ.densityEdge': ' Najwyższe NPV wypada przy najgęstszym sprawdzonym rozstawie (GCR {gcr}), więc jeszcze gęstsze rzędy mogą się opłacać bardziej.',
     'econ.densityFreeLcoe': 'Najniższe LCOE, dowolne nachylenie',
@@ -493,6 +505,15 @@ const I18N = {
     'snow.waiting': 'Śnieg zadziała, gdy dojdą dane satelitarne.',
     'snow.none': 'Brak dni z opadem śniegu powyżej 2,5 cm ({first}–{last}): bez strat od śniegu.',
     'snow.loss': 'Śnieg na modułach: {pct}% uzysku przy zmierzonej orientacji (klimatologia śniegu {first}–{last}; najbardziej śnieżny rok {worstYear}: {worst}%). Tracker: {tracker}%. Wszystkie uzyski wyżej go uwzględniają, a P50/P90 biorą śnieg każdego roku.',
+    'cfg.grid': 'PRZYŁĄCZE DO SIECI (MW AC, PUSTE = BEZ LIMITU)',
+    'cfg.gridNote': 'Moc AC, jaką teren może oddać: przyłącze albo moc znamionowa falowników. Powyżej moc jest obcinana. Obcięta część pochodzi z jednego roku godzinowych danych NASA POWER przy orientacji układu (ok. 650 kB, pobierane tylko gdy to pole jest wypełnione). Średnie godzinowe wygładzają krótkie szczyty, więc to dolne oszacowanie.',
+    'grid.off': 'Bez limitu: cała moc DC trafia do sieci.',
+    'grid.loading': 'Wczytuję godzinowe dane NASA POWER ({year})…',
+    'grid.error': 'Dane godzinowe niedostępne: obcinanie nie jest liczone.',
+    'grid.waiting': 'Obcinanie zadziała, gdy wczytają się dane satelitarne i karta mocy.',
+    'grid.loss': 'DC/AC {ratio} ({mwp} MWp na {mw} MW AC): obcięte {pct}% energii (godzinowe dane NASA POWER {year}, dolne oszacowanie). Uwzględniają to energia na karcie mocy, ekonomia układu stałego i każdy rozstaw w analizie gęstości; kolumny trackera i modułów dwustronnych nie.',
+    'econ.densityGrid': ' Przyłącze {mw} MW AC: każdy rozstaw jest obcinany przy własnym stosunku DC/AC, więc gęstsze rzędy tracą więcej.',
+    'econ.densityNoGrid': ' Nie ustawiono limitu przyłącza (Konfiguracja), więc każdy rozstaw oddaje całą moc.',
     'cfg.soiling': 'ZABRUDZENIE',
     'cfg.soilingClimate': 'Wg klimatu i kąta (tabela IEA)',
     'cfg.soilingFixed': 'W stratach systemu',
@@ -766,6 +787,50 @@ function currentRowBlocks() {
 function currentSnowEdge() {
   return SiteCapacity.snowEdgeSetting(document.getElementById('snow-edge').value);
 }
+// Grid connection setting (issue #91): MW AC, blank = no limit.
+function currentGridMw() {
+  return SiteCapacity.gridLimitSetting(document.getElementById('grid-mw').value);
+}
+(() => {
+  const input = document.getElementById('grid-mw');
+  const show = (v) => (v == null ? '' : String(Math.round(v * 1000) / 1000));
+  try {
+    const saved = localStorage.getItem(GRID_STORAGE);
+    if (saved != null) input.value = show(SiteCapacity.gridLimitSetting(saved));
+  } catch { /* ignore */ }
+  input.addEventListener('change', () => {
+    const v = currentGridMw();
+    input.value = show(v);
+    try { localStorage.setItem(GRID_STORAGE, show(v)); } catch { /* ignore */ }
+    if (!currentData.length) return;
+    const stats = computeSiteStats(currentData);
+    renderStats(currentData, stats);
+    if (v != null) ensureHourly(stats.centerLat, stats.centerLon, () => {
+      if (currentData.length) renderStats(currentData, computeSiteStats(currentData));
+    });
+  });
+})();
+
+// One year of NASA POWER hourly data per site (issue #91), only while the grid limit is set.
+// About 650 kB, so it stays in memory and is not saved in this browser.
+const HOURLY_YEAR = new Date().getUTCFullYear() - 1;
+const hourlyData = new Map(); // site key → 'loading' | 'error' | { hours, year }
+const hourlyFor = (lat, lon) => hourlyData.get(climatologyKey(lat, lon));
+async function ensureHourly(lat, lon, onReady) {
+  const key = climatologyKey(lat, lon);
+  if (hourlyData.has(key)) return;
+  hourlyData.set(key, 'loading');
+  try {
+    const res = await fetch(SolarModel.powerHourlyUrl(lat, lon, HOURLY_YEAR));
+    if (!res.ok) throw new Error(`NASA POWER HTTP ${res.status}`);
+    hourlyData.set(key, { hours: SolarModel.parsePowerHourly(await res.json()), year: HOURLY_YEAR });
+  } catch (err) {
+    console.warn('[Solar Site] hourly data unavailable:', err);
+    hourlyData.set(key, 'error');
+  }
+  onReady();
+}
+
 // Soiling setting (issue #89): 'climate' (the IEA table by Köppen class and tilt) or 'fixed'.
 function currentSoilingMode() {
   return document.getElementById('soiling-mode').value === 'fixed' ? 'fixed' : 'climate';
@@ -910,6 +975,9 @@ function economicsFor(stats) {
   if (!inputs) return null;
   const run = (yieldKwh) => ({ yieldKwh, ...SolarEconomics.evaluate({ ...inputs, yieldKwh }) });
   const p50Yield = stats.variability ? stats.variability.p50 : stats.yieldEst;
+  // With a grid limit (issue #91) the fixed array's own columns lose the clipped share; the
+  // tracker and bifacial comparisons below keep the unclipped yields on both sides.
+  const kept = stats.clipping ? 1 - stats.clipping.share : 1;
   let tracker = null;
   if (stats.tracker && stats.yieldSource === 'satellite') {
     // With bifacial modules on both (issue #73), bifacial tracker against bifacial fixed rows:
@@ -945,13 +1013,13 @@ function economicsFor(stats) {
   }
   return {
     inputs,
-    p50: run(p50Yield),
-    p90: stats.variability ? run(stats.variability.p90LongTerm) : null, // issue #43: the 10-year P90
+    p50: run(p50Yield * kept),
+    p90: stats.variability ? run(stats.variability.p90LongTerm * kept) : null, // issue #43: the 10-year P90
     tracker,
     bifacial,
     density: stats.density
       ? { ...SolarEconomics.densityEconomics(stats.density.points, inputs, { landPerHa: inputs.landPerHa, areaHa: stats.area / 10000 }),
-        ruleGcr: stats.density.ruleGcr, tilt: stats.density.tilt, soilingClass: stats.density.soilingClass,
+        ruleGcr: stats.density.ruleGcr, tilt: stats.density.tilt, soilingClass: stats.density.soilingClass, gridMw: stats.density.gridMw ?? null,
         // The same spacings with the best tilt at each (issue #85).
         free: SolarEconomics.densityEconomics(stats.density.free, inputs, { landPerHa: inputs.landPerHa, areaHa: stats.area / 10000 }) }
       : null,
@@ -1406,6 +1474,33 @@ function computeSiteStats(data) {
     });
   }
 
+  // Grid connection limit (issue #91): the share of the energy clipped at the DC/AC ratio,
+  // from one year of hourly data at the array's orientation (open field, the same losses,
+  // skyline and soiling), applied to the mean-day energy as a ratio. The capacity card's
+  // energy, the fixed array's economics and each spacing of the density sweep (at its own
+  // kWp and, tilt free, its own tilt) take it; the tracker and bifacial alternatives do not.
+  const gridMw = currentGridMw();
+  const hourlyEntry = gridMw != null ? hourlyFor(centerLat, centerLon) : null;
+  let clipping = null;
+  if (gridMw != null && capacity && yieldSource === 'satellite' && hourlyEntry && typeof hourlyEntry === 'object') {
+    const profiles = new Map();
+    const hourOptions = { systemLoss, horizon, groundAlbedo: ground.albedo, soilingClass, keepHours: true };
+    const profile = (tilt) => {
+      if (!profiles.has(tilt)) profiles.set(tilt, SolarModel.hourlyYield(hourlyEntry.hours, centerLat, centerLon, tilt, avgAz ?? facingAz, hourOptions).hourly);
+      return profiles.get(tilt);
+    };
+    const shareAt = (tilt, kWp) => SolarModel.clippedShare(profile(tilt), kWp / 1000 / gridMw);
+    const share = shareAt(arrayTilt, capacity.kWp);
+    clipping = { mw: gridMw, year: hourlyEntry.year, ratio: capacity.kWp / 1000 / gridMw, share, pct: Math.round(share * 1000) / 10 };
+    capacity.mwhP50 *= 1 - share;
+    if (capacity.mwhP90 != null) capacity.mwhP90 *= 1 - share;
+    if (density) {
+      density.gridMw = gridMw;
+      density.points = density.points.map(p => ({ ...p, yieldKwh: p.yieldKwh * (1 - shareAt(arrayTilt, p.kWp)) }));
+      density.free = density.free.map(p => ({ ...p, yieldKwh: p.yieldKwh * (1 - shareAt(p.tilt, p.kWp)) }));
+    }
+  }
+
   if (tracker && area > 0) {
     const moduleEfficiency = currentModuleEfficiency(), usableShare = currentUsableShare();
     const c = SiteCapacity.siteCapacity({ areaM2: area, gcr: tracker.gcr, moduleEfficiency, usableShare });
@@ -1477,6 +1572,7 @@ function computeSiteStats(data) {
     yieldEst, optTilt, optimalYield: Math.round(optimalYield), yieldSource, ghiAnnual, tiltCurve,
     systemLossPct: Math.round(systemLoss * 1000) / 10, ground, snow, snowEdge, rowShading, climFetchedAt, climPeriod, variability, horizon, horizonLossPct,
     soiling: soilingSummary(soilingMode, koppen, yieldSource === 'satellite' ? avgSlope ?? optTilt : null),
+    gridMw, clipping,
     facing, facingAz, hull, area, capacity, tracker, bifacial, density,
     spacing, rows, benchmarkPct, shadingFlags, outlierFlags, seasonal, terrain,
     // No rows because of the slope alone: flat ground at this latitude would take them.
@@ -1719,6 +1815,20 @@ function soilingSummary(mode, koppen, tilt) {
   };
 }
 
+function renderGridStatus(stats) {
+  const el = document.getElementById('grid-status');
+  const entry = stats.gridMw != null ? hourlyFor(stats.centerLat, stats.centerLon) : null;
+  const c = stats.clipping;
+  el.textContent = stats.gridMw == null ? t('grid.off')
+    : entry === 'error' ? t('grid.error')
+    : !entry || entry === 'loading' ? t('grid.loading', { year: HOURLY_YEAR })
+    : !c ? t('grid.waiting')
+    : t('grid.loss', {
+      ratio: c.ratio.toFixed(2), mwp: (stats.capacity.kWp / 1000).toFixed(2), mw: c.mw.toLocaleString(),
+      pct: c.pct.toLocaleString(), year: c.year,
+    });
+}
+
 function renderSoilingStatus(stats) {
   const s = stats.soiling, fmt = (v) => v.toLocaleString();
   document.getElementById('soiling-status').textContent = !s ? t('soiling.waiting')
@@ -1759,6 +1869,7 @@ function renderCharts(stats) {
   renderHorizonStatus(stats);
   renderSnowStatus(stats);
   renderSoilingStatus(stats);
+  renderGridStatus(stats);
   renderRowShadeStatus(stats);
 }
 
@@ -1953,6 +2064,7 @@ function renderData(data, opts = {}) {
   climatology.ensure(stats.centerLat, stats.centerLon, rerender);
   yearlySeries.ensure(stats.centerLat, stats.centerLon, rerender);
   if (currentSnowEdge() != null) snowSeries.ensure(stats.centerLat, stats.centerLon, rerender);
+  if (currentGridMw() != null) ensureHourly(stats.centerLat, stats.centerLon, rerender);
 }
 
 // Everything that depends on the yield model, so it can refresh on its own.
@@ -2149,10 +2261,11 @@ function densityBlock(d, inputs, money, lcoeDigits, locale) {
   const rule = d.rows.find(r => r.gcr === d.ruleGcr), lo = d.lowestLcoe, hi = d.highestNpv;
   const f = d.free, flo = f.lowestLcoe, fhi = f.highestNpv;
   const g = (x) => x.toFixed(2);
-  const cols = t('econ.densityCols').split('|');
+  const cols = [...t('econ.densityCols').split('|'), ...(d.gridMw ? [t('econ.densityRatio')] : [])];
   const line = (label, r, tilt) => `<tr><td>${label}</td><td>${g(r.gcr)}</td><td>${Math.round(tilt)}°</td><td>${Math.round(r.yieldKwh).toLocaleString(locale)}</td>` +
     `<td>${(r.kWp / 1000).toFixed(2)}</td><td>${Math.round(r.mwh).toLocaleString(locale)}</td>` +
-    `<td>${money(r.lcoe, lcoeDigits)}</td><td>${money(r.siteNpv)}</td></tr>`;
+    `<td>${money(r.lcoe, lcoeDigits)}</td><td>${money(r.siteNpv)}</td>` +
+    (d.gridMw ? `<td>${(r.kWp / 1000 / d.gridMw).toFixed(2)}</td>` : '') + `</tr>`;
   const densest = d.rows.at(-1).gcr;
   const edge = [hi, fhi].some(r => r.gcr === densest) ? t('econ.densityEdge', { gcr: g(densest) }) : '';
   // Two series on each chart: the array's tilt and the best tilt for each spacing (issue #85).
@@ -2175,7 +2288,9 @@ function densityBlock(d, inputs, money, lcoeDigits, locale) {
     `<table class="data-table"><thead><tr><th></th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>` +
     line(t('econ.densityRule'), rule, d.tilt) + line(t('econ.densityLowestLcoe'), lo, d.tilt) + line(t('econ.densityHighestNpv'), hi, d.tilt) +
     line(t('econ.densityFreeLcoe'), flo, flo.tilt) + line(t('econ.densityFreeNpv'), fhi, fhi.tilt) +
-    `</tbody></table><div class="key-note">${t('econ.densityNote')} ${d.soilingClass ? t('econ.densityFreeSoiling', { koppen: d.soilingClass }) : t('econ.densityFreeNote')}</div>`;
+    `</tbody></table><div class="key-note">${t('econ.densityNote')}` +
+    (d.gridMw ? t('econ.densityGrid', { mw: d.gridMw.toLocaleString(locale) }) : t('econ.densityNoGrid')) +
+    ` ${d.soilingClass ? t('econ.densityFreeSoiling', { koppen: d.soilingClass }) : t('econ.densityFreeNote')}</div>`;
 }
 
 const densityAxis = (rows, w, h, padL, padR, padT, padB) => {
@@ -2325,6 +2440,11 @@ function buildInitialPrompt(stats) {
         : `NASA POWER climatology, ${periodLabel(stats.climPeriod ?? NASA_CLIMATOLOGY_PERIOD)} means`}; yield via Hay–Davies anisotropic-sky transposition with the beam spread over the day by the Collares-Pereira & Rabl distribution, ${stats.systemLossPct}% system losses, temperature derating)\n`
       : `YIELD SOURCE: rough latitude-based estimate (satellite data unavailable)\n`) +
     `SYSTEM LOSSES (user setting: wiring, inverter, soiling, mismatch): ${stats.systemLossPct}%\n` +
+    (stats.clipping
+      ? `GRID CONNECTION (user setting): ${stats.clipping.mw} MW AC for ${(stats.capacity.kWp / 1000).toFixed(2)} MWp DC, DC/AC ${stats.clipping.ratio.toFixed(2)}; ` +
+        `${stats.clipping.pct}% of the energy clipped (NASA POWER hourly ${stats.clipping.year} at the array's orientation, a lower bound as hourly means smooth short peaks). ` +
+        `The site energy, the fixed array's economics and the density sweep include it; the tracker and bifacial comparisons do not.\n`
+      : stats.gridMw != null ? `GRID CONNECTION: ${stats.gridMw} MW AC set, clipping not computed yet (hourly data not loaded).\n` : '') +
     (stats.soiling
       ? `CLIMATE: Köppen–Geiger ${stats.soiling.koppen} (Peel et al. 2007 criteria on NASA POWER monthly temperature and precipitation). ` +
         (stats.soiling.mode === 'climate' && stats.soiling.low != null
@@ -2465,7 +2585,8 @@ function economicsPromptLine(econ) {
           `land lease ${i.landPerHa} ${cur}/ha/yr, user setting): winter-noon rule ${p(rule)}; lowest LCOE ${p(d.lowestLcoe)}; highest site NPV ${p(d.highestNpv)}. ` +
           `With the tilt free (the tilt with the highest yield at each GCR): lowest LCOE ${pf(d.free.lowestLcoe)}; highest site NPV ${pf(d.free.highestNpv)}; ` +
           (d.soilingClass ? `soiling follows the climate (${d.soilingClass}) and the tilt by the IEA table. ` : `low tilts' extra soiling is not modelled. `) +
-          `Costs that scale with rows or hectares (cabling, racking) and any grid limit are left out.\n`;
+          (d.gridMw ? `Each spacing is clipped at its own DC/AC ratio on the ${d.gridMw} MW AC grid connection. ` : `No grid connection limit is set. `) +
+          `Costs that scale with rows or hectares (cabling, racking) are left out.\n`;
       })()
       : '');
 }

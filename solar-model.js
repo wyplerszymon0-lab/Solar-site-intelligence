@@ -684,6 +684,29 @@
     };
   }
 
+  // NASA POWER's hourly data for one calendar year, in UTC, as parsePowerHourly reads it.
+  function powerHourlyUrl(lat, lon, year) {
+    return 'https://power.larc.nasa.gov/api/temporal/hourly/point' +
+      '?parameters=ALLSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DIFF,ALLSKY_SFC_SW_DNI,T2M&community=RE' +
+      `&latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&start=${year}0101&end=${year}1231&format=JSON&time-standard=UTC`;
+  }
+
+  // Grid connection limit (issue #91): the share of the energy clipped when an array of DC/AC
+  // ratio r (kWp DC per kW AC) feeds a limit of 1/r kW per kWp. power: each hour's yield in
+  // kWh/kWp, which is the hour's mean power in kW/kWp (hourlyYield with keepHours). A ratio
+  // of 0 or less, or none, clips nothing. On hourly means it is a lower bound: max(0, p − L)
+  // is convex, so the mean over an hour of the clipped power is at least the clip of its mean.
+  function clippedShare(power, ratio) {
+    if (!(ratio > 0)) return 0;
+    const limit = 1 / ratio;
+    let total = 0, clipped = 0;
+    for (const p of power) {
+      total += p;
+      if (p > limit) clipped += p - limit;
+    }
+    return total > 0 ? clipped / total : 0;
+  }
+
   // NASA POWER hourly JSON (time-standard=UTC) as arrays from the first hour:
   // { startMs, ghi[], diffuse[], dni[] (Wh/m² in the hour), temp[] (°C) }, null where missing.
   // A value belongs to the hour starting at its stamp: NASA's documentation does not say,
@@ -723,6 +746,10 @@
     const faiman = o.moduleTemp === 'faiman';
     if (faiman && !Array.isArray(hours.wind)) throw new Error('the Faiman module temperature needs hours.wind');
     const tracking = o.mounting === 'single-axis';
+    if (o.soilingClass != null && !KOPPEN_CLASSES.includes(o.soilingClass)) throw new Error(`unknown Köppen–Geiger class: ${o.soilingClass}`);
+    const soiling = o.soilingClass != null ? soilingFactor(o.soilingClass, tracking ? TRACKER_SOILING_TILT : tilt) : 1;
+    // keepHours (issue #91): also return each hour's yield (kWh/kWp, i.e. mean kW/kWp), 0 where no data.
+    const perHour = o.keepHours ? new Float64Array(hours.ghi.length) : null;
     const maxR = maxRotation(o.trackerLimit), gcr = validGcr(o.trackerGcr);
     const k = (deg) => (o.iamB0 > 0 ? incidenceModifier(Math.cos(deg * DEG), o.iamB0) : 1);
     const fixedN = {
@@ -764,10 +791,12 @@
         G * o.groundAlbedo * (1 - n.up) / 2 * kk.ground;
       const Tm = faiman ? T + poa / (o.faimanU0 + o.faimanU1 * W) : T + o.cellTempRise;
       const efficiency = o.power === 'huld' ? huldEfficiency(poa, Tm) : 1 + o.tempCoeff * (Tm - 25);
-      monthly[new Date(startMs).getUTCMonth()] += poa / 1000 * (1 - o.systemLoss) * efficiency;
+      const e = poa / 1000 * (1 - o.systemLoss) * soiling * efficiency;
+      monthly[new Date(startMs).getUTCMonth()] += e;
+      if (perHour) perHour[i] = e;
       poaTotal += poa / 1000;
     }
-    return { monthly, annual: monthly.reduce((a, b) => a + b, 0), poaAnnual: poaTotal, hoursUsed: used };
+    return { monthly, annual: monthly.reduce((a, b) => a + b, 0), poaAnnual: poaTotal, hoursUsed: used, hourly: perHour };
   }
 
   // Annual yield for every whole-degree tilt from 0 to maxTilt at a fixed azimuth.
@@ -1079,7 +1108,7 @@
     exceedanceWithEstimate, ESTIMATE_UNCERTAINTY, TRACKER_ESTIMATE_UNCERTAINTY, LOSS_UNCERTAINTY, NO_LOSS_UNCERTAINTY, FIRST_SERIES_YEAR, horizonAt, sunPath,
     systemLossFraction, SYSTEM_LOSS_MAX_PCT, climatologyIsFresh, CLIMATOLOGY_MAX_AGE_DAYS, DEFAULTS,
     extraterrestrialDaily, SKY_MODELS, BEAM_PROFILES, MOUNTINGS, trackerDayFactors, trackerAngles, dayMoments,
-    sunPosition, parsePowerHourly, hourlyYield, huldEfficiency,
+    sunPosition, parsePowerHourly, hourlyYield, huldEfficiency, powerHourlyUrl, clippedShare,
     rearViewFactors, groundSkyView, rowViews, groundSunlitShare, rearDayIrradiation, trackerRearDayIrradiation, MEAN_DAY,
     frontDayIrradiation, rowShadedFraction,
     powerSnowUrl, parsePowerSnow, snowClimatology, townsendSnowLoss, SNOW_TO_WATER, SNOW_EVENT_CM, SNOW_ALBEDO,
