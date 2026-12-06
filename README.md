@@ -24,6 +24,7 @@ Upload your geodetic CSV, visualize measurement points on an interactive map, an
 - **Energy yield from satellite irradiance** — annual and monthly kWh/kWp computed from NASA POWER satellite data for every complete year since 2001 (now 2001–2025) at the exact site, at the surveyed tilt and azimuth (see [Yield model](#yield-model))
 - **Climate-specific optimal tilt** — the equator-facing tilt that maximises annual yield for this site's climate, found numerically instead of a latitude rule of thumb
 - **Orientation check** — how much yield the surveyed orientation loses versus the optimum at the same site
+- **Climate class and soiling** — the site's Köppen–Geiger class from NASA POWER's temperature and precipitation, and soiling by climate and tilt from IEA PVPS Task 13's table in place of a fixed share of the losses (see [Soiling by climate and tilt](#soiling-by-climate-and-tilt-issue-89))
 - **Row-spacing / panel-count estimate** — suggested row spacing and how many rows fit the site, sized to avoid self-shading near the winter solstice
 - **Capacity of the whole site** — MWp (DC), MWh a year at P50 and P90, land per MWp and the whole site's investment, revenue and NPV, from the area, the row layout's ground coverage ratio and your module efficiency (see [Site capacity](#site-capacity-issue-45))
 - **Single-axis tracker alternative** — the yield of tracker rows on a horizontal north–south axis with backtracking at your ground coverage ratio, the gain over the best fixed array, and the tracker layout's MWp and MWh, from the same data; the ideal tracker is validated against PVGIS and the rotation against pvlib (see [Single-axis tracker](#single-axis-tracker-issue-49))
@@ -111,7 +112,7 @@ The browser fetches the site's global and diffuse horizontal irradiance and air 
 
 1. **Transposition to the panel plane**: Hay–Davies anisotropic sky (Hay & Davies 1980; Duffie & Beckman, *Solar Engineering of Thermal Processes*, §2.16): the circumsolar share of the diffuse light, beam / extraterrestrial irradiation each month, is treated like beam light and the rest as an isotropic sky (Liu & Jordan, §2.19). Why it replaced the isotropic sky is explained [below](#where-the-gap-to-pvgis-came-from-issue-35). The beam factor R_b is integrated over the day of each month's representative date, so any tilt, azimuth and hemisphere use one formula. Over that day the beam is spread by the Collares-Pereira & Rabl distribution, which puts less of it near sunrise and sunset than near noon ([issue #41](#why-east-and-west-arrays-were-the-largest-errors-issue-41)).
 2. **Reflection at the glass**: ASHRAE incidence-angle modifier (b₀ = 0.05) on the beam, integrated over the day, and on sky and ground radiation at their effective incidence angles (Duffie & Beckman eq. 5.4.1–2).
-3. **Losses**: system losses set in the Configuration panel (default 14%, PVGIS's default input; remembered in this browser), −0.4%/°C above 25 °C cell temperature, with cells assumed 20 °C above the monthly mean air temperature.
+3. **Losses**: system losses set in the Configuration panel (default 14%, PVGIS's default input; remembered in this browser), −0.4%/°C above 25 °C cell temperature, with cells assumed 20 °C above the monthly mean air temperature. Within the system losses, soiling follows the climate and the tilt ([issue #89](#soiling-by-climate-and-tilt-issue-89)); the validation below keeps it inside the 14%, as PVGIS does.
 
 If NASA POWER can't be reached, the app falls back to the old latitude-based estimate and labels it as such.
 
@@ -549,7 +550,7 @@ The LCOE and NPV charts get a second curve, the best tilt, with a legend, and a 
 - **Filling the parcel changes a lot.** In Warsaw, low and dense rows carry 50% more kWp than the fixed-tilt optimum, at a lower yield per kWp, and the parcel's NPV rises by 27%. In Lisbon the optimum reaches the densest spacing swept, at 7°: close to modules lying flat in rows.
 
 **Limits:**
-- **Low tilts collect dirt.** They gather more dirt, rain cleans them less and water pools on the frames. The fixed 14% system loss does not count this, so the tilt-free optima are optimistic, the more so the lower they are.
+- **Low tilts collect dirt.** They gather more dirt, rain cleans them less and water pools on the frames. Since [#89](#soiling-by-climate-and-tilt-issue-89), soiling follows the climate and the tilt, in IEA's three tilt classes. The table above was computed before that change, with soiling held fixed inside the 14%. With soiling by climate, Warsaw's (Dfb) highest site NPV moves from GCR 0.675 at 13° to 0.625 at 16°, above the 15° step. Lisbon's (Csb) optimum stays at 0.80 and 7°.
 - **Snow, when on, is included:** Townsend's loss rises as the tilt falls.
 - **The same exclusions as above:** costs that scale with rows or hectares, and any grid limit. Both favour dense rows.
 
@@ -855,6 +856,55 @@ The tables in the sections above were computed without snow.
 - **The ratio and the edge are assumptions.** 10:1 is a common ratio, not a measurement: wet snow is denser, fresh powder lighter. Between 7:1 and 13:1 Oslo's loss ranges from 3.9% to 7.6%. The 1 m lower edge is likewise an assumption, and the field takes the real one.
 - **Previous month.** January's month before is December of the same year, as pvlib takes a 12-month array.
 - **Coarse grid.** MERRA-2's cell is about 50 km, so a mountain or a coast inside it mixes in other snow. Madrid's 23 cm a year may be part of that.
+
+## Soiling by climate and tilt (issue #89)
+
+Soiling used to be a fixed part of the system losses, the same at every site and tilt. It now follows the site's climate and the rows' tilt, from a published table.
+
+**The climate class.** The Köppen–Geiger class is computed from NASA POWER's monthly mean temperature and precipitation (`PRECTOTCORR`, in the same requests as the irradiance), by the criteria of Peel, Finlayson & McMahon (2007), *Updated world map of the Köppen-Geiger climate classification*, HESS 11, 1633–1644, Table 1:
+- B (arid) is tested first, against a threshold from the mean annual temperature and the season the rain falls in.
+- A, C, D and E then follow from temperature alone.
+- The second letter comes from the driest and wettest summer and winter months. Summer is the warmer of October–March and April–September.
+- Where a site meets both the s and w criteria, the half-year with more rain decides, as the paper describes for its worked example, Herberton Post Office. That example, from its Table 2, is a test: it comes out Cw (Cwa).
+
+**The soiling.** IEA PVPS T13-12:2018, *Uncertainties in PV System Yield Predictions and Assessments*, Table 8, gives the "annually averaged soiling losses to be used as de-rate factors" in Fraunhofer ISE's lifetime yield predictions (as of 2016). It assumes "appropriate O&M cleaning schedules":
+
+| Köppen–Geiger | below 5° | 5° to 15° | above 15° |
+|---|---:|---:|---:|
+| Tropics A | 1.0% | 0.5% | 0.5% |
+| Arid B | 4.0% | 4.0% | 4.0% |
+| Warm moderate Cf | 2.0% | 1.0% | 0.5% |
+| Cs, Cw | 2.5% | 1.5% | 1.0% |
+| Snow Df | 2.0% | 1.0% | 0.5% |
+| Ds, Dw | 3.0% | 2.0% | 1.5% |
+| Polar E | – | – | – |
+
+**How it enters the yield.** The system losses are read as holding 2% for soiling, as PVWatts' default losses do: 2% of their 14.1% (NREL TP-5K00-78720, Table 1). The table's value takes that 2%'s place: yield × (1 − L) / (1 − 0.02).
+- **Every yield takes it.** That includes the optimal tilt, P50/P90, the tracker, the density sweep and the economics.
+- **The tilt search of [#85](#with-the-tilt-free-issue-85).** It sees the steps at 5° and 15°. Against a full 1° scan at the seven sites and 14 spacings, it still finds the scan's maximum in 97 of 98 cases; in the other one it falls 0.03% short.
+- **Trackers.** A tracker's tilt changes over the day and the table has no row for it, so a tracker takes the 5–15° column. This is an assumption.
+- **Polar climates.** The table has no value for them, so the 2% stays.
+- **The setting.** **Soiling** in Configuration switches back to soiling inside the system losses. The status line under it gives the class and the losses.
+
+**At the validation sites** (NASA POWER, recorded by [`tools/make-koppen-fixture.mjs`](tools/make-koppen-fixture.mjs); rows at ¾ latitude):
+
+| Site | Class | Soiling at that tilt | Yield against soiling inside the 14% |
+|---|---|---:|---:|
+| Warsaw, 39° | Dfb | 0.5% | +1.5% |
+| Oslo, 45° | Dfb | 0.5% | +1.5% |
+| Sydney, 25° | Cfa | 0.5% | +1.5% |
+| Lisbon, 29° | Csb | 1.0% | +1.0% |
+| Madrid, 30° | Csa | 1.0% | +1.0% |
+| Johannesburg, 20° | Cwb | 1.0% | +1.0% |
+| Cairo, 23° | BWh | 4.0% | −2.0% |
+
+The open-field optimal tilt does not move at any of them. It lies above 15°, where the loss does not depend on the tilt. The figures in the sections above were computed with soiling inside the system losses, as the PVGIS validation still is.
+
+**Limits:**
+- **One institute's practice.** The table assumes cleaning, and it gives one value per class. A dusty site (a quarry, a gravel road, farmland being worked) needs its own value, which the table calls "exceptional soiling: decision on a by-case basis". The P90 keeps the 2.0% soiling uncertainty of [#87](#adding-the-uncertainty-of-the-losses-issue-87) for every class.
+- **A coarse grid.** NASA's MERRA-2 cell is about 50 km across, so a coast or a mountain inside it can tip a site into a neighbouring class. For example, Lisbon's cell has its hottest month at 20.5 °C, under the 22 °C line between Csa and Csb. For soiling both classes take the same row.
+- **Steps.** The loss jumps at 5° and 15° because the table's classes do. Real soiling changes gradually with the tilt.
+- **Data saved before this change.** Climate data that the browser saved before the precipitation was asked for is fetched again once.
 
 ## A note on the heuristic estimates
 

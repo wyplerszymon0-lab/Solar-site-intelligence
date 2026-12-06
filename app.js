@@ -32,6 +32,7 @@ const TRACKER_LIMIT_STORAGE = 'solarSite.trackerLimitDeg';
 const BIFACIALITY_STORAGE = 'solarSite.bifaciality';
 const ALBEDO_STORAGE = 'solarSite.groundAlbedo';
 const SNOW_EDGE_STORAGE = 'solarSite.snowEdgeM';
+const SOILING_STORAGE = 'solarSite.soilingMode'; // 'climate' (issue #89) or 'fixed'
 const ROW_BLOCKS_STORAGE = 'solarSite.rowBlocks';
 const CRS_STORAGE         = 'solarSite.crs';
 const ECONOMICS_STORAGE   = 'solarSite.economics';
@@ -186,6 +187,7 @@ const I18N = {
     'econ.densityFreeLcoe': 'Lowest LCOE, tilt free',
     'econ.densityFreeNpv': 'Highest NPV, tilt free',
     'econ.densityFreeNote': 'With the tilt free, low tilts gather more dirt and shed less rain, which the fixed system loss does not count; snow, when on, is included.',
+    'econ.densityFreeSoiling': 'With the tilt free, soiling follows the climate ({koppen}) and the tilt by the IEA table, so it steps up below 15° and below 5°; snow, when on, is included.',
     'charts.densityLcoe': 'LCOE with the land lease against GCR',
     'charts.densityNpv': 'NPV of the parcel against GCR',
     'charts.densityTilt': 'Best tilt against GCR',
@@ -213,6 +215,14 @@ const I18N = {
     'snow.waiting': 'Snow applies once satellite irradiance is in.',
     'snow.none': 'No snowfall over 1 inch a day here ({first}–{last}): no snow loss.',
     'snow.loss': 'Snow on the modules: {pct}% of the yield at the surveyed orientation (snow climatology {first}–{last}; snowiest year {worstYear}: {worst}%). Tracker: {tracker}%. All yields above include it, and P50/P90 take each year\'s own snow.',
+    'cfg.soiling': 'SOILING',
+    'cfg.soilingClimate': 'By climate and tilt (IEA table)',
+    'cfg.soilingFixed': 'Inside the system losses',
+    'cfg.soilingNote': 'The site\'s Köppen–Geiger climate class comes from NASA POWER\'s monthly temperature and precipitation (Peel et al. 2007). By climate, soiling follows IEA PVPS Task 13\'s table (Fraunhofer ISE, with regular cleaning): more for low tilts and in dry climates. It takes the place of the 2% that a 14% system loss holds for soiling (as PVWatts\' defaults).',
+    'soiling.waiting': 'Soiling by climate applies once NASA POWER\'s precipitation is in.',
+    'soiling.loss': 'Climate {koppen} (Köppen–Geiger, NASA POWER): soiling {pct}% at the array\'s {tilt}° tilt instead of 2% (IEA table, regular cleaning). Below 15° it is {low}%, below 5° {lowest}%; a tracker {tracker}%. Every yield above includes it.',
+    'soiling.polar': 'Climate {koppen} (Köppen–Geiger, NASA POWER): the IEA table has no value for polar climates, so soiling stays at the 2% inside the system losses.',
+    'soiling.fixed': 'Climate {koppen} (Köppen–Geiger, NASA POWER). Soiling stays inside the system losses, the same at every tilt.',
     'horizon.loss': 'Terrain shading: {pct}% yield at the surveyed orientation (skyline up to {max}°). All yields above include it.',
     'horizon.progress': 'Fetching terrain heights… {done}/{total}',
     'horizon.limit': 'The free terrain service allows about 600 heights a minute. Try again in a minute.',
@@ -455,6 +465,7 @@ const I18N = {
     'econ.densityFreeLcoe': 'Najniższe LCOE, dowolne nachylenie',
     'econ.densityFreeNpv': 'Najwyższe NPV, dowolne nachylenie',
     'econ.densityFreeNote': 'Przy dowolnym nachyleniu niskie kąty zbierają więcej brudu i słabiej spłukuje je deszcz, czego stałe straty systemu nie uwzględniają; śnieg, gdy jest włączony, jest uwzględniony.',
+    'econ.densityFreeSoiling': 'Przy dowolnym nachyleniu zabrudzenie idzie za klimatem ({koppen}) i kątem wg tabeli IEA, więc rośnie skokowo poniżej 15° i poniżej 5°; śnieg, gdy jest włączony, jest uwzględniony.',
     'charts.densityLcoe': 'LCOE z dzierżawą ziemi względem GCR',
     'charts.densityNpv': 'NPV działki względem GCR',
     'charts.densityTilt': 'Najlepsze nachylenie względem GCR',
@@ -482,6 +493,14 @@ const I18N = {
     'snow.waiting': 'Śnieg zadziała, gdy dojdą dane satelitarne.',
     'snow.none': 'Brak dni z opadem śniegu powyżej 2,5 cm ({first}–{last}): bez strat od śniegu.',
     'snow.loss': 'Śnieg na modułach: {pct}% uzysku przy zmierzonej orientacji (klimatologia śniegu {first}–{last}; najbardziej śnieżny rok {worstYear}: {worst}%). Tracker: {tracker}%. Wszystkie uzyski wyżej go uwzględniają, a P50/P90 biorą śnieg każdego roku.',
+    'cfg.soiling': 'ZABRUDZENIE',
+    'cfg.soilingClimate': 'Wg klimatu i kąta (tabela IEA)',
+    'cfg.soilingFixed': 'W stratach systemu',
+    'cfg.soilingNote': 'Klasa klimatu Köppena–Geigera działki pochodzi z miesięcznej temperatury i opadów NASA POWER (Peel i in. 2007). Wg klimatu zabrudzenie idzie za tabelą IEA PVPS Task 13 (Fraunhofer ISE, przy regularnym myciu): więcej przy niskich kątach i w suchym klimacie. Zastępuje 2%, które 14% strat systemu zawiera na zabrudzenie (jak domyślne straty PVWatts).',
+    'soiling.waiting': 'Zabrudzenie wg klimatu zadziała, gdy wczytają się opady z NASA POWER.',
+    'soiling.loss': 'Klimat {koppen} (Köppen–Geiger, NASA POWER): zabrudzenie {pct}% przy nachyleniu układu {tilt}° zamiast 2% (tabela IEA, regularne mycie). Poniżej 15° to {low}%, poniżej 5° {lowest}%; tracker {tracker}%. Każdy uzysk powyżej je uwzględnia.',
+    'soiling.polar': 'Klimat {koppen} (Köppen–Geiger, NASA POWER): tabela IEA nie ma wartości dla klimatów polarnych, więc zabrudzenie zostaje na 2% w stratach systemu.',
+    'soiling.fixed': 'Klimat {koppen} (Köppen–Geiger, NASA POWER). Zabrudzenie zostaje w stratach systemu, takie samo przy każdym kącie.',
     'horizon.loss': 'Zacienienie od terenu: {pct}% uzysku przy zmierzonej orientacji (horyzont do {max}°). Wszystkie uzyski wyżej je uwzględniają.',
     'horizon.progress': 'Pobieranie wysokości terenu… {done}/{total}',
     'horizon.limit': 'Darmowa usługa pozwala na ok. 600 wysokości na minutę. Spróbuj ponownie za minutę.',
@@ -747,6 +766,21 @@ function currentRowBlocks() {
 function currentSnowEdge() {
   return SiteCapacity.snowEdgeSetting(document.getElementById('snow-edge').value);
 }
+// Soiling setting (issue #89): 'climate' (the IEA table by Köppen class and tilt) or 'fixed'.
+function currentSoilingMode() {
+  return document.getElementById('soiling-mode').value === 'fixed' ? 'fixed' : 'climate';
+}
+(() => {
+  const select = document.getElementById('soiling-mode');
+  try {
+    const saved = localStorage.getItem(SOILING_STORAGE);
+    if (saved === 'fixed' || saved === 'climate') select.value = saved;
+  } catch { /* ignore */ }
+  select.addEventListener('change', () => {
+    try { localStorage.setItem(SOILING_STORAGE, currentSoilingMode()); } catch { /* ignore */ }
+    if (currentData.length) renderStats(currentData, computeSiteStats(currentData));
+  });
+})();
 // Bifacial setting (issue #67): a factor, blank = monofacial.
 function currentBifaciality() {
   return SiteCapacity.bifacialitySetting(document.getElementById('bifaciality').value);
@@ -917,7 +951,7 @@ function economicsFor(stats) {
     bifacial,
     density: stats.density
       ? { ...SolarEconomics.densityEconomics(stats.density.points, inputs, { landPerHa: inputs.landPerHa, areaHa: stats.area / 10000 }),
-        ruleGcr: stats.density.ruleGcr, tilt: stats.density.tilt,
+        ruleGcr: stats.density.ruleGcr, tilt: stats.density.tilt, soilingClass: stats.density.soilingClass,
         // The same spacings with the best tilt at each (issue #85).
         free: SolarEconomics.densityEconomics(stats.density.free, inputs, { landPerHa: inputs.landPerHa, areaHa: stats.area / 10000 }) }
       : null,
@@ -972,7 +1006,7 @@ function climatologyKey(lat, lon) {
 // ensure(lat, lon, onReady) fetches when missing or older than CLIMATOLOGY_MAX_AGE_DAYS
 // and calls onReady() once the new data (or a failure) is known. A stale entry stays
 // in use while it is refetched, and is kept if the refetch fails.
-function powerCache(storageKey, urlFor, parse, label) {
+function powerCache(storageKey, urlFor, parse, label, complete = () => true) {
   const cache = new Map();
   const refreshing = new Set(); // keys whose stale entry is being refetched
   try {
@@ -990,7 +1024,7 @@ function powerCache(storageKey, urlFor, parse, label) {
     const key = climatologyKey(lat, lon);
     const cached = cache.get(key);
     if (cached === 'loading' || cached === 'error' || refreshing.has(key) ||
-        SolarModel.climatologyIsFresh(cached)) return;
+        (SolarModel.climatologyIsFresh(cached) && complete(cached))) return;
     const stale = typeof cached === 'object' ? cached : null;
     if (stale) refreshing.add(key);
     else cache.set(key, 'loading');
@@ -1010,12 +1044,14 @@ function powerCache(storageKey, urlFor, parse, label) {
   return { get: (lat, lon) => cache.get(climatologyKey(lat, lon)), ensure };
 }
 
+// Entries saved before the precipitation was asked for (issue #89) are fetched again.
 const climatology = powerCache('solarSite.climatology', SolarModel.powerClimatologyUrl,
-  SolarModel.parsePowerClimatology, 'satellite irradiance (using the rough estimate)');
+  SolarModel.parsePowerClimatology, 'satellite irradiance (using the rough estimate)', (c) => Array.isArray(c.precip));
 // Asks up to last year; years NASA has not completed yet are dropped by the parser.
 const yearlySeries = powerCache('solarSite.yearlySeries',
   (lat, lon) => SolarModel.powerMonthlyUrl(lat, lon, new Date().getUTCFullYear() - 1),
-  (json) => ({ years: SolarModel.parsePowerMonthly(json) }), 'year-by-year irradiance');
+  (json) => ({ years: SolarModel.parsePowerMonthly(json) }), 'year-by-year irradiance',
+  (c) => Array.isArray(c.years) && c.years.every(y => Array.isArray(y.precip)));
 // Daily snowfall, humidity and snow cover since 2001 (issue #77), kept as monthly totals.
 const snowSeries = powerCache('solarSite.snowSeries',
   (lat, lon) => SolarModel.powerSnowUrl(lat, lon, new Date().getUTCFullYear() - 1),
@@ -1137,10 +1173,17 @@ function computeSiteStats(data) {
   const snowOptions = snowYears
     ? { snow: SolarModel.snowClimatology(snowYears), snowRows: { slantHeight: PANEL_ROW_HEIGHT_M, lowerEdgeHeight: snowEdge } }
     : {};
-  const modelOptions = { systemLoss, horizon, groundAlbedo: ground.albedo, ...snowOptions }; // every yield below sees the skyline, once computed
+  const { clim, fromSeries } = siteClimatology(centerLat, centerLon);
+  // Soiling (issue #89): the site's Köppen–Geiger class from the climatology's temperature
+  // and precipitation; with the setting on, every yield below takes the IEA table's soiling
+  // for its tilt in place of the 2% inside the system losses. The yearly runs keep the class
+  // of the mean climate.
+  const soilingMode = currentSoilingMode();
+  const koppen = clim && typeof clim === 'object' ? SolarModel.climatologyKoppen(clim) : null;
+  const soilingClass = soilingMode === 'climate' ? koppen : null;
+  const modelOptions = { systemLoss, horizon, groundAlbedo: ground.albedo, soilingClass, ...snowOptions }; // every yield below sees the skyline, once computed
   // The yearly runs: each year with its own snow.
   const yearOptions = (options) => (snowYears ? { ...options, snow: snowYears } : options);
-  const { clim, fromSeries } = siteClimatology(centerLat, centerLon);
   let yieldEst, optTilt, optimalYield, seasonal, yieldSource, ghiAnnual = null, tiltCurve = null, climFetchedAt = null;
   let climPeriod = null;
   let horizonLossPct = null;
@@ -1343,7 +1386,7 @@ function computeSiteStats(data) {
     const scale = capacity.p50PerKwp / yieldEst;
     const gcrs = [...new Set([...Array.from({ length: 27 }, (_, i) => Math.round((0.15 + i * 0.025) * 1000) / 1000), gcr])].sort((a, b) => a - b);
     density = {
-      ruleGcr: gcr, tilt: arrayTilt,
+      ruleGcr: gcr, tilt: arrayTilt, soilingClass: arrayOptions.soilingClass ?? null,
       points: gcrs.map(g => {
         const c = SiteCapacity.siteCapacity({ areaM2: area, gcr: g, moduleEfficiency: capacity.moduleEfficiency, usableShare: capacity.usableShare });
         const y = g === gcr ? yieldEst : SolarModel.monthlyYield(clim, centerLat, arrayTilt, avgAz ?? facingAz, { ...arrayOptions, rowGcr: g }).annual;
@@ -1433,6 +1476,7 @@ function computeSiteStats(data) {
     ratings, counts, avgSlope, avgAz, avgElev, centerLat, centerLon,
     yieldEst, optTilt, optimalYield: Math.round(optimalYield), yieldSource, ghiAnnual, tiltCurve,
     systemLossPct: Math.round(systemLoss * 1000) / 10, ground, snow, snowEdge, rowShading, climFetchedAt, climPeriod, variability, horizon, horizonLossPct,
+    soiling: soilingSummary(soilingMode, koppen, yieldSource === 'satellite' ? avgSlope ?? optTilt : null),
     facing, facingAz, hull, area, capacity, tracker, bifacial, density,
     spacing, rows, benchmarkPct, shadingFlags, outlierFlags, seasonal, terrain,
     // No rows because of the slope alone: flat ground at this latitude would take them.
@@ -1661,6 +1705,29 @@ function renderRowShadeStatus(stats) {
     : t('rows.none');
 }
 
+// The soiling setting's summary (issue #89): the class, and with the setting on the loss at
+// the array's tilt, below 15° and 5°, and for a tracker, in %; null before the precipitation.
+function soilingSummary(mode, koppen, tilt) {
+  if (!koppen) return null;
+  const pct = (deg) => {
+    const L = SolarModel.soilingLoss(koppen, deg);
+    return L == null ? null : Math.round(L * 1000) / 10;
+  };
+  return {
+    mode, koppen, tilt: tilt == null ? null : Math.round(tilt),
+    pct: tilt == null ? null : pct(tilt), low: pct(10), lowest: pct(0), tracker: pct(SolarModel.TRACKER_SOILING_TILT),
+  };
+}
+
+function renderSoilingStatus(stats) {
+  const s = stats.soiling, fmt = (v) => v.toLocaleString();
+  document.getElementById('soiling-status').textContent = !s ? t('soiling.waiting')
+    : s.mode === 'fixed' ? t('soiling.fixed', { koppen: s.koppen })
+    : s.low == null ? t('soiling.polar', { koppen: s.koppen })
+    : s.pct == null ? t('soiling.waiting')
+    : t('soiling.loss', { koppen: s.koppen, pct: fmt(s.pct), tilt: s.tilt, low: fmt(s.low), lowest: fmt(s.lowest), tracker: fmt(s.tracker) });
+}
+
 function renderSnowStatus(stats) {
   const el = document.getElementById('snow-status');
   const entry = stats.snowEdge != null ? snowSeries.get(stats.centerLat, stats.centerLon) : null;
@@ -1691,6 +1758,7 @@ function renderCharts(stats) {
   document.getElementById('chart-horizon').innerHTML = chartHorizon(stats.horizon, stats.centerLat);
   renderHorizonStatus(stats);
   renderSnowStatus(stats);
+  renderSoilingStatus(stats);
   renderRowShadeStatus(stats);
 }
 
@@ -2107,7 +2175,7 @@ function densityBlock(d, inputs, money, lcoeDigits, locale) {
     `<table class="data-table"><thead><tr><th></th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>` +
     line(t('econ.densityRule'), rule, d.tilt) + line(t('econ.densityLowestLcoe'), lo, d.tilt) + line(t('econ.densityHighestNpv'), hi, d.tilt) +
     line(t('econ.densityFreeLcoe'), flo, flo.tilt) + line(t('econ.densityFreeNpv'), fhi, fhi.tilt) +
-    `</tbody></table><div class="key-note">${t('econ.densityNote')} ${t('econ.densityFreeNote')}</div>`;
+    `</tbody></table><div class="key-note">${t('econ.densityNote')} ${d.soilingClass ? t('econ.densityFreeSoiling', { koppen: d.soilingClass }) : t('econ.densityFreeNote')}</div>`;
 }
 
 const densityAxis = (rows, w, h, padL, padR, padT, padB) => {
@@ -2257,6 +2325,13 @@ function buildInitialPrompt(stats) {
         : `NASA POWER climatology, ${periodLabel(stats.climPeriod ?? NASA_CLIMATOLOGY_PERIOD)} means`}; yield via Hay–Davies anisotropic-sky transposition with the beam spread over the day by the Collares-Pereira & Rabl distribution, ${stats.systemLossPct}% system losses, temperature derating)\n`
       : `YIELD SOURCE: rough latitude-based estimate (satellite data unavailable)\n`) +
     `SYSTEM LOSSES (user setting: wiring, inverter, soiling, mismatch): ${stats.systemLossPct}%\n` +
+    (stats.soiling
+      ? `CLIMATE: Köppen–Geiger ${stats.soiling.koppen} (Peel et al. 2007 criteria on NASA POWER monthly temperature and precipitation). ` +
+        (stats.soiling.mode === 'climate' && stats.soiling.low != null
+          ? `SOILING by climate and tilt (IEA PVPS T13-12 Table 8, Fraunhofer ISE, assumes regular cleaning), in place of 2% inside the system losses: ` +
+            `${stats.soiling.pct ?? '—'}% at the array's tilt, ${stats.soiling.low}% at 5–15°, ${stats.soiling.lowest}% below 5°, ${stats.soiling.tracker}% for a tracker. All yields include it.\n`
+          : `Soiling stays inside the system losses${stats.soiling.mode === 'climate' ? ' (the IEA table has no polar value)' : ' (user setting)'}.\n`)
+      : '') +
     `GROUND ALBEDO (user setting): ${stats.ground.albedo} (${stats.ground.surface === 'custom' ? 'own value' : `typical value for ${stats.ground.surface} from pvlib's table, not measured`})\n` +
     (stats.rowShading
       ? `ROW SHADING (infinite fixed rows as in pvlib, at the capacity card's GCR ${stats.rowShading.gcr.toFixed(2)}): ` +
@@ -2389,7 +2464,7 @@ function economicsPromptLine(econ) {
         return `ROW DENSITY (the capacity card's fixed rows at GCR ${d.rows[0].gcr}–${d.rows.at(-1).gcr}, same tilt (${Math.round(d.tilt)}°) and parcel, shading between rows included; ` +
           `land lease ${i.landPerHa} ${cur}/ha/yr, user setting): winter-noon rule ${p(rule)}; lowest LCOE ${p(d.lowestLcoe)}; highest site NPV ${p(d.highestNpv)}. ` +
           `With the tilt free (the tilt with the highest yield at each GCR): lowest LCOE ${pf(d.free.lowestLcoe)}; highest site NPV ${pf(d.free.highestNpv)}; ` +
-          `low tilts' extra soiling is not modelled. ` +
+          (d.soilingClass ? `soiling follows the climate (${d.soilingClass}) and the tilt by the IEA table. ` : `low tilts' extra soiling is not modelled. `) +
           `Costs that scale with rows or hectares (cabling, racking) and any grid limit are left out.\n`;
       })()
       : '');

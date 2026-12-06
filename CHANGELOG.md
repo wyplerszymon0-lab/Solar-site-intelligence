@@ -99,6 +99,12 @@ All notable changes to this project are documented here. The format follows
     mean 97.9% and P90 0.95). The 10-year P90 also adds the degradation rate (±0.5 %/yr, IEA Table 15).
   - The P90 tooltip lists the terms and the P90 without them. The tracker, bifacial and economics P90 carry them too.
   - At the seven validation sites the 10-year P90 falls by 1.5–2.5 points of the P50 (Warsaw 989 → 969) (#87).
+- **Soiling by climate and tilt.**
+  - The site's Köppen–Geiger class comes from NASA POWER's monthly temperature and precipitation (Peel et al. 2007),
+    and soiling follows IEA PVPS T13-12 Table 8 by class and tilt (below 5°, 5–15°, above 15°) in place of the 2% the
+    system losses hold. A setting switches it off.
+  - Ordinary tilts gain 1–1.5% at most validation sites, Cairo (BWh) loses 2%. In the Warsaw density illustration the
+    NPV optimum moves from GCR 0.675 at 13° to 0.625 at 16°, above the 15° step (#89).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:
