@@ -51,6 +51,9 @@
     // away from the equator, as the layout's grade (#65); 0 = flat. Used with rowGcr and by
     // the rear of bifacial fixed rows.
     rowGrade: 0,
+    // Soiling by climate and tilt (issue #89): the site's Köppen–Geiger class (koppenClass),
+    // null = soiling stays inside systemLoss. See soilingFactor.
+    soilingClass: null,
   };
   const SKY_MODELS = ['isotropic', 'hay-davies'];
   const BEAM_PROFILES = ['constant-clearness', 'collares-pereira-rabl'];
@@ -502,6 +505,8 @@
     if (o.rowGcr != null && !tracking) validGcr(o.rowGcr);
     if (o.rowBlocks != null && !(Number.isInteger(o.rowBlocks) && o.rowBlocks >= 1)) throw new Error('row blocks must be a whole number ≥ 1');
     if (!Number.isFinite(o.rowGrade)) throw new Error('the row grade must be a number');
+    if (o.soilingClass != null && !KOPPEN_CLASSES.includes(o.soilingClass)) throw new Error(`unknown Köppen–Geiger class: ${o.soilingClass}`);
+    const soiling = o.soilingClass != null ? soilingFactor(o.soilingClass, tracking ? TRACKER_SOILING_TILT : tilt) : 1;
     if (o.snow) {
       const r = o.snowRows;
       if (!(r?.slantHeight > 0 && r?.lowerEdgeHeight >= 0)) throw new Error('snow needs the rows: set snowRows');
@@ -544,7 +549,7 @@
       const poa = poaDaily * DAYS_IN_MONTH[m];
       const open = (openDaily - frontDaily + poaDaily) * DAYS_IN_MONTH[m];
       return { poa, open, front: frontDaily * DAYS_IN_MONTH[m], rear: rearDaily * DAYS_IN_MONTH[m],
-        temp: climatology.temp[m], yield: poa * (1 - o.systemLoss) * tempFactor };
+        temp: climatology.temp[m], yield: poa * (1 - o.systemLoss) * soiling * tempFactor };
     });
     // Snow on the modules. A tracker is taken at its rotation limit, as pvlib's notes on
     // Townsend suggest (the model was not validated on trackers); with no limit it can stand
@@ -570,7 +575,75 @@
       // With snow: the monthly loss fractions and the annual yield before them.
       // snowInputs: the tilt, monthly poa and front fractions the loss was computed from.
       snowLoss, snowFreeAnnual: snowLoss ? sum('snowFree') : null, snowInputs,
+      // With soilingClass: the factor applied for the climate's soiling against systemLoss's 2%.
+      soilingFactor: soiling,
     };
+  }
+
+  // ─── Climate class and soiling (issue #89) ───
+  // Köppen–Geiger class from monthly mean temperature T (°C) and precipitation P (mm a month),
+  // as in Peel, Finlayson & McMahon (2007), HESS 11, 1633–1644, Table 1 and §2. B is tested
+  // first (every B site also meets one of A, C, D or E); A, C, D and E then follow from
+  // temperature alone. Summer is the warmer of ONDJFM and AMJJAS. Where a site meets both the
+  // s and the w criteria, w is taken when the summer half has more rain than the winter half.
+  const KOPPEN_CLASSES = ['Af', 'Am', 'Aw', 'BWh', 'BWk', 'BSh', 'BSk',
+    'Csa', 'Csb', 'Csc', 'Cwa', 'Cwb', 'Cwc', 'Cfa', 'Cfb', 'Cfc',
+    'Dsa', 'Dsb', 'Dsc', 'Dsd', 'Dwa', 'Dwb', 'Dwc', 'Dwd', 'Dfa', 'Dfb', 'Dfc', 'Dfd', 'ET', 'EF'];
+  function koppenClass(T, P) {
+    if (!(T?.length === 12 && P?.length === 12) || ![...T, ...P].every(Number.isFinite)) throw new Error('need 12 monthly temperatures and precipitations');
+    if (P.some(v => v < 0)) throw new Error('precipitation must not be negative');
+    const sum = (a) => a.reduce((s, v) => s + v, 0);
+    const MAT = sum(T) / 12, MAP = sum(P);
+    const Thot = Math.max(...T), Tcold = Math.min(...T), Tmon10 = T.filter(t => t > 10).length;
+    const AMJJAS = [3, 4, 5, 6, 7, 8], ONDJFM = [9, 10, 11, 0, 1, 2];
+    const warmth = (ix) => sum(ix.map(i => T[i]));
+    const [summer, winter] = warmth(AMJJAS) >= warmth(ONDJFM) ? [AMJJAS, ONDJFM] : [ONDJFM, AMJJAS];
+    const Ps = summer.map(i => P[i]), Pw = winter.map(i => P[i]);
+    // Pthreshold: 2 MAT if 70% of the rain falls in winter, 2 MAT + 28 if in summer, else 2 MAT + 14.
+    const Pth = sum(Pw) >= 0.7 * MAP ? 2 * MAT : sum(Ps) >= 0.7 * MAP ? 2 * MAT + 28 : 2 * MAT + 14;
+    if (MAP < 10 * Pth) return 'B' + (MAP < 5 * Pth ? 'W' : 'S') + (MAT >= 18 ? 'h' : 'k');
+    if (Tcold >= 18) {
+      const Pdry = Math.min(...P);
+      return 'A' + (Pdry >= 60 ? 'f' : Pdry >= 100 - MAP / 25 ? 'm' : 'w');
+    }
+    if (Thot < 10) return Thot > 0 ? 'ET' : 'EF';
+    const Psdry = Math.min(...Ps), Pswet = Math.max(...Ps), Pwdry = Math.min(...Pw), Pwwet = Math.max(...Pw);
+    const s = Psdry < 40 && Psdry < Pwwet / 3, w = Pwdry < Pswet / 10;
+    const second = s && w ? (sum(Ps) > sum(Pw) ? 'w' : 's') : s ? 's' : w ? 'w' : 'f';
+    const C = Tcold > 0; // otherwise D (Tcold ≤ 0); Thot > 10 for both here
+    const third = Thot >= 22 ? 'a' : Tmon10 >= 4 ? 'b' : !C && Tcold < -38 ? 'd' : 'c';
+    return (C ? 'C' : 'D') + second + third;
+  }
+
+  // The class of a climatology with precip (mm a day, as NASA POWER gives it), or null without.
+  function climatologyKoppen(clim) {
+    if (!Array.isArray(clim?.precip)) return null;
+    return koppenClass(clim.temp, clim.precip.map((v, m) => v * DAYS_IN_MONTH[m]));
+  }
+
+  // Annually averaged soiling loss (%) by climate and module tilt: IEA PVPS T13-12:2018,
+  // Table 8, Fraunhofer ISE's de-rate factors for lifetime yield predictions (2016), which
+  // assume appropriate cleaning. Columns: below 5°, 5° to 15°, above 15°. The table has no
+  // value for polar climates (E). systemLoss is read as holding PVWatts' 2% for soiling
+  // (NREL TP-5K00-78720, Table 1: 2% of its 14.1%), which the table's value replaces.
+  const SOILING_BY_CLIMATE = {
+    A: [1.0, 0.5, 0.5], B: [4.0, 4.0, 4.0],
+    Cf: [2.0, 1.0, 0.5], Cs: [2.5, 1.5, 1.0], Cw: [2.5, 1.5, 1.0],
+    Df: [2.0, 1.0, 0.5], Ds: [3.0, 2.0, 1.5], Dw: [3.0, 2.0, 1.5],
+  };
+  const SOILING_IN_SYSTEM_LOSS = 0.02;
+  // A tracker's tilt changes over the day and the table has no row for it: the middle column.
+  const TRACKER_SOILING_TILT = 10;
+  // The loss as a fraction, or null where the table has none.
+  function soilingLoss(koppen, tilt) {
+    const row = SOILING_BY_CLIMATE[koppen[0]] ?? SOILING_BY_CLIMATE[koppen.slice(0, 2)];
+    if (!row) return null;
+    return row[tilt < 5 ? 0 : tilt <= 15 ? 1 : 2] / 100;
+  }
+  // The factor on the yield: the climate's soiling in place of systemLoss's 2%; 1 without a value.
+  function soilingFactor(koppen, tilt) {
+    const L = soilingLoss(koppen, tilt);
+    return L == null ? 1 : (1 - L) / (1 - SOILING_IN_SYSTEM_LOSS);
   }
 
   // ─── Hourly data (issue #57) ───
@@ -739,19 +812,22 @@
     return { tilt: t, yield: y(t), runs: memo.size };
   }
 
-  // Parse the NASA POWER climatology JSON into the monthly arrays above.
+  // Parse the NASA POWER climatology JSON into the monthly arrays above. precip (PRECTOTCORR,
+  // mm a day, issue #89) is optional: null when the response has none or a month is missing.
+  const validMonths = (arr) => arr.every(v => typeof v === 'number' && v > -900);
   function parsePowerClimatology(json) {
     const p = json?.properties?.parameter;
     const series = (name) => MONTH_KEYS.map(k => p?.[name]?.[k]);
     const clim = { ghi: series('ALLSKY_SFC_SW_DWN'), diffuse: series('ALLSKY_SFC_SW_DIFF'), temp: series('T2M') };
-    const valid = Object.values(clim).every(arr => arr.every(v => typeof v === 'number' && v > -900));
+    const valid = Object.values(clim).every(validMonths);
     if (!valid) throw new Error('NASA POWER returned incomplete climatology for this location');
-    return clim;
+    const precip = series('PRECTOTCORR');
+    return { ...clim, precip: validMonths(precip) ? precip : null };
   }
 
   function powerClimatologyUrl(lat, lon) {
     return 'https://power.larc.nasa.gov/api/temporal/climatology/point' +
-      '?parameters=ALLSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DIFF,T2M&community=RE' +
+      '?parameters=ALLSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DIFF,T2M,PRECTOTCORR&community=RE' +
       `&latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&format=JSON`;
   }
 
@@ -763,12 +839,13 @@
   const MIN_SERIES_YEARS = 10;
   function powerMonthlyUrl(lat, lon, lastYear, firstYear = FIRST_SERIES_YEAR) {
     return 'https://power.larc.nasa.gov/api/temporal/monthly/point' +
-      '?parameters=ALLSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DIFF,T2M&community=RE' +
+      '?parameters=ALLSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DIFF,T2M,PRECTOTCORR&community=RE' +
       `&latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&start=${firstYear}&end=${lastYear}&format=JSON`;
   }
 
   // One climatology-shaped entry per complete year: [{ year, ghi[12], diffuse[12], temp[12] }].
-  // Years with a month missing (fill value −999, or not published yet) are left out.
+  // Years with a month missing (fill value −999, or not published yet) are left out. Each
+  // entry also has precip[12] (mm a day), or null when the response has none for that year.
   function parsePowerMonthly(json) {
     const p = json?.properties?.parameter;
     const names = { ghi: 'ALLSKY_SFC_SW_DWN', diffuse: 'ALLSKY_SFC_SW_DIFF', temp: 'T2M' };
@@ -779,7 +856,9 @@
       Object.entries(names).forEach(([field, name]) => {
         entry[field] = MONTH_KEYS.map((_, m) => p?.[name]?.[y + String(m + 1).padStart(2, '0')]);
       });
-      const complete = ['ghi', 'diffuse', 'temp'].every(f => entry[f].every(v => typeof v === 'number' && v > -900));
+      const complete = ['ghi', 'diffuse', 'temp'].every(f => validMonths(entry[f]));
+      const precip = MONTH_KEYS.map((_, m) => p?.PRECTOTCORR?.[y + String(m + 1).padStart(2, '0')]);
+      entry.precip = validMonths(precip) ? precip : null;
       if (complete) series.push(entry);
     });
     if (series.length < MIN_SERIES_YEARS) {
@@ -801,6 +880,7 @@
     const years = series.map(y => y.year);
     return {
       ghi: monthMean('ghi'), diffuse: monthMean('diffuse'), temp: monthMean('temp'),
+      precip: series.every(y => Array.isArray(y.precip)) ? monthMean('precip') : null,
       period: { first: Math.min(...years), last: Math.max(...years), years: series.length },
     };
   }
@@ -995,6 +1075,7 @@
   const api = {
     beamTiltFactor, monthlyYield, tiltCurve, bestTilt, parsePowerClimatology, powerClimatologyUrl,
     powerMonthlyUrl, parsePowerMonthly, climatologyFromSeries, yearlyYields, exceedance,
+    koppenClass, climatologyKoppen, soilingLoss, soilingFactor, KOPPEN_CLASSES, SOILING_BY_CLIMATE, SOILING_IN_SYSTEM_LOSS, TRACKER_SOILING_TILT,
     exceedanceWithEstimate, ESTIMATE_UNCERTAINTY, TRACKER_ESTIMATE_UNCERTAINTY, LOSS_UNCERTAINTY, NO_LOSS_UNCERTAINTY, FIRST_SERIES_YEAR, horizonAt, sunPath,
     systemLossFraction, SYSTEM_LOSS_MAX_PCT, climatologyIsFresh, CLIMATOLOGY_MAX_AGE_DAYS, DEFAULTS,
     extraterrestrialDaily, SKY_MODELS, BEAM_PROFILES, MOUNTINGS, trackerDayFactors, trackerAngles, dayMoments,

@@ -162,6 +162,17 @@
         <div class="key-note" id="snow-status" aria-live="polite"></div>
       </div>
       <div class="input-group">
+        <label class="input-label" for="soiling-mode" data-i18n="cfg.soiling">SOILING</label>
+        <select id="soiling-mode">
+          <option value="climate" data-i18n="cfg.soilingClimate">By climate and tilt (IEA table)</option>
+          <option value="fixed" data-i18n="cfg.soilingFixed">Inside the system losses</option>
+        </select>
+        <div class="key-note" data-i18n="cfg.soilingNote">
+          The site's Köppen–Geiger climate class comes from NASA POWER's monthly temperature and precipitation (Peel et al. 2007). By climate, soiling follows IEA PVPS Task 13's table (Fraunhofer ISE, with regular cleaning): more for low tilts and in dry climates. It takes the place of the 2% that a 14% system loss holds for soiling (as PVWatts' defaults).
+        </div>
+        <div class="key-note" id="soiling-status" aria-live="polite"></div>
+      </div>
+      <div class="input-group">
         <label class="input-label" for="row-blocks" data-i18n="cfg.rowBlocks">ROW SHADING: BYPASS-DIODE BLOCKS UP THE ROW (BLANK = LINEAR)</label>
         <input type="number" id="row-blocks" min="1" max="12" step="1" value="2" inputmode="numeric">
         <div class="key-note" data-i18n="cfg.rowBlocksNote">
