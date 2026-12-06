@@ -173,6 +173,14 @@
         <div class="key-note" id="soiling-status" aria-live="polite"></div>
       </div>
       <div class="input-group">
+        <label class="input-label" for="grid-mw" data-i18n="cfg.grid">GRID CONNECTION (MW AC, BLANK = NO LIMIT)</label>
+        <input type="number" id="grid-mw" min="0.01" max="10000" step="0.1" inputmode="decimal">
+        <div class="key-note" data-i18n="cfg.gridNote">
+          The AC power the site may feed: the grid connection or the inverters' rating. Above it the power is clipped. The clipped share comes from one year of NASA POWER hourly data at the array's orientation (about 650 kB, fetched only when this is set). Hourly means smooth out short peaks, so it is a lower bound.
+        </div>
+        <div class="key-note" id="grid-status" aria-live="polite"></div>
+      </div>
+      <div class="input-group">
         <label class="input-label" for="row-blocks" data-i18n="cfg.rowBlocks">ROW SHADING: BYPASS-DIODE BLOCKS UP THE ROW (BLANK = LINEAR)</label>
         <input type="number" id="row-blocks" min="1" max="12" step="1" value="2" inputmode="numeric">
         <div class="key-note" data-i18n="cfg.rowBlocksNote">

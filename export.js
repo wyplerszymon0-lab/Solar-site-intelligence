@@ -58,6 +58,11 @@
           // soiling is null when it stays inside the system losses (setting, polar climate) or before the data.
           koppen_class: stats.soiling ? stats.soiling.koppen : null,
           soiling_loss_pct: stats.soiling?.mode === 'climate' ? stats.soiling.pct : null,
+          // Grid connection (issue #91): the AC limit, the DC/AC ratio and the % of the energy clipped;
+          // null without a limit or before the hourly data. The energy fields above are after clipping.
+          grid_connection_mw: stats.clipping ? stats.clipping.mw : null,
+          dc_ac_ratio: stats.clipping ? Math.round(stats.clipping.ratio * 100) / 100 : null,
+          clipping_loss_pct: stats.clipping ? stats.clipping.pct : null,
           // Whole-site DC capacity and energy (issue #45); null where no row layout fits.
           capacity_kwp: stats.capacity ? Math.round(stats.capacity.kWp) : null,
           ground_coverage_ratio: stats.capacity ? Math.round(stats.capacity.gcr * 1000) / 1000 : null,

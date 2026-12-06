@@ -24,6 +24,7 @@ Upload your geodetic CSV, visualize measurement points on an interactive map, an
 - **Energy yield from satellite irradiance** — annual and monthly kWh/kWp computed from NASA POWER satellite data for every complete year since 2001 (now 2001–2025) at the exact site, at the surveyed tilt and azimuth (see [Yield model](#yield-model))
 - **Climate-specific optimal tilt** — the equator-facing tilt that maximises annual yield for this site's climate, found numerically instead of a latitude rule of thumb
 - **Orientation check** — how much yield the surveyed orientation loses versus the optimum at the same site
+- **Grid connection limit** — with the site's AC limit in MW, the energy clipped at its DC/AC ratio from one year of NASA POWER hourly data, in the site's energy, its economics and each spacing of the row-density sweep (see [Grid connection limit](#grid-connection-limit-issue-91))
 - **Climate class and soiling** — the site's Köppen–Geiger class from NASA POWER's temperature and precipitation, and soiling by climate and tilt from IEA PVPS Task 13's table in place of a fixed share of the losses (see [Soiling by climate and tilt](#soiling-by-climate-and-tilt-issue-89))
 - **Row-spacing / panel-count estimate** — suggested row spacing and how many rows fit the site, sized to avoid self-shading near the winter solstice
 - **Capacity of the whole site** — MWp (DC), MWh a year at P50 and P90, land per MWp and the whole site's investment, revenue and NPV, from the area, the row layout's ground coverage ratio and your module efficiency (see [Site capacity](#site-capacity-issue-45))
@@ -517,7 +518,7 @@ Two small charts show LCOE and site NPV against GCR, with the rule's spacing das
 
 **Limits:**
 - **Costs that scale with the layout.** Cabling, racking and roads scale partly with the number of rows and with hectares, not only with kWp. They are left out, which favours dense rows.
-- **Grid connection.** A grid connection limit (an AC cap) would favour sparser rows. The capacity is DC.
+- **Grid connection.** Without a limit the capacity is DC and every spacing feeds all its power. With **Grid connection** set in Configuration, each spacing is clipped at its own DC/AC ratio ([#91](#grid-connection-limit-issue-91)), which favours sparser rows.
 - **What is held fixed.** The P90 and bifacial rows are not swept. The tilt is swept below ([#85](#with-the-tilt-free-issue-85)).
 - **Fixed rows only.** Tracker rows have their own GCR setting.
 
@@ -552,7 +553,7 @@ The LCOE and NPV charts get a second curve, the best tilt, with a legend, and a 
 **Limits:**
 - **Low tilts collect dirt.** They gather more dirt, rain cleans them less and water pools on the frames. Since [#89](#soiling-by-climate-and-tilt-issue-89), soiling follows the climate and the tilt, in IEA's three tilt classes. The table above was computed before that change, with soiling held fixed inside the 14%. With soiling by climate, Warsaw's (Dfb) highest site NPV moves from GCR 0.675 at 13° to 0.625 at 16°, above the 15° step. Lisbon's (Csb) optimum stays at 0.80 and 7°.
 - **Snow, when on, is included:** Townsend's loss rises as the tilt falls.
-- **The same exclusions as above:** costs that scale with rows or hectares, and any grid limit. Both favour dense rows.
+- **The same exclusions as above:** costs that scale with rows or hectares, which favour dense rows. A grid limit can now be set ([#91](#grid-connection-limit-issue-91)). The best tilt at each spacing is still chosen without it.
 
 ## Terrain from the survey (issue #63)
 
@@ -856,6 +857,54 @@ The tables in the sections above were computed without snow.
 - **The ratio and the edge are assumptions.** 10:1 is a common ratio, not a measurement: wet snow is denser, fresh powder lighter. Between 7:1 and 13:1 Oslo's loss ranges from 3.9% to 7.6%. The 1 m lower edge is likewise an assumption, and the field takes the real one.
 - **Previous month.** January's month before is December of the same year, as pvlib takes a 12-month array.
 - **Coarse grid.** MERRA-2's cell is about 50 km, so a mountain or a coast inside it mixes in other snow. Madrid's 23 cm a year may be part of that.
+
+## Grid connection limit (issue #91)
+
+A site feeds the grid through a connection, or inverters, of a fixed AC rating. Packing more DC onto the same parcel raises the DC/AC ratio, and above the limit the power is clipped. The mean day cannot show this, because it has no peaks.
+
+**How.** The setting **Grid connection (MW AC)** in Configuration is blank by default, meaning no limit. When it is filled:
+1. **The data.** The app fetches one year of NASA POWER hourly data at the site. That is the last complete year, about 650 kB, kept in memory only.
+2. **The power.** It runs the hourly model of [#57](#hourly-data-instead-of-the-mean-day-issue-57) (`hourlyYield`) at the array's orientation, with the same system losses, skyline and soiling. Each hour's yield in kWh/kWp is that hour's mean power in kW/kWp.
+3. **The clipped share.** For a DC/AC ratio r = kWp / 1000 / MW, the clipped share is Σ max(0, p − 1/r) / Σ p (`clippedShare`).
+4. **Where it applies.** The share comes off the mean-day energy:
+   - the capacity card's MWh;
+   - the fixed array's P50 and P90 in the economics table;
+   - each spacing of the [density sweep](#row-density-issue-81), at its own kWp and, with the tilt free, its own tilt's hourly profile.
+
+   The density table adds a DC/AC column. The status line under the setting gives the site's ratio and clipped share.
+
+**Clipped share, NASA hourly 2020, open field, tilt ¾ of the latitude** (as a test checks):
+
+| Site | Peak, kW/kWp | DC/AC 1.1 | 1.2 | 1.3 | 1.4 | 1.5 |
+|---|---:|---:|---:|---:|---:|---:|
+| Lisbon | 1.08 | 0.04% | 0.17% | 0.97% | 2.48% | 4.52% |
+| Warsaw | 1.02 | 0.03% | 0.19% | 0.57% | 1.27% | 2.28% |
+| Oslo | 1.18 | 0.05% | 0.25% | 0.90% | 1.96% | 3.30% |
+| Cairo | 0.92 | 0.00% | 0.02% | 0.25% | 1.14% | 2.82% |
+| Sydney | 1.19 | 0.07% | 0.14% | 0.51% | 1.37% | 2.76% |
+| Madrid | 1.15 | 0.06% | 0.23% | 0.84% | 2.16% | 4.04% |
+| Johannesburg | 1.06 | 0.02% | 0.07% | 0.49% | 1.76% | 3.76% |
+
+(Before soiling by climate; the shares are those of the hourly energy after the 14% losses.)
+
+**The density illustration.** The setup is that of [#85](#with-the-tilt-free-issue-85): 1 ha, 600/kWp, 0.08/kWh, 6%, no land cost, soiling by climate, hourly 2020. The parcel carries 0.25–1.34 MWp from GCR 0.15 to 0.80.
+
+| Grid connection | Warsaw, highest site NPV, tilt free | Lisbon, the same |
+|---|---|---|
+| none | GCR 0.625 at 16° (213,700) | 0.80 at 7° (919,100) |
+| 1.0 MW | 0.625 at 16°, DC/AC 1.05 (213,700) | 0.80 at 7°, DC/AC 1.34 (902,600) |
+| 0.8 MW | 0.625 at 16°, DC/AC 1.31 (212,400) | 0.775 at 8°, DC/AC 1.63 (803,300) |
+| 0.6 MW | **0.525 at 24°**, DC/AC 1.47 (189,100) | **0.575 at 21°**, DC/AC 1.61 (653,600) |
+
+The tighter the connection, the sparser and steeper the best layout, at DC/AC ratios around 1.5. At the fixed tilt (Warsaw 39°), 0.6 MW leaves the optimum at 0.45 (DC/AC 1.26) and costs 2% of its NPV.
+
+**Limits:**
+- **A lower bound.** Hourly means smooth out short peaks, and since max(0, p − L) is convex, clipping the hour's mean power clips less than clipping the minutes would. A test checks this direction on two-hour means. Real clipping is higher, the more so on broken-cloud days.
+- **One year.** A sunnier or cloudier year clips differently.
+- **No row shading in the hourly model.** It works in an open field. Row shading cuts mostly low-sun hours, which rarely clip, but it is left out of the share.
+- **What is clipped.** The fixed array only. The tracker and bifacial columns of the economics table are compared unclipped on both sides, so with a tight limit their gains are overstated. The tracker's flatter day clips more, and a bifacial rear raises the peak.
+- **The best tilt at each spacing is chosen without the limit.** The limit then clips that tilt's profile. Choosing the tilt with the clipping in it could find a slightly better point.
+- **One number for the limit.** It stands for the inverters' AC rating or the grid connection. The inverter's efficiency curve and reactive power are not modelled; the system losses still hold the inverter's losses.
 
 ## Soiling by climate and tilt (issue #89)
 

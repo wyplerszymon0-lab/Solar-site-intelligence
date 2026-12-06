@@ -105,6 +105,11 @@ All notable changes to this project are documented here. The format follows
     system losses hold. A setting switches it off.
   - Ordinary tilts gain 1–1.5% at most validation sites, Cairo (BWh) loses 2%. In the Warsaw density illustration the
     NPV optimum moves from GCR 0.675 at 13° to 0.625 at 16°, above the 15° step (#89).
+- **Grid connection limit.**
+  - An optional AC limit in MW. One year of NASA POWER hourly data at the array's orientation gives the share
+    clipped at the site's DC/AC ratio (a lower bound: hourly means smooth short peaks).
+  - It comes off the capacity card's energy, the fixed array's economics and each spacing of the density sweep, which
+    gets a DC/AC column. At 0.6 MW on 1 ha, Warsaw's tilt-free NPV optimum moves from GCR 0.625 at 16° to 0.525 at 24° (#91).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:
