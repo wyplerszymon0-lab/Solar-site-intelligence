@@ -103,3 +103,56 @@ test('the setting: blank or not positive is no limit', () => {
   assert.equal(C.gridLimitSetting('1e9'), C.GRID_MW_RANGE[1]);
   assert.match(M.powerHourlyUrl(52.2297, 21.0122, 2025), /hourly\/point\?parameters=ALLSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DIFF,ALLSKY_SFC_SW_DNI,T2M&.*start=20250101&end=20251231&format=JSON&time-standard=UTC$/);
 });
+
+// The single-axis tracker at the same connection (issue #93).
+const trackerProfile = (name, options = {}) => {
+  const s = site(name);
+  return M.hourlyYield(hoursOf(s), s.lat, s.lon, 0, s.lat >= 0 ? 180 : 0,
+    { mounting: 'single-axis', trackerGcr: 0.35, ...options, keepHours: true });
+};
+
+test('tracker: the hours add up to the year, with the soiling at 10°', () => {
+  const r = trackerProfile('lisbon');
+  assert.ok(Math.abs(r.hourly.reduce((a, b) => a + b, 0) - r.annual) < 1e-9);
+  const soiled = trackerProfile('lisbon', { soilingClass: 'Csb' });
+  assert.ok(Math.abs(soiled.annual / r.annual - M.soilingFactor('Csb', M.TRACKER_SOILING_TILT)) < 1e-12);
+});
+
+test('tracker: at the same DC/AC it clips less at high latitudes, about as much near the tropics', () => {
+  // When written (2020, fixed at ¾ latitude, tracker GCR 0.35), at 1.5: Warsaw 2.28 vs 0.82%,
+  // Oslo 3.30 vs 1.29%; Cairo 2.82 vs 3.21%, Johannesburg 3.76 vs 3.82%.
+  const at = (name, r) => {
+    const s = site(name);
+    return [M.clippedShare(profile(name, Math.round(Math.abs(s.lat) * 0.75)).hourly, r), M.clippedShare(trackerProfile(name).hourly, r)];
+  };
+  for (const name of ['warsaw', 'oslo']) {
+    const [f, t] = at(name, 1.5);
+    assert.ok(t < f / 2, `${name} ${f} ${t}`);
+  }
+  for (const name of ['cairo', 'johannesburg', 'sydney']) {
+    const [f, t] = at(name, 1.5);
+    assert.ok(Math.abs(t / f - 1) < 0.2, `${name} ${f} ${t}`);
+  }
+});
+
+test('tracker break-even: clipped at each layout\'s own DC/AC on the same parcel', () => {
+  // Lisbon, 1 ha, 600/kWp, 0.08/kWh, 6%: fixed rows at the optimal tilt and the winter-noon
+  // spacing carry 898 kWp, tracker rows at GCR 0.35 588 kWp. On 0.5 MW the fixed layout runs
+  // at DC/AC 1.80 and clips 12%, the tracker at 1.18 almost nothing, so the tracker may cost
+  // more: when written 330 → 508 a kWp.
+  const s = site('lisbon'), c = M.parsePowerClimatology(require('./fixtures/nasa-power-lisbon.json'));
+  const inputs = { capex: 600, price: 0.08, rate: 0.06, om: 10, lifetime: 25, degradation: 0.005 };
+  const o = { soilingClass: 'Csb' };
+  const tilt = M.bestTilt(c, s.lat, 180, o).tilt, gcr = C.groundCoverageRatio(s.lat, tilt, 0);
+  const fy = M.monthlyYield(c, s.lat, tilt, 180, { ...o, rowGcr: gcr, rowBlocks: 2 }).annual;
+  const ty = M.monthlyYield(c, s.lat, 0, 180, { ...o, mounting: 'single-axis', trackerGcr: 0.35 }).annual;
+  const kWp = (g) => C.siteCapacity({ areaM2: 10000, gcr: g, moduleEfficiency: 0.21, usableShare: 0.8 }).kWp;
+  const fs_ = M.clippedShare(profile('lisbon', tilt, o).hourly, kWp(gcr) / 500);
+  const ts = M.clippedShare(trackerProfile('lisbon', o).hourly, kWp(0.35) / 500);
+  const be = (a, b) => E.compareAlternative(inputs, [{ yieldKwh: a, altYieldKwh: b }])[0].breakEven;
+  assert.ok(kWp(gcr) > kWp(0.35));
+  assert.ok(fs_ > 0.1 && ts < 0.005, `${fs_} ${ts}`);
+  assert.ok(be(fy * (1 - fs_), ty * (1 - ts)) > be(fy, ty) * 1.4);
+  // No limit: nothing changes.
+  assert.equal(be(fy * (1 - M.clippedShare(profile('lisbon', tilt, o).hourly, null)), ty), be(fy, ty));
+});
