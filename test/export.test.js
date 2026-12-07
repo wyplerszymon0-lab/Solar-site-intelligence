@@ -61,6 +61,8 @@ test('site boundary carries annual and monthly yield with its source', () => {
     tracker_rotation_limit_deg: null,
     tracker_capacity_kwp: null,
     tracker_energy_mwh_per_year: null,
+    tracker_dc_ac_ratio: null,
+    tracker_clipping_loss_pct: null,
     tracker_p50_kwh_per_kwp: null,
     tracker_p90_kwh_per_kwp: null,
     tracker_energy_mwh_per_year_p90: null,

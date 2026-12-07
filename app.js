@@ -223,7 +223,9 @@ const I18N = {
     'grid.loading': 'Loading NASA POWER hourly data ({year})…',
     'grid.error': 'Hourly data unavailable: no clipping counted.',
     'grid.waiting': 'Clipping applies once satellite irradiance and the capacity card are in.',
-    'grid.loss': 'DC/AC {ratio} ({mwp} MWp on {mw} MW AC): {pct}% of the energy clipped (NASA POWER hourly {year}, a lower bound). The capacity card\'s energy, the fixed array\'s economics and every spacing of the density sweep include it; the tracker and bifacial columns do not.',
+    'grid.loss': 'DC/AC {ratio} ({mwp} MWp on {mw} MW AC): {pct}% of the energy clipped (NASA POWER hourly {year}, a lower bound). The capacity card\'s energy, the fixed array\'s economics and every spacing of the density sweep include it; the bifacial columns do not.',
+    'grid.tracker': ' Tracker layout: DC/AC {ratio} ({mwp} MWp), {pct}% clipped; its energy and its comparison with the fixed array include it.',
+    'grid.trackerBifacial': ' Tracker layout: DC/AC {ratio} ({mwp} MWp), {pct}% clipped; its energy includes it, but with bifacial modules the tracker is compared with the fixed rows unclipped, as the hourly model has no rear side.',
     'econ.densityGrid': ' Grid connection {mw} MW AC: each spacing is clipped at its own DC/AC ratio, so denser rows lose more.',
     'econ.densityNoGrid': ' No grid connection limit is set (Configuration), so every spacing feeds all its power.',
     'cfg.soiling': 'SOILING',
@@ -511,7 +513,9 @@ const I18N = {
     'grid.loading': 'Wczytuję godzinowe dane NASA POWER ({year})…',
     'grid.error': 'Dane godzinowe niedostępne: obcinanie nie jest liczone.',
     'grid.waiting': 'Obcinanie zadziała, gdy wczytają się dane satelitarne i karta mocy.',
-    'grid.loss': 'DC/AC {ratio} ({mwp} MWp na {mw} MW AC): obcięte {pct}% energii (godzinowe dane NASA POWER {year}, dolne oszacowanie). Uwzględniają to energia na karcie mocy, ekonomia układu stałego i każdy rozstaw w analizie gęstości; kolumny trackera i modułów dwustronnych nie.',
+    'grid.loss': 'DC/AC {ratio} ({mwp} MWp na {mw} MW AC): obcięte {pct}% energii (godzinowe dane NASA POWER {year}, dolne oszacowanie). Uwzględniają to energia na karcie mocy, ekonomia układu stałego i każdy rozstaw w analizie gęstości; kolumny modułów bifacjalnych nie.',
+    'grid.tracker': ' Układ z trackerami: DC/AC {ratio} ({mwp} MWp), obcięte {pct}%; uwzględniają to jego energia i porównanie z układem stałym.',
+    'grid.trackerBifacial': ' Układ z trackerami: DC/AC {ratio} ({mwp} MWp), obcięte {pct}%; uwzględnia to jego energia, ale przy modułach bifacjalnych tracker jest porównywany z rzędami stałymi bez obcinania, bo model godzinowy nie ma tylnej strony.',
     'econ.densityGrid': ' Przyłącze {mw} MW AC: każdy rozstaw jest obcinany przy własnym stosunku DC/AC, więc gęstsze rzędy tracą więcej.',
     'econ.densityNoGrid': ' Nie ustawiono limitu przyłącza (Konfiguracja), więc każdy rozstaw oddaje całą moc.',
     'cfg.soiling': 'ZABRUDZENIE',
@@ -975,8 +979,9 @@ function economicsFor(stats) {
   if (!inputs) return null;
   const run = (yieldKwh) => ({ yieldKwh, ...SolarEconomics.evaluate({ ...inputs, yieldKwh }) });
   const p50Yield = stats.variability ? stats.variability.p50 : stats.yieldEst;
-  // With a grid limit (issue #91) the fixed array's own columns lose the clipped share; the
-  // tracker and bifacial comparisons below keep the unclipped yields on both sides.
+  // With a grid limit (issue #91) the fixed array's own columns lose the clipped share. The
+  // monofacial tracker is compared clipped on both sides, each at its own DC/AC (issue #93);
+  // the bifacial comparisons keep the unclipped yields on both sides (no hourly rear side).
   const kept = stats.clipping ? 1 - stats.clipping.share : 1;
   let tracker = null;
   if (stats.tracker && stats.yieldSource === 'satellite') {
@@ -987,17 +992,19 @@ function economicsFor(stats) {
     const bt = stats.tracker.bifacial, bf = stats.bifacial, both = !!(bt && bf);
     const fixedSide = both ? bf : { yield: stats.yieldEst, variability: stats.variability };
     const trackerSide = both ? bt : stats.tracker;
+    const clipped = !both && stats.clipping && stats.tracker.clipping;
+    const keptFixed = clipped ? kept : 1, keptTracker = clipped ? 1 - stats.tracker.clipping.share : 1;
     const levels = [{
-      yieldKwh: fixedSide.variability ? fixedSide.variability.p50 : fixedSide.yield,
-      altYieldKwh: trackerSide.variability ? trackerSide.variability.p50 : trackerSide.yield,
+      yieldKwh: (fixedSide.variability ? fixedSide.variability.p50 : fixedSide.yield) * keptFixed,
+      altYieldKwh: (trackerSide.variability ? trackerSide.variability.p50 : trackerSide.yield) * keptTracker,
     }];
     if (fixedSide.variability && trackerSide.variability) {
-      levels.push({ yieldKwh: fixedSide.variability.p90LongTerm, altYieldKwh: trackerSide.variability.p90LongTerm });
+      levels.push({ yieldKwh: fixedSide.variability.p90LongTerm * keptFixed, altYieldKwh: trackerSide.variability.p90LongTerm * keptTracker });
     }
     const extraCapex = inputs.trackerExtraCapex == null || (both && inputs.bifacialExtraCapex == null)
       ? null : inputs.trackerExtraCapex + (both ? inputs.bifacialExtraCapex : 0);
     const [p50, p90 = null] = SolarEconomics.compareAlternative(inputs, levels, { extraCapex, extraOm: inputs.trackerExtraOm });
-    tracker = { ...p50, p90, bifacial: both, extraCapex };
+    tracker = { ...p50, p90, bifacial: both, extraCapex, clipped: !!clipped };
   }
   // Bifacial modules on the same rows (issue #69), at P50 and the 10-year P90 when the
   // yearly series is in; same O&M as monofacial modules.
@@ -1509,6 +1516,18 @@ function computeSiteStats(data) {
       kWp: c.kWp, haPerMWp: c.haPerMWp, moduleEfficiency, usableShare,
       mwh: c.kWp * (tv ? tv.p50 : tracker.yield) / 1000, mwhP90: tv ? c.kWp * tv.p90Year / 1000 : null,
     };
+    // Grid connection (issue #93): the tracker layout on the same parcel and connection, clipped
+    // at its own DC/AC on its own hourly profile (backtracking, GCR, limit, soiling at 10°).
+    if (gridMw != null && yieldSource === 'satellite' && hourlyEntry && typeof hourlyEntry === 'object') {
+      const hourly = SolarModel.hourlyYield(hourlyEntry.hours, centerLat, centerLon, 0, facingAz, {
+        systemLoss, horizon, groundAlbedo: ground.albedo, soilingClass, keepHours: true,
+        mounting: 'single-axis', trackerGcr: tracker.gcr, trackerLimit: tracker.limit,
+      }).hourly;
+      const ratio = c.kWp / 1000 / gridMw, share = SolarModel.clippedShare(hourly, ratio);
+      tracker.clipping = { ratio, share, pct: Math.round(share * 1000) / 10 };
+      tracker.capacity.mwh *= 1 - share;
+      if (tracker.capacity.mwhP90 != null) tracker.capacity.mwhP90 *= 1 - share;
+    }
   }
 
   // Bifacial fixed rows (issue #67): the same array, layout and data, plus the rear side.
@@ -1559,6 +1578,12 @@ function computeSiteStats(data) {
       const bv = tracker.bifacial.variability;
       tracker.bifacial.mwh = tracker.capacity.kWp * (bv ? bv.p50 : tracker.bifacial.yield) / 1000;
       tracker.bifacial.mwhP90 = bv ? tracker.capacity.kWp * bv.p90Year / 1000 : null;
+      // The monofacial tracker's clipped share stands in for the bifacial one (issue #93):
+      // the hourly model has no rear side, and the rear raises the peak, so it is low.
+      if (tracker.clipping) {
+        tracker.bifacial.mwh *= 1 - tracker.clipping.share;
+        if (tracker.bifacial.mwhP90 != null) tracker.bifacial.mwhP90 *= 1 - tracker.clipping.share;
+      }
     }
   }
 
@@ -1826,7 +1851,12 @@ function renderGridStatus(stats) {
     : t('grid.loss', {
       ratio: c.ratio.toFixed(2), mwp: (stats.capacity.kWp / 1000).toFixed(2), mw: c.mw.toLocaleString(),
       pct: c.pct.toLocaleString(), year: c.year,
-    });
+    }) + (stats.tracker?.clipping
+      ? t(stats.tracker.bifacial && stats.bifacial ? 'grid.trackerBifacial' : 'grid.tracker', {
+        ratio: stats.tracker.clipping.ratio.toFixed(2), mwp: (stats.tracker.capacity.kWp / 1000).toFixed(2),
+        pct: stats.tracker.clipping.pct.toLocaleString(),
+      })
+      : '');
 }
 
 function renderSoilingStatus(stats) {
@@ -2443,7 +2473,12 @@ function buildInitialPrompt(stats) {
     (stats.clipping
       ? `GRID CONNECTION (user setting): ${stats.clipping.mw} MW AC for ${(stats.capacity.kWp / 1000).toFixed(2)} MWp DC, DC/AC ${stats.clipping.ratio.toFixed(2)}; ` +
         `${stats.clipping.pct}% of the energy clipped (NASA POWER hourly ${stats.clipping.year} at the array's orientation, a lower bound as hourly means smooth short peaks). ` +
-        `The site energy, the fixed array's economics and the density sweep include it; the tracker and bifacial comparisons do not.\n`
+        `The site energy, the fixed array's economics and the density sweep include it; the bifacial comparisons do not.` +
+        (stats.tracker?.clipping
+          ? ` Tracker layout: ${(stats.tracker.capacity.kWp / 1000).toFixed(2)} MWp, DC/AC ${stats.tracker.clipping.ratio.toFixed(2)}, ${stats.tracker.clipping.pct}% clipped ` +
+            `(its own hourly profile with backtracking); its energy includes it, and so does its comparison with the fixed array` +
+            (stats.tracker.bifacial && stats.bifacial ? ` except with bifacial modules, compared unclipped (no hourly rear side)` : '') + '.'
+          : '') + `\n`
       : stats.gridMw != null ? `GRID CONNECTION: ${stats.gridMw} MW AC set, clipping not computed yet (hourly data not loaded).\n` : '') +
     (stats.soiling
       ? `CLIMATE: Köppen–Geiger ${stats.soiling.koppen} (Peel et al. 2007 criteria on NASA POWER monthly temperature and precipitation). ` +

@@ -80,6 +80,9 @@
           tracker_rotation_limit_deg: stats.yieldSource === 'satellite' && stats.tracker ? stats.tracker.limit : null,
           tracker_capacity_kwp: stats.yieldSource === 'satellite' && stats.tracker?.capacity ? Math.round(stats.tracker.capacity.kWp) : null,
           tracker_energy_mwh_per_year: stats.yieldSource === 'satellite' && stats.tracker?.capacity ? Math.round(stats.tracker.capacity.mwh) : null,
+          // The tracker layout at the same grid connection (issue #93); its energy above is after clipping.
+          tracker_dc_ac_ratio: stats.tracker?.clipping ? Math.round(stats.tracker.clipping.ratio * 100) / 100 : null,
+          tracker_clipping_loss_pct: stats.tracker?.clipping ? stats.tracker.clipping.pct : null,
           // Tracker P50 / 1-year P90 per kWp and the site's P90 energy (issue #75); null without the yearly series.
           tracker_p50_kwh_per_kwp: stats.tracker?.variability ? stats.tracker.variability.p50 : null,
           tracker_p90_kwh_per_kwp: stats.tracker?.variability ? stats.tracker.variability.p90Year : null,

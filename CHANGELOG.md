@@ -110,6 +110,12 @@ All notable changes to this project are documented here. The format follows
     clipped at the site's DC/AC ratio (a lower bound: hourly means smooth short peaks).
   - It comes off the capacity card's energy, the fixed array's economics and each spacing of the density sweep, which
     gets a DC/AC column. At 0.6 MW on 1 ha, Warsaw's tilt-free NPV optimum moves from GCR 0.625 at 16° to 0.525 at 24° (#91).
+- **Grid connection limit for the tracker.**
+  - The single-axis tracker is clipped on the same connection at its own DC/AC, from its own hourly profile with
+    backtracking. This applies to the tracker card's energy and to its comparison with the fixed array; bifacial
+    comparisons stay unclipped.
+  - At the same DC/AC the tracker clips less at high latitudes (Warsaw 0.82 vs 2.28% at 1.5), which corrects the #91
+    note. On 1 ha in Lisbon at 0.5 MW the fixed layout's 898 kWp clip 12%, and the tracker break-even rises from 330 to 508/kWp (#93).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:

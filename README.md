@@ -24,7 +24,7 @@ Upload your geodetic CSV, visualize measurement points on an interactive map, an
 - **Energy yield from satellite irradiance** — annual and monthly kWh/kWp computed from NASA POWER satellite data for every complete year since 2001 (now 2001–2025) at the exact site, at the surveyed tilt and azimuth (see [Yield model](#yield-model))
 - **Climate-specific optimal tilt** — the equator-facing tilt that maximises annual yield for this site's climate, found numerically instead of a latitude rule of thumb
 - **Orientation check** — how much yield the surveyed orientation loses versus the optimum at the same site
-- **Grid connection limit** — with the site's AC limit in MW, the energy clipped at its DC/AC ratio from one year of NASA POWER hourly data, in the site's energy, its economics and each spacing of the row-density sweep (see [Grid connection limit](#grid-connection-limit-issue-91))
+- **Grid connection limit** — with the site's AC limit in MW, the energy clipped at its DC/AC ratio from one year of NASA POWER hourly data, in the site's energy, its economics, each spacing of the row-density sweep and the single-axis tracker at its own DC/AC (see [Grid connection limit](#grid-connection-limit-issue-91))
 - **Climate class and soiling** — the site's Köppen–Geiger class from NASA POWER's temperature and precipitation, and soiling by climate and tilt from IEA PVPS Task 13's table in place of a fixed share of the losses (see [Soiling by climate and tilt](#soiling-by-climate-and-tilt-issue-89))
 - **Row-spacing / panel-count estimate** — suggested row spacing and how many rows fit the site, sized to avoid self-shading near the winter solstice
 - **Capacity of the whole site** — MWp (DC), MWh a year at P50 and P90, land per MWp and the whole site's investment, revenue and NPV, from the area, the row layout's ground coverage ratio and your module efficiency (see [Site capacity](#site-capacity-issue-45))
@@ -902,9 +902,44 @@ The tighter the connection, the sparser and steeper the best layout, at DC/AC ra
 - **A lower bound.** Hourly means smooth out short peaks, and since max(0, p − L) is convex, clipping the hour's mean power clips less than clipping the minutes would. A test checks this direction on two-hour means. Real clipping is higher, the more so on broken-cloud days.
 - **One year.** A sunnier or cloudier year clips differently.
 - **No row shading in the hourly model.** It works in an open field. Row shading cuts mostly low-sun hours, which rarely clip, but it is left out of the share.
-- **What is clipped.** The fixed array only. The tracker and bifacial columns of the economics table are compared unclipped on both sides, so with a tight limit their gains are overstated. The tracker's flatter day clips more, and a bifacial rear raises the peak.
+- **What is clipped.** The fixed array and, since [#93](#the-tracker-issue-93), the monofacial tracker. The bifacial columns of the economics table are compared unclipped on both sides, because the hourly model has no rear side; with a tight limit their gains are overstated, as the rear raises the peak.
 - **The best tilt at each spacing is chosen without the limit.** The limit then clips that tilt's profile. Choosing the tilt with the clipping in it could find a slightly better point.
 - **One number for the limit.** It stands for the inverters' AC rating or the grid connection. The inverter's efficiency curve and reactive power are not modelled; the system losses still hold the inverter's losses.
+
+### The tracker (issue #93)
+
+The tracker layout is clipped on the same connection too:
+- **The profile.** It has its own hourly profile from the same hourly model, with backtracking, its GCR and rotation limit, and soiling at the tracker tilt of 10°.
+- **The ratio.** Its own DC/AC is the tracker layout's kWp over the same MW.
+- **Where it applies.** The tracker card's energy and the tracker columns of the economics table (P50, the 10-year P90 and the break-even) set the clipped fixed array against the clipped tracker.
+- **With bifacial modules.** The tracker's energy takes the monofacial share. The comparison with the bifacial fixed rows stays unclipped on both sides, because the hourly model has no rear side.
+
+**At the same DC/AC** (hourly 2020, open field, fixed tilt ¾ of the latitude, tracker GCR 0.35), clipped share fixed / tracker:
+
+| Site | 1.2 | 1.3 | 1.5 |
+|---|---|---|---|
+| Lisbon | 0.17 / 0.06% | 0.97 / 0.63% | 4.52 / 4.48% |
+| Warsaw | 0.19 / 0.01% | 0.57 / 0.07% | 2.28 / 0.82% |
+| Oslo | 0.25 / 0.04% | 0.90 / 0.15% | 3.30 / 1.29% |
+| Cairo | 0.02 / 0.02% | 0.25 / 0.25% | 2.82 / 3.21% |
+| Sydney | 0.14 / 0.17% | 0.51 / 0.58% | 2.76 / 3.02% |
+| Madrid | 0.23 / 0.09% | 0.84 / 0.39% | 4.04 / 3.80% |
+| Johannesburg | 0.07 / 0.08% | 0.49 / 0.72% | 3.76 / 3.82% |
+
+The tracker spreads its energy over the day, but that does not make it clip more. At high latitudes a horizontal-axis tracker's noon peak is lower than a tilted fixed array's (Warsaw 0.92 vs 1.02 kW/kWp), so it clips less. Near the tropics both clip about the same. (Before #93 this README said the tracker's flatter day clips more; that held barely, and only at the lower latitudes.)
+
+**On the same parcel the DC/AC ratios differ.** In the illustration (Lisbon, 1 ha, 600/kWp, 0.08/kWh, 6%, soiling by climate), the fixed rows at the optimal 33° and the winter-noon spacing (GCR 0.535) carry 898 kWp. Tracker rows at GCR 0.35 carry 588 kWp. The break-even is the extra investment per kWp at which the tracker matches the fixed array's NPV.
+
+| Grid connection | Fixed: DC/AC, clipped | Tracker: DC/AC, clipped | Break-even |
+|---|---|---|---|
+| none | – | – | 330 |
+| 0.6 MW | 1.50, 4.9% | 0.98, 0.0% | 402 |
+| 0.5 MW | 1.80, 12.1% | 1.18, 0.05% | 508 |
+| 0.4 MW | 2.25, 22.4% | 1.47, 4.0% | 591 |
+
+At Warsaw the winter-noon spacing is sparser than the tracker's (GCR 0.31: 518 vs 588 kWp), and the break-even barely moves: 115 → 114 at 0.4 MW.
+
+**What this compares.** It compares the two layouts the parcel carries, not the two technologies at one ratio. Much of the tracker's gain under a tight limit is the fixed layout's overbuilding. Fixed rows set sparser clip less, and the [density table](#row-density-issue-81) under the same limit shows the spacing where they do best.
 
 ## Soiling by climate and tilt (issue #89)
 
