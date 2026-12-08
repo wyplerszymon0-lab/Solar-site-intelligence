@@ -681,6 +681,7 @@
       east: -Math.cos(d) * Math.sin(omega),
       north: Math.cos(phi) * Math.sin(d) - Math.sin(phi) * Math.cos(d) * Math.cos(omega),
       dayOfYear: doy,
+      declination: d, omega,
     };
   }
 
@@ -748,8 +749,21 @@
     const tracking = o.mounting === 'single-axis';
     if (o.soilingClass != null && !KOPPEN_CLASSES.includes(o.soilingClass)) throw new Error(`unknown Köppen–Geiger class: ${o.soilingClass}`);
     const soiling = o.soilingClass != null ? soilingFactor(o.soilingClass, tracking ? TRACKER_SOILING_TILT : tilt) : 1;
+    // Bifacial modules (issue #95): the rear of each hour from the same infinite-sheds model as
+    // the mean day (rearAtMoment), the hour's sun in place of the mean day's moments.
+    const bifacial = o.bifaciality != null;
+    if (bifacial) {
+      if (!(o.bifaciality > 0 && o.bifaciality <= 1)) throw new Error('bifaciality must be in (0, 1]');
+      if (tracking && o.trackerGcr == null) throw new Error('a bifacial tracker needs its rows: set trackerGcr');
+      if (!tracking && validGcr(o.bifacialGcr) == null) throw new Error('bifacial fixed rows need their rows: set bifacialGcr');
+      if (!(o.rearLoss >= 0 && o.rearLoss < 1)) throw new Error('rear loss must be in [0, 1)');
+    }
+    const rearViews = bifacial && !tracking ? rowViews(tilt, o.bifacialGcr, o.rowGrade) : null;
+    const phiRad = lat * DEG, gammaFixed = (compassAz - 180) * DEG;
     // keepHours (issue #91): also return each hour's yield (kWh/kWp, i.e. mean kW/kWp), 0 where no data.
     const perHour = o.keepHours ? new Float64Array(hours.ghi.length) : null;
+    // With bifacial modules also each hour's rear irradiance, W/m² before bifaciality (issue #95).
+    const rearPerHour = o.keepHours && o.bifaciality != null ? new Float64Array(hours.ghi.length) : null;
     const maxR = maxRotation(o.trackerLimit), gcr = validGcr(o.trackerGcr);
     const k = (deg) => (o.iamB0 > 0 ? incidenceModifier(Math.cos(deg * DEG), o.iamB0) : 1);
     const fixedN = {
@@ -759,7 +773,7 @@
     };
     const fixedK = { sky: k(skyIncidenceDeg(tilt)), ground: k(groundIncidenceDeg(tilt)) };
     const monthly = new Array(12).fill(0);
-    let poaTotal = 0, used = 0;
+    let poaTotal = 0, used = 0, rearTotal = 0;
     for (let i = 0; i < hours.ghi.length; i++) {
       const G = hours.ghi[i], Dh = hours.diffuse[i], B = hours.dni[i], T = hours.temp[i];
       const W = faiman ? hours.wind[i] : 0;
@@ -767,9 +781,9 @@
       used++;
       const startMs = hours.startMs + i * 3600000;
       const s = sunPosition(lat, lon, startMs + 1800000);
-      let n = fixedN, kk = fixedK, beta = tilt;
+      let n = fixedN, kk = fixedK, beta = tilt, R = 0;
       if (tracking) {
-        const { R } = trackerRotation(s.east, Math.max(s.up, 1e-9), maxR, gcr);
+        R = trackerRotation(s.east, Math.max(s.up, 1e-9), maxR, gcr).R;
         n = { east: Math.sin(R), north: 0, up: Math.cos(R) };
         beta = Math.abs(R) / DEG;
         kk = { sky: k(skyIncidenceDeg(beta)), ground: k(groundIncidenceDeg(beta)) };
@@ -786,17 +800,35 @@
       const A = o.skyModel === 'hay-davies' && sunUp ? Math.min(1, B / E0n) : 0;
       const beamOn = sunUp && !shaded ? B * Math.max(0, cosT) * reflect : 0;
       const circumsolar = sunUp && !shaded ? Dh * A * Math.max(0, cosT) / Math.max(s.up, 0.087) * reflect : 0;
-      const poa = beamOn + circumsolar +
+      const front = beamOn + circumsolar +
         Dh * (1 - A) * (1 + n.up) / 2 * kk.sky +
         G * o.groundAlbedo * (1 - n.up) / 2 * kk.ground;
+      // The rear: beam-like light (beam + circumsolar, none behind the skyline) and isotropic
+      // diffuse on the horizontal, as lightMoments gives them, with the circumsolar spread as
+      // on the front (sun height floored at 5°).
+      let rear = 0;
+      if (bifacial) {
+        const cosZ = Math.max(s.up, 1e-9);
+        const Bh = sunUp && !shaded ? (B + Dh * A / Math.max(s.up, 0.087)) * cosZ : 0;
+        const m = { omega: s.omega, cosZ };
+        const r = tracking
+          ? rearAtMoment(phiRad, s.declination, m, Math.abs(R), R >= 0 ? -Math.PI / 2 : Math.PI / 2, gcr, Bh, Dh * (1 - A), o.groundAlbedo)
+          : rearAtMoment(phiRad, s.declination, m, tilt * DEG, gammaFixed, o.bifacialGcr, Bh, Dh * (1 - A), o.groundAlbedo, o.rowGrade, rearViews);
+        rear = r.sky + r.ground + r.beam;
+      }
+      const poa = front + (bifacial ? o.bifaciality * (1 - o.rearLoss) * rear : 0);
       const Tm = faiman ? T + poa / (o.faimanU0 + o.faimanU1 * W) : T + o.cellTempRise;
       const efficiency = o.power === 'huld' ? huldEfficiency(poa, Tm) : 1 + o.tempCoeff * (Tm - 25);
       const e = poa / 1000 * (1 - o.systemLoss) * soiling * efficiency;
       monthly[new Date(startMs).getUTCMonth()] += e;
       if (perHour) perHour[i] = e;
+      if (rearPerHour) rearPerHour[i] = rear;
       poaTotal += poa / 1000;
+      rearTotal += rear / 1000;
     }
-    return { monthly, annual: monthly.reduce((a, b) => a + b, 0), poaAnnual: poaTotal, hoursUsed: used, hourly: perHour };
+    // poaAnnual includes the rear after bifaciality, as monthlyYield's; rearAnnual (issue #95): the rear's
+    // before bifaciality, 0 if monofacial.
+    return { monthly, annual: monthly.reduce((a, b) => a + b, 0), poaAnnual: poaTotal, rearAnnual: rearTotal, hoursUsed: used, hourly: perHour, hourlyRear: rearPerHour };
   }
 
   // Annual yield for every whole-degree tilt from 0 to maxTilt at a fixed azimuth.
@@ -1108,7 +1140,7 @@
     exceedanceWithEstimate, ESTIMATE_UNCERTAINTY, TRACKER_ESTIMATE_UNCERTAINTY, LOSS_UNCERTAINTY, NO_LOSS_UNCERTAINTY, FIRST_SERIES_YEAR, horizonAt, sunPath,
     systemLossFraction, SYSTEM_LOSS_MAX_PCT, climatologyIsFresh, CLIMATOLOGY_MAX_AGE_DAYS, DEFAULTS,
     extraterrestrialDaily, SKY_MODELS, BEAM_PROFILES, MOUNTINGS, trackerDayFactors, trackerAngles, dayMoments,
-    sunPosition, parsePowerHourly, hourlyYield, huldEfficiency, powerHourlyUrl, clippedShare,
+    sunPosition, parsePowerHourly, hourlyYield, huldEfficiency, powerHourlyUrl, clippedShare, trackerRotation,
     rearViewFactors, groundSkyView, rowViews, groundSunlitShare, rearDayIrradiation, trackerRearDayIrradiation, MEAN_DAY,
     frontDayIrradiation, rowShadedFraction,
     powerSnowUrl, parsePowerSnow, snowClimatology, townsendSnowLoss, SNOW_TO_WATER, SNOW_EVENT_CM, SNOW_ALBEDO,

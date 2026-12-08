@@ -902,7 +902,12 @@ The tighter the connection, the sparser and steeper the best layout, at DC/AC ra
 - **A lower bound.** Hourly means smooth out short peaks, and since max(0, p − L) is convex, clipping the hour's mean power clips less than clipping the minutes would. A test checks this direction on two-hour means. Real clipping is higher, the more so on broken-cloud days.
 - **One year.** A sunnier or cloudier year clips differently.
 - **No row shading in the hourly model.** It works in an open field. Row shading cuts mostly low-sun hours, which rarely clip, but it is left out of the share.
-- **What is clipped.** The fixed array and, since [#93](#the-tracker-issue-93), the monofacial tracker. The bifacial columns of the economics table are compared unclipped on both sides, because the hourly model has no rear side; with a tight limit their gains are overstated, as the rear raises the peak.
+- **What is clipped.** Everything with a grid connection:
+  - the fixed array;
+  - the monofacial tracker, since [#93](#the-tracker-issue-93);
+  - the bifacial layouts, since [#95](#bifacial-layouts-issue-95), with the rear side in the hourly model.
+
+  Every comparison in the economics table sets one clipped layout against another.
 - **The best tilt at each spacing is chosen without the limit.** The limit then clips that tilt's profile. Choosing the tilt with the clipping in it could find a slightly better point.
 - **One number for the limit.** It stands for the inverters' AC rating or the grid connection. The inverter's efficiency curve and reactive power are not modelled; the system losses still hold the inverter's losses.
 
@@ -912,7 +917,7 @@ The tracker layout is clipped on the same connection too:
 - **The profile.** It has its own hourly profile from the same hourly model, with backtracking, its GCR and rotation limit, and soiling at the tracker tilt of 10°.
 - **The ratio.** Its own DC/AC is the tracker layout's kWp over the same MW.
 - **Where it applies.** The tracker card's energy and the tracker columns of the economics table (P50, the 10-year P90 and the break-even) set the clipped fixed array against the clipped tracker.
-- **With bifacial modules.** The tracker's energy takes the monofacial share. The comparison with the bifacial fixed rows stays unclipped on both sides, because the hourly model has no rear side.
+- **With bifacial modules.** Since [#95](#bifacial-layouts-issue-95), each bifacial layout is clipped on its own profile with the rear side.
 
 **At the same DC/AC** (hourly 2020, open field, fixed tilt ¾ of the latitude, tracker GCR 0.35), clipped share fixed / tracker:
 
@@ -940,6 +945,66 @@ The tracker spreads its energy over the day, but that does not make it clip more
 At Warsaw the winter-noon spacing is sparser than the tracker's (GCR 0.31: 518 vs 588 kWp), and the break-even barely moves: 115 → 114 at 0.4 MW.
 
 **What this compares.** It compares the two layouts the parcel carries, not the two technologies at one ratio. Much of the tracker's gain under a tight limit is the fixed layout's overbuilding. Fixed rows set sparser clip less, and the [density table](#row-density-issue-81) under the same limit shows the spacing where they do best.
+
+### Bifacial layouts (issue #95)
+
+The hourly model now has the rear side. For each hour, the rear irradiance comes from the same infinite-sheds model as the mean day (`rearAtMoment`, [#67](#bifacial-modules-issue-67), [#73](#bifacial-trackers-issue-73)):
+- **Fixed rows** at their GCR and grade.
+- **Trackers** at each hour's rotation with backtracking.
+- **The sun** is the hour's own instead of the mean day's moments.
+- **The light** is split the same way: beam and the Hay–Davies circumsolar share as beam, the rest isotropic.
+
+Then the rear is used as in `monthlyYield`:
+- **In the plane of array:** bifaciality × (1 − rear loss) × the rear is added.
+- **In the temperature:** it counts in the module's temperature too.
+
+**What gets clipped.** With a grid connection set, each bifacial layout is clipped on its own profile:
+- the bifacial fixed rows at the capacity card's DC/AC;
+- the bifacial tracker at the tracker layout's DC/AC.
+
+It applies to their energy and to every comparison: bifacial against monofacial fixed rows, and bifacial tracker against bifacial fixed rows.
+
+**Against pvlib.** `pvlib.bifacial.infinite_sheds.get_irradiance_poa` (0.16.1) ran on every daylight hour of the 2020 fixture at the seven sites. It used the app's sun and light split, and for trackers the app's rotations. There were 28 cases:
+- fixed rows at GCR 0.4 / albedo 0.25 and 0.6 / 0.5;
+- trackers at 0.35 / 0.25 with no limit and 0.45 / 0.5 with ±60°.
+
+**Results:**
+- **Annual rear:** within 0.03–0.07% of pvlib.
+- **Brightest hours:** the five brightest rear hours of each case are within 0.15%.
+
+So the hourly rear is the mean day's rear model, evaluated hour by hour.
+
+**Against the mean day.** The bifacial gain from the hourly model (2020) and from the mean day (climatology) agree within 0.8 points at the seven sites, fixed and tracker. Example values, for bifaciality 0.7 and albedo 0.25:
+- Lisbon fixed rows: 8.4% hourly, 8.5% mean day;
+- Warsaw fixed rows: 8.6% hourly, 9.0% mean day;
+- Cairo tracker: 7.9% hourly, 7.4% mean day.
+
+**The rear raises the peak.** Clipped share at the same DC/AC, monofacial / bifacial. Fixed rows at ¾ of the latitude, GCR 0.4, bifaciality 0.7, albedo 0.25, hourly 2020, open-field front:
+
+| Site | Peak, kW/kWp | DC/AC 1.2 | 1.3 | 1.5 |
+|---|---|---|---|---|
+| Lisbon | 1.08 / 1.18 | 0.18 / 0.92% | 1.01 / 2.53% | 4.59 / 7.13% |
+| Warsaw | 1.02 / 1.07 | 0.20 / 0.40% | 0.59 / 1.04% | 2.34 / 3.35% |
+| Oslo | 1.18 / 1.23 | 0.27 / 0.53% | 0.95 / 1.47% | 3.40 / 4.36% |
+| Cairo | 0.92 / 1.01 | 0.02 / 0.29% | 0.26 / 1.37% | 2.86 / 5.74% |
+| Sydney | 1.19 / 1.26 | 0.14 / 0.51% | 0.52 / 1.44% | 2.80 / 4.82% |
+| Madrid | 1.15 / 1.25 | 0.23 / 0.72% | 0.87 / 2.09% | 4.11 / 6.33% |
+| Johannesburg | 1.06 / 1.13 | 0.07 / 0.53% | 0.50 / 1.88% | 3.80 / 6.57% |
+
+**Under a tight limit the rear's energy is clipped first.** The setup is that of the tracker example above: Lisbon, 1 ha, 600/kWp, 0.08/kWh, 6%, soiling by climate, bifaciality 0.7, albedo 0.25. The fixed rows sit at the optimal 34° and GCR 0.53, which is 890 kWp; the tracker rows at GCR 0.35, 588 kWp.
+
+| Grid connection | Clipped: fixed mono / bifacial / bifacial tracker | Bifacial modules pay off up to (/kWp) | Bifacial tracker vs bifacial fixed (/kWp) |
+|---|---|---|---|
+| none | – | 101 | 368 |
+| 0.8 MW | 0.07 / 0.13 / 0.00% | 100 | 370 |
+| 0.6 MW | 4.7 / 6.4 / 0.02% | 69 | 469 |
+| 0.5 MW | 11.8 / 14.0 / 0.5% | 55 | 580 |
+
+At Warsaw the same parcel holds 512 kWp, so nothing clips even at 0.5 MW and both break-evens stay put (111 and 100).
+
+**Limits:**
+- **Same rear model.** The rear model's own limits are those of #67/#73: averaged ground, no light reflected by other rows, and no snow in the hourly model.
+- **Open-field front.** The hourly front has no row shading. The clipped share is a ratio applied to the mean-day energy, as in #91.
 
 ## Soiling by climate and tilt (issue #89)
 

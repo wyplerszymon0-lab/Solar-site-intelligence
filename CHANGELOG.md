@@ -116,6 +116,11 @@ All notable changes to this project are documented here. The format follows
     comparisons stay unclipped.
   - At the same DC/AC the tracker clips less at high latitudes (Warsaw 0.82 vs 2.28% at 1.5), which corrects the #91
     note. On 1 ha in Lisbon at 0.5 MW the fixed layout's 898 kWp clip 12%, and the tracker break-even rises from 330 to 508/kWp (#93).
+- **Bifacial rear in the hourly model.**
+  - The hourly model has the rear side, from the same infinite-sheds model hour by hour. It is within 0.07% of
+    pvlib's infinite_sheds on every daylight hour of 2020 at seven sites, fixed and tracker.
+  - With a grid connection the bifacial layouts are clipped on their own profiles, so every economics comparison
+    is clipped on both sides. In Lisbon on 1 ha at 0.5 MW, bifacial modules pay off up to 55/kWp instead of 101 (#95).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:

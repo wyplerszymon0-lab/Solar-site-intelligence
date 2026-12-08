@@ -156,3 +156,54 @@ test('tracker break-even: clipped at each layout\'s own DC/AC on the same parcel
   // No limit: nothing changes.
   assert.equal(be(fy * (1 - M.clippedShare(profile('lisbon', tilt, o).hourly, null)), ty), be(fy, ty));
 });
+
+// The bifacial rear in the hourly model (issue #95).
+const PV = require('./fixtures/bifacial-hourly-pvlib.json');
+const rearRun = (c, extra = {}) => {
+  const s = site(c.name);
+  const o = { keepHours: true, bifaciality: 0.7, groundAlbedo: c.albedo, ...extra,
+    ...(c.mount === 'tracker' ? { mounting: 'single-axis', trackerGcr: c.gcr, trackerLimit: c.limit } : { bifacialGcr: c.gcr }) };
+  return M.hourlyYield(hoursOf(s), s.lat, s.lon, c.mount === 'tracker' ? 0 : Math.round(Math.abs(s.lat) * 0.75), s.lat >= 0 ? 180 : 0, o);
+};
+
+test('hourly rear matches pvlib infinite sheds at seven sites, fixed and tracker', () => {
+  // pvlib 0.16.1 on the app's own hourly sun and light split (tools/bifacial-hourly-moments.mjs,
+  // make-bifacial-hourly-pvlib.py). When written: within 0.07% a year, 0.15% in the brightest hours.
+  assert.equal(PV.cases.length, 28);
+  for (const c of PV.cases) {
+    const r = rearRun(c), tag = `${c.name} ${c.mount} ${c.gcr}`;
+    assert.ok(Math.abs(r.rearAnnual / c.rearAnnual - 1) < 0.001, `${tag}: ${r.rearAnnual} vs ${c.rearAnnual}`);
+    for (const [i, v] of c.peakHours) assert.ok(Math.abs(r.hourlyRear[i] / v - 1) < 0.003, `${tag} hour ${i}`);
+  }
+});
+
+test('bifacial hours: the rear adds to the plane of array, and nothing changes without it', () => {
+  const c = PV.cases.find(x => x.name === 'madrid' && x.mount === 'fixed');
+  const mono = rearRun(c, { bifaciality: null }), both = rearRun(c);
+  assert.equal(mono.rearAnnual, 0);
+  assert.equal(mono.hourlyRear, null);
+  assert.ok(Math.abs(both.poaAnnual - mono.poaAnnual - 0.7 * (1 - M.DEFAULTS.rearLoss) * both.rearAnnual) < 1e-9);
+  assert.throws(() => M.hourlyYield(hoursOf(site('madrid')), 40.42, -3.7, 30, 180, { bifaciality: 0.7 }), /bifacialGcr/);
+});
+
+test('the rear raises the peak, so the same DC/AC clips more', () => {
+  for (const c of PV.cases.filter(x => x.albedo === 0.25)) {
+    const mono = rearRun(c, { bifaciality: null }).hourly, both = rearRun(c).hourly;
+    assert.ok(Math.max(...both) > Math.max(...mono), c.name);
+    assert.ok(M.clippedShare(both, 1.3) > M.clippedShare(mono, 1.3), `${c.name} ${c.mount}`);
+  }
+});
+
+test('hourly and mean-day bifacial gains agree within a point', () => {
+  // When written (bifaciality 0.7, albedo 0.25, fixed GCR 0.4, tracker 0.35): within 0.8 points.
+  for (const name of ['lisbon', 'warsaw', 'oslo', 'cairo', 'sydney', 'madrid', 'johannesburg']) {
+    const s = site(name), clim = M.parsePowerClimatology(require(`./fixtures/nasa-power-${name}.json`));
+    const az = s.lat >= 0 ? 180 : 0, tilt = Math.round(Math.abs(s.lat) * 0.75);
+    for (const [t, o] of [[tilt, { bifacialGcr: 0.4 }], [0, { mounting: 'single-axis', trackerGcr: 0.35 }]]) {
+      const gain = (f, args) => f(...args, { groundAlbedo: 0.25, ...o, bifaciality: 0.7 }).annual / f(...args, { groundAlbedo: 0.25, ...o }).annual - 1;
+      const hourly = gain(M.hourlyYield, [hoursOf(s), s.lat, s.lon, t, az]);
+      const meanDay = gain(M.monthlyYield, [clim, s.lat, t, az]);
+      assert.ok(Math.abs(hourly - meanDay) < 0.01, `${name} ${o.mounting ?? 'fixed'}: ${hourly} vs ${meanDay}`);
+    }
+  }
+});
