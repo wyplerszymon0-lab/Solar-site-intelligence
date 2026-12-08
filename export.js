@@ -83,6 +83,9 @@
           // The tracker layout at the same grid connection (issue #93); its energy above is after clipping.
           tracker_dc_ac_ratio: stats.tracker?.clipping ? Math.round(stats.tracker.clipping.ratio * 100) / 100 : null,
           tracker_clipping_loss_pct: stats.tracker?.clipping ? stats.tracker.clipping.pct : null,
+          // The bifacial layouts at the same connection, with the rear side in the hourly model (issue #95).
+          bifacial_clipping_loss_pct: stats.bifacial?.clipping ? stats.bifacial.clipping.pct : null,
+          tracker_bifacial_clipping_loss_pct: stats.tracker?.bifacial?.clipping ? stats.tracker.bifacial.clipping.pct : null,
           // Tracker P50 / 1-year P90 per kWp and the site's P90 energy (issue #75); null without the yearly series.
           tracker_p50_kwh_per_kwp: stats.tracker?.variability ? stats.tracker.variability.p50 : null,
           tracker_p90_kwh_per_kwp: stats.tracker?.variability ? stats.tracker.variability.p90Year : null,
