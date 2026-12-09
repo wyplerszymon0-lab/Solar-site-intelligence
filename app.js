@@ -175,10 +175,11 @@ const I18N = {
     'econ.years': '{n} yr',
     'econ.bifacialCapex': 'BIFACIAL: EXTRA INVESTMENT / kWp',
     'econ.land': 'LAND LEASE / ha / YEAR',
+    'econ.siteWorks': 'SITE WORKS / ha (ONE-TIME)',
     'econ.densityHead': 'Row density: the capacity card\'s fixed rows at other spacings',
     'econ.densitySummary': 'Lowest LCOE at GCR {lcoeGcr} ({lcoe}/kWh with the land lease); highest NPV on this parcel at GCR {npvGcr} ({npv}). The winter-noon rule gives GCR {rule}: {ruleLcoe}/kWh, NPV {ruleNpv}.',
-    'econ.densityNoLand': ' With no land lease the sparsest rows have the lowest LCOE: enter one to weigh land against modules.',
-    'econ.densityNote': 'P50 yield per kWp at each spacing, with the shading between rows and the diode setting (Configuration), at the array\'s tilt; the parcel\'s area and usable share stay. LCOE counts the land lease per kWp; NPV counts the whole parcel\'s lease, which does not move its optimum. Left out: cabling and racking costs that scale with rows or hectares.',
+    'econ.densityNoLand': ' With no land lease or site works the sparsest rows have the lowest LCOE: enter one to weigh land against modules.',
+    'econ.densityNote': 'P50 yield per kWp at each spacing, with the shading between rows and the diode setting (Configuration), at the array\'s tilt; the parcel\'s area and usable share stay. LCOE counts the land lease and the site works per kWp; NPV counts the whole parcel\'s, which do not move its optimum. Racking and the cable along the rows scale with the kWp and are in the investment; the fence, roads, site preparation and the cable across the rows scale with hectares and go in the site works.',
     'econ.densityRule': 'Winter-noon rule',
     'econ.densityLowestLcoe': 'Lowest LCOE',
     'econ.densityHighestNpv': 'Highest NPV',
@@ -466,10 +467,11 @@ const I18N = {
     'econ.years': '{n} lat',
     'econ.bifacialCapex': 'BIFACJALNE: DOPŁATA DO INWESTYCJI / kWp',
     'econ.land': 'DZIERŻAWA ZIEMI / ha / ROK',
+    'econ.siteWorks': 'PRACE NA TERENIE / ha (JEDNORAZOWO)',
     'econ.densityHead': 'Gęstość rzędów: rzędy stałe z karty mocy przy innym rozstawie',
     'econ.densitySummary': 'Najniższe LCOE przy GCR {lcoeGcr} ({lcoe}/kWh z dzierżawą ziemi); najwyższe NPV tej działki przy GCR {npvGcr} ({npv}). Zasada zimowego południa daje GCR {rule}: {ruleLcoe}/kWh, NPV {ruleNpv}.',
-    'econ.densityNoLand': ' Bez dzierżawy ziemi najniższe LCOE mają najrzadsze rzędy: wpisz ją, żeby zważyć ziemię względem modułów.',
-    'econ.densityNote': 'Uzysk P50 na kWp przy każdym rozstawie, z zacienieniem między rzędami i ustawieniem diod (Konfiguracja), przy nachyleniu układu; powierzchnia działki i jej użyteczna część się nie zmieniają. LCOE liczy dzierżawę ziemi na kWp; NPV liczy dzierżawę całej działki, która nie przesuwa jego optimum. Pominięte: koszty okablowania i konstrukcji zależne od liczby rzędów lub hektarów.',
+    'econ.densityNoLand': ' Bez dzierżawy ziemi i prac na terenie najniższe LCOE mają najrzadsze rzędy: wpisz jedno z nich, żeby zważyć ziemię względem modułów.',
+    'econ.densityNote': 'Uzysk P50 na kWp przy każdym rozstawie, z zacienieniem między rzędami i ustawieniem diod (Konfiguracja), przy nachyleniu układu; powierzchnia działki i jej użyteczna część się nie zmieniają. LCOE liczy dzierżawę ziemi i prace na terenie na kWp; NPV liczy je dla całej działki, więc nie przesuwają jego optimum. Konstrukcja i kable wzdłuż rzędów rosną z kWp i są w inwestycji; ogrodzenie, drogi, przygotowanie terenu i kable w poprzek rzędów rosną z hektarami i należą do prac na terenie.',
     'econ.densityRule': 'Zasada zimowego południa',
     'econ.densityLowestLcoe': 'Najniższe LCOE',
     'econ.densityHighestNpv': 'Najwyższe NPV',
@@ -934,7 +936,7 @@ function currentCRS() {
 
 // ─── Economics inputs (the user's own prices, remembered in this browser) ───
 
-const ECONOMICS_FIELDS = ['currency', 'capex', 'price', 'om', 'rate', 'degradation', 'lifetime', 'tracker-capex', 'tracker-om', 'bifacial-capex', 'land'];
+const ECONOMICS_FIELDS = ['currency', 'capex', 'price', 'om', 'rate', 'degradation', 'lifetime', 'tracker-capex', 'tracker-om', 'bifacial-capex', 'land', 'site-works'];
 const econInput = (field) => document.getElementById('econ-' + field);
 
 // The inputs as numbers for economics.js, or null until investment, energy value
@@ -959,6 +961,8 @@ function currentEconomics() {
     bifacialExtraCapex: n('bifacial-capex'),
     // Row density (issue #81): the land's lease per hectare a year, blank = 0.
     landPerHa: Math.max(0, n('land') ?? 0),
+    // One-time site works per hectare (issue #97), blank = 0.
+    sitePerHa: Math.max(0, n('site-works') ?? 0),
   };
 }
 
@@ -1029,10 +1033,10 @@ function economicsFor(stats) {
     tracker,
     bifacial,
     density: stats.density
-      ? { ...SolarEconomics.densityEconomics(stats.density.points, inputs, { landPerHa: inputs.landPerHa, areaHa: stats.area / 10000 }),
+      ? { ...SolarEconomics.densityEconomics(stats.density.points, inputs, { landPerHa: inputs.landPerHa, sitePerHa: inputs.sitePerHa, areaHa: stats.area / 10000 }),
         ruleGcr: stats.density.ruleGcr, tilt: stats.density.tilt, soilingClass: stats.density.soilingClass, gridMw: stats.density.gridMw ?? null,
         // The same spacings with the best tilt at each (issue #85).
-        free: SolarEconomics.densityEconomics(stats.density.free, inputs, { landPerHa: inputs.landPerHa, areaHa: stats.area / 10000 }) }
+        free: SolarEconomics.densityEconomics(stats.density.free, inputs, { landPerHa: inputs.landPerHa, sitePerHa: inputs.sitePerHa, areaHa: stats.area / 10000 }) }
       : null,
   };
 }
@@ -2333,7 +2337,7 @@ function densityBlock(d, inputs, money, lcoeDigits, locale) {
       rule: g(rule.gcr), ruleLcoe: money(rule.lcoe, lcoeDigits), ruleNpv: money(rule.siteNpv),
     })}${t('econ.densityFree', {
       lcoeGcr: g(flo.gcr), lcoeTilt: flo.tilt, lcoe: money(flo.lcoe, lcoeDigits), npvGcr: g(fhi.gcr), npvTilt: fhi.tilt, npv: money(fhi.siteNpv),
-    })}${edge}${inputs.landPerHa > 0 ? '' : t('econ.densityNoLand')}</div>` +
+    })}${edge}${inputs.landPerHa > 0 || inputs.sitePerHa > 0 ? '' : t('econ.densityNoLand')}</div>` +
     legend +
     `<div class="density-charts">` +
     chartDensity(series, 'lcoe', d.ruleGcr, (r) => r.lowestLcoe, f, d, (v) => money(v, lcoeDigits) + '/kWh', t('charts.densityLcoe')) +
@@ -2643,11 +2647,11 @@ function economicsPromptLine(econ) {
         const p = (r) => `GCR ${r.gcr.toFixed(2)} (${Math.round(r.yieldKwh)} kWh/kWp, ${(r.kWp / 1000).toFixed(2)} MWp, LCOE ${r.lcoe.toFixed(4)} ${cur}/kWh, site NPV ${Math.round(r.siteNpv)} ${cur})`;
         const pf = (r) => p(r).replace(/^GCR (\S+) /, `GCR $1 at ${r.tilt}° `);
         return `ROW DENSITY (the capacity card's fixed rows at GCR ${d.rows[0].gcr}–${d.rows.at(-1).gcr}, same tilt (${Math.round(d.tilt)}°) and parcel, shading between rows included; ` +
-          `land lease ${i.landPerHa} ${cur}/ha/yr, user setting): winter-noon rule ${p(rule)}; lowest LCOE ${p(d.lowestLcoe)}; highest site NPV ${p(d.highestNpv)}. ` +
+          `land lease ${i.landPerHa} ${cur}/ha/yr and one-time site works ${i.sitePerHa} ${cur}/ha, user settings): winter-noon rule ${p(rule)}; lowest LCOE ${p(d.lowestLcoe)}; highest site NPV ${p(d.highestNpv)}. ` +
           `With the tilt free (the tilt with the highest yield at each GCR): lowest LCOE ${pf(d.free.lowestLcoe)}; highest site NPV ${pf(d.free.highestNpv)}; ` +
           (d.soilingClass ? `soiling follows the climate (${d.soilingClass}) and the tilt by the IEA table. ` : `low tilts' extra soiling is not modelled. `) +
           (d.gridMw ? `Each spacing is clipped at its own DC/AC ratio on the ${d.gridMw} MW AC grid connection. ` : `No grid connection limit is set. `) +
-          `Costs that scale with rows or hectares (cabling, racking) are left out.\n`;
+          `Racking and cable along the rows scale with kWp (in the investment); fence, roads, site preparation and cable across the rows scale with hectares (the site works).\n`;
       })()
       : '');
 }

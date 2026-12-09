@@ -108,8 +108,11 @@
   //    the cost of energy, where sparse rows waste land and dense rows waste modules;
   //  - siteNpv on the given parcel (areaHa), whose lease does not depend on the spacing: rows
   //    are worth adding while the last kWp still earns its cost.
+  // sitePerHa (issue #97): one-time costs per hectare (fence, roads, site preparation, the cable
+  // across the rows), as capex on each kWp's land in the LCOE and on the whole parcel in the
+  // site NPV. It is the same as a lease of sitePerHa / annuity a year.
   // Returns the points with lcoe, npvPerKwp (no land), siteNpv and mwh, and the two optima.
-  function densityEconomics(points, inputs, { landPerHa = 0, areaHa = 0 } = {}) {
+  function densityEconomics(points, inputs, { landPerHa = 0, sitePerHa = 0, areaHa = 0 } = {}) {
     const om = inputs.om ?? DEFAULTS.om, lifetime = inputs.lifetime ?? DEFAULTS.lifetime;
     const annuity = Array.from({ length: lifetime }, (_, i) => 1 / (1 + inputs.rate) ** (i + 1)).reduce((s, v) => s + v, 0);
     const rows = points.map(p => {
@@ -117,8 +120,8 @@
       const npvPerKwp = npv(inputs.rate, cashFlows({ ...inputs, om, yieldKwh: p.yieldKwh }));
       return {
         ...p, landPerKwp, mwh: p.yieldKwh * p.kWp / 1000, npvPerKwp,
-        lcoe: lcoe({ ...inputs, om: om + landPerKwp, yieldKwh: p.yieldKwh }),
-        siteNpv: p.kWp * npvPerKwp - landPerHa * areaHa * annuity,
+        lcoe: lcoe({ ...inputs, capex: inputs.capex + sitePerHa * p.haPerKwp, om: om + landPerKwp, yieldKwh: p.yieldKwh }),
+        siteNpv: p.kWp * npvPerKwp - landPerHa * areaHa * annuity - sitePerHa * areaHa,
       };
     });
     const best = (key, better) => rows.reduce((a, b) => (better(b[key], a[key]) ? b : a));
