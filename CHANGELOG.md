@@ -121,6 +121,11 @@ All notable changes to this project are documented here. The format follows
     pvlib's infinite_sheds on every daylight hour of 2020 at seven sites, fixed and tracker.
   - With a grid connection the bifacial layouts are clipped on their own profiles, so every economics comparison
     is clipped on both sides. In Lisbon on 1 ha at 0.5 MW, bifacial modules pay off up to 55/kWp instead of 101 (#95).
+- **Site works per hectare.**
+  - A one-time economics field for the density sweep: fence, roads, site preparation and the cable across the rows.
+    It counts as capex on each kWp's land in the LCOE and on the whole parcel in the site NPV.
+  - It moves the lowest-LCOE spacing denser (Warsaw 0.15 → 0.30 at 30,000/ha) and never moves the site-NPV optimum.
+  - It corrects the #81 note, which said that leaving these costs out favours dense rows (#97).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:

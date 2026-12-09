@@ -517,7 +517,7 @@ Two small charts show LCOE and site NPV against GCR, with the rule's spacing das
 - **Energy per hectare** peaks at about GCR 0.78 in Warsaw at 39°. Beyond that, the rows shade each other more than the extra modules add.
 
 **Limits:**
-- **Costs that scale with the layout.** Cabling, racking and roads scale partly with the number of rows and with hectares, not only with kWp. They are left out, which favours dense rows.
+- **Costs that scale with the layout.** These are now split into what scales with kWp and what scales with hectares; the hectare part is a setting ([#97](#site-works-per-hectare-issue-97)). (Before #97 this said that leaving them out favours dense rows. It favours sparse rows in the LCOE.)
 - **Grid connection.** Without a limit the capacity is DC and every spacing feeds all its power. With **Grid connection** set in Configuration, each spacing is clipped at its own DC/AC ratio ([#91](#grid-connection-limit-issue-91)), which favours sparser rows.
 - **What is held fixed.** The P90 and bifacial rows are not swept. The tilt is swept below ([#85](#with-the-tilt-free-issue-85)).
 - **Fixed rows only.** Tracker rows have their own GCR setting.
@@ -553,7 +553,35 @@ The LCOE and NPV charts get a second curve, the best tilt, with a legend, and a 
 **Limits:**
 - **Low tilts collect dirt.** They gather more dirt, rain cleans them less and water pools on the frames. Since [#89](#soiling-by-climate-and-tilt-issue-89), soiling follows the climate and the tilt, in IEA's three tilt classes. The table above was computed before that change, with soiling held fixed inside the 14%. With soiling by climate, Warsaw's (Dfb) highest site NPV moves from GCR 0.675 at 13° to 0.625 at 16°, above the 15° step. Lisbon's (Csb) optimum stays at 0.80 and 7°.
 - **Snow, when on, is included:** Townsend's loss rises as the tilt falls.
-- **The same exclusions as above:** costs that scale with rows or hectares, which favour dense rows. A grid limit can now be set ([#91](#grid-connection-limit-issue-91)). The best tilt at each spacing is still chosen without it.
+- **Costs per hectare and the grid limit can now be set:** site works since [#97](#site-works-per-hectare-issue-97), and a grid limit since [#91](#grid-connection-limit-issue-91). The best tilt at each spacing is still chosen without the grid limit.
+
+#### Site works per hectare (issue #97)
+
+**What scales with what.** Take rows of a given length at a given GCR:
+- **With the kWp: racking, posts, and the cable along the rows.** The row metres on a parcel are its usable area × GCR / the slant width of a row, so a cost per row metre, or per row, is a cost per kWp. It belongs in the investment per kWp.
+- **With the hectares: the fence, roads, site preparation and grading.** So does the cable and trench that runs across the rows to the combiners: its length is set by the parcel's depth, not by the number of rows. Per kWp it falls as the rows get denser (∝ pitch ∝ 1/GCR).
+
+So the costs the sweep used to leave out reduce to one term per hectare. A new economics field holds it: **site works per ha, one-time**. It is blank = 0 and has no default. NREL's Q1 2023 cost benchmark (NREL/TP-7A40-87303) gives its utility-scale costs per Wdc, and its text has no per-area items to take one from.
+
+**How it counts:**
+- **LCOE:** capex + C × ha/kWp, so sparse rows, with more land per kWp, pay more.
+- **Site NPV:** − C × the parcel's hectares, the same at every spacing. It shifts the NPV but never moves its optimum, as with the lease.
+- **Equivalence:** a one-time C per hectare is exactly a lease of C / annuity a year, which is C / 12.78 at 6% over 25 years. A test checks this, point by point.
+
+**The #81 illustration** (Warsaw at 39°, Lisbon at 29°, no lease; amounts are illustrative, not a market survey):
+
+| Site works / ha | Warsaw, lowest LCOE GCR | Lisbon, lowest LCOE GCR |
+|---|---|---|
+| 0 | 0.15 | 0.15 |
+| 10,000 | 0.25 | 0.35 |
+| 30,000 | 0.30 | 0.45 |
+| 60,000 | 0.375 | 0.50 |
+
+The site NPV optimum stays at 0.45 in Warsaw and 0.75 in Lisbon whatever the site works.
+
+**Limits:**
+- **Density sweep only.** The tracker and bifacial comparisons of the economics table still leave land costs out. The tracker's rows take a different amount of land per kWp: on 1 ha, 588 kWp against 890 for Lisbon's fixed rows but 512 for Warsaw's, so land costs would move its break-even down in one case and up in the other.
+- **One number per hectare.** The fence really scales with the parcel's perimeter, not its area. On a given parcel that changes nothing in the sweep.
 
 ## Terrain from the survey (issue #63)
 
