@@ -553,7 +553,7 @@ The LCOE and NPV charts get a second curve, the best tilt, with a legend, and a 
 **Limits:**
 - **Low tilts collect dirt.** They gather more dirt, rain cleans them less and water pools on the frames. Since [#89](#soiling-by-climate-and-tilt-issue-89), soiling follows the climate and the tilt, in IEA's three tilt classes. The table above was computed before that change, with soiling held fixed inside the 14%. With soiling by climate, Warsaw's (Dfb) highest site NPV moves from GCR 0.675 at 13° to 0.625 at 16°, above the 15° step. Lisbon's (Csb) optimum stays at 0.80 and 7°.
 - **Snow, when on, is included:** Townsend's loss rises as the tilt falls.
-- **Costs per hectare and the grid limit can now be set:** site works since [#97](#site-works-per-hectare-issue-97), and a grid limit since [#91](#grid-connection-limit-issue-91). The best tilt at each spacing is still chosen without the grid limit.
+- **Costs per hectare and the grid limit can now be set:** site works since [#97](#site-works-per-hectare-issue-97), and a grid limit since [#91](#grid-connection-limit-issue-91). With a limit, the best tilt counts the clipping since [#99](#the-best-tilt-with-the-limit-issue-99).
 
 #### Site works per hectare (issue #97)
 
@@ -921,8 +921,8 @@ A site feeds the grid through a connection, or inverters, of a fixed AC rating. 
 |---|---|---|
 | none | GCR 0.625 at 16° (213,700) | 0.80 at 7° (919,100) |
 | 1.0 MW | 0.625 at 16°, DC/AC 1.05 (213,700) | 0.80 at 7°, DC/AC 1.34 (902,600) |
-| 0.8 MW | 0.625 at 16°, DC/AC 1.31 (212,400) | 0.775 at 8°, DC/AC 1.63 (803,300) |
-| 0.6 MW | **0.525 at 24°**, DC/AC 1.47 (189,100) | **0.575 at 21°**, DC/AC 1.61 (653,600) |
+| 0.8 MW | 0.625 at 16°, DC/AC 1.31 (212,400) | 0.75 at 9°, DC/AC 1.57 (804,300) |
+| 0.6 MW | **0.525 at 23°**, DC/AC 1.47 (189,500) | **0.575 at 19°**, DC/AC 1.61 (654,700) |
 
 The tighter the connection, the sparser and steeper the best layout, at DC/AC ratios around 1.5. At the fixed tilt (Warsaw 39°), 0.6 MW leaves the optimum at 0.45 (DC/AC 1.26) and costs 2% of its NPV.
 
@@ -936,8 +936,25 @@ The tighter the connection, the sparser and steeper the best layout, at DC/AC ra
   - the bifacial layouts, since [#95](#bifacial-layouts-issue-95), with the rear side in the hourly model.
 
   Every comparison in the economics table sets one clipped layout against another.
-- **The best tilt at each spacing is chosen without the limit.** The limit then clips that tilt's profile. Choosing the tilt with the clipping in it could find a slightly better point.
+- **The array's own optimal tilt ignores the limit.** The tilt on the map and in the tilt chart is the best one without clipping. Only the density sweep with the tilt free counts it, since [#99](#the-best-tilt-with-the-limit-issue-99).
 - **One number for the limit.** It stands for the inverters' AC rating or the grid connection. The inverter's efficiency curve and reactive power are not modelled; the system losses still hold the inverter's losses.
+
+### The best tilt with the limit (issue #99)
+
+With the tilt free, the sweep used to pick each spacing's tilt by its yield without the limit and clip it afterwards. Now it picks the tilt that leaves the most energy **after** the clipping, at that spacing's DC/AC.
+
+**How.** `bestTilt` takes a share kept at each tilt (`keep`) and maximises the product. The search starts from the unclipped best tilt, so it cannot end lower. A spacing that clips nothing there needs no search: no other tilt can beat it.
+
+**What it is worth.** Same setup as above, highest site NPV, from a full scan of 0–75°:
+
+| Site, connection | Tilt chosen without the limit | With it | Gain |
+|---|---|---|---:|
+| Warsaw, 0.6 MW | GCR 0.525 at 24° (189,100) | 0.525 at 23° (189,500) | 0.2% |
+| Warsaw, 0.5 MW | 0.425 at 25° (170,500) | 0.45 at 22° (171,400) | 0.5% |
+| Lisbon, 0.6 MW | 0.575 at 21° (653,600) | 0.575 at 19° (654,700) | 0.2% |
+| Lisbon, 0.5 MW | 0.50 at 25° (557,700) | 0.50 at 22° (559,100) | 0.2% |
+
+The best tilt drops by 1–3° and the NPV gains at most 0.5%, because the curve is flat near its top. Heavily clipped dense rows gain more: Warsaw at 0.5 MW and GCR 0.70 (DC/AC 2.35) goes from 18° to 7° for 2.6% more energy. The NPV optimum avoids those spacings anyway.
 
 ### The tracker (issue #93)
 
