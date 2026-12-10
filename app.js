@@ -228,7 +228,7 @@ const I18N = {
     'grid.bifacial': ' Bifacial fixed rows: {pct}% clipped, with the rear side in the hourly model; their energy and their comparison include it.',
     'grid.tracker': ' Tracker layout: DC/AC {ratio} ({mwp} MWp), {pct}% clipped; its energy and its comparison with the fixed array include it.',
     'grid.trackerBifacial': ' Tracker layout: DC/AC {ratio} ({mwp} MWp), {pct}% clipped, {bpct}% with bifacial modules; its energy and its comparison with the fixed rows include it.',
-    'econ.densityGrid': ' Grid connection {mw} MW AC: each spacing is clipped at its own DC/AC ratio, so denser rows lose more.',
+    'econ.densityGrid': ' Grid connection {mw} MW AC: each spacing is clipped at its own DC/AC ratio, so denser rows lose more. With the tilt free, the tilt is the one that leaves the most energy after the clipping.',
     'econ.densityNoGrid': ' No grid connection limit is set (Configuration), so every spacing feeds all its power.',
     'cfg.soiling': 'SOILING',
     'cfg.soilingClimate': 'By climate and tilt (IEA table)',
@@ -520,7 +520,7 @@ const I18N = {
     'grid.bifacial': ' Bifacjalne rzędy stałe: obcięte {pct}%, z tylną stroną w modelu godzinowym; uwzględniają to ich energia i porównanie.',
     'grid.tracker': ' Układ z trackerami: DC/AC {ratio} ({mwp} MWp), obcięte {pct}%; uwzględniają to jego energia i porównanie z układem stałym.',
     'grid.trackerBifacial': ' Układ z trackerami: DC/AC {ratio} ({mwp} MWp), obcięte {pct}%, z modułami bifacjalnymi {bpct}%; uwzględniają to jego energia i porównanie z rzędami stałymi.',
-    'econ.densityGrid': ' Przyłącze {mw} MW AC: każdy rozstaw jest obcinany przy własnym stosunku DC/AC, więc gęstsze rzędy tracą więcej.',
+    'econ.densityGrid': ' Przyłącze {mw} MW AC: każdy rozstaw jest obcinany przy własnym stosunku DC/AC, więc gęstsze rzędy tracą więcej. Przy dowolnym nachyleniu wybierany jest kąt, który daje najwięcej energii po obcięciu.',
     'econ.densityNoGrid': ' Nie ustawiono limitu przyłącza (Konfiguracja), więc każdy rozstaw oddaje całą moc.',
     'cfg.soiling': 'ZABRUDZENIE',
     'cfg.soilingClimate': 'Wg klimatu i kąta (tabela IEA)',
@@ -1482,6 +1482,7 @@ function computeSiteStats(data) {
     // rows stay steeper than the ground (#83).
     const lo = Math.ceil(Math.atan(Math.max(rowGrade, 0)) * 180 / Math.PI);
     let start = optTilt;
+    Object.assign(density, { scale, freeLo: lo });
     density.free = density.points.map(p => {
       const b = SolarModel.bestTilt(clim, centerLat, avgAz ?? facingAz, { ...arrayOptions, rowGcr: p.gcr, rowGrade }, { lo, hi: 75, start });
       start = b.tilt;
@@ -1493,7 +1494,7 @@ function computeSiteStats(data) {
   // from one year of hourly data at the array's orientation (open field, the same losses,
   // skyline and soiling), applied to the mean-day energy as a ratio. The capacity card's
   // energy, the fixed array's economics and each spacing of the density sweep (at its own
-  // kWp and, tilt free, its own tilt) take it; the tracker and bifacial alternatives do not.
+  // kWp and, tilt free, its own tilt) take it; the tracker and bifacial layouts are clipped below.
   const gridMw = currentGridMw();
   const hourlyEntry = gridMw != null ? hourlyFor(centerLat, centerLon) : null;
   let clipping = null;
@@ -1512,7 +1513,15 @@ function computeSiteStats(data) {
     if (density) {
       density.gridMw = gridMw;
       density.points = density.points.map(p => ({ ...p, yieldKwh: p.yieldKwh * (1 - shareAt(arrayTilt, p.kWp)) }));
-      density.free = density.free.map(p => ({ ...p, yieldKwh: p.yieldKwh * (1 - shareAt(p.tilt, p.kWp)) }));
+      // With the tilt free, the tilt that leaves the most energy after the clipping (issue #99).
+      // A tilt that clips nothing and is the best without the limit is the best with it too;
+      // otherwise the search goes on from there, so it cannot end lower.
+      density.free = density.free.map(p => {
+        if (shareAt(p.tilt, p.kWp) === 0) return p;
+        const b = SolarModel.bestTilt(clim, centerLat, avgAz ?? facingAz, { ...arrayOptions, rowGcr: p.gcr, rowGrade },
+          { lo: density.freeLo, hi: 75, start: p.tilt, keep: (tilt) => 1 - shareAt(tilt, p.kWp) });
+        return { ...p, tilt: b.tilt, yieldKwh: b.yield * density.scale };
+      });
     }
   }
 
@@ -2650,7 +2659,7 @@ function economicsPromptLine(econ) {
           `land lease ${i.landPerHa} ${cur}/ha/yr and one-time site works ${i.sitePerHa} ${cur}/ha, user settings): winter-noon rule ${p(rule)}; lowest LCOE ${p(d.lowestLcoe)}; highest site NPV ${p(d.highestNpv)}. ` +
           `With the tilt free (the tilt with the highest yield at each GCR): lowest LCOE ${pf(d.free.lowestLcoe)}; highest site NPV ${pf(d.free.highestNpv)}; ` +
           (d.soilingClass ? `soiling follows the climate (${d.soilingClass}) and the tilt by the IEA table. ` : `low tilts' extra soiling is not modelled. `) +
-          (d.gridMw ? `Each spacing is clipped at its own DC/AC ratio on the ${d.gridMw} MW AC grid connection. ` : `No grid connection limit is set. `) +
+          (d.gridMw ? `Each spacing is clipped at its own DC/AC ratio on the ${d.gridMw} MW AC grid connection; the free tilt is the one with the highest yield after that clipping. ` : `No grid connection limit is set. `) +
           `Racking and cable along the rows scale with kWp (in the investment); fence, roads, site preparation and cable across the rows scale with hectares (the site works).\n`;
       })()
       : '');

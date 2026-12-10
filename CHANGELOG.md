@@ -126,6 +126,9 @@ All notable changes to this project are documented here. The format follows
     It counts as capex on each kWp's land in the LCOE and on the whole parcel in the site NPV.
   - It moves the lowest-LCOE spacing denser (Warsaw 0.15 → 0.30 at 30,000/ha) and never moves the site-NPV optimum.
   - It corrects the #81 note, which said that leaving these costs out favours dense rows (#97).
+- **Best tilt with the grid limit:** with the tilt free, the density sweep picks the tilt that
+  leaves the most energy after clipping. It drops by 1–3° at the NPV optimum, for at most
+  0.5% more NPV (#99).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:

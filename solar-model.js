@@ -847,12 +847,14 @@
   // computed once. With bypass-diode blocks the curve has ripples of a few hundredths of a
   // percent (the block count steps with the shaded fraction), which can stop a climb a
   // degree or two short; the look past them recovers the scan's maximum (tested against
-  // tiltCurve). Returns { tilt, yield, runs }.
-  function bestTilt(climatology, lat, compassAz, options = {}, { lo = 0, hi = 75, start, window = 3 } = {}) {
+  // tiltCurve). `keep` (issue #99), when given, is the share of the yield kept at a tilt, e.g.
+  // after the grid limit's clipping: the search then maximises yield × keep(tilt), and never
+  // ends below its start. Returns { tilt, yield, runs }.
+  function bestTilt(climatology, lat, compassAz, options = {}, { lo = 0, hi = 75, start, window = 3, keep = null } = {}) {
     if (!(Number.isInteger(lo) && Number.isInteger(hi) && lo <= hi)) throw new Error('the tilt bounds must be whole degrees, lo ≤ hi');
     const memo = new Map();
     const y = (t) => {
-      if (!memo.has(t)) memo.set(t, monthlyYield(climatology, lat, t, compassAz, options).annual);
+      if (!memo.has(t)) memo.set(t, monthlyYield(climatology, lat, t, compassAz, options).annual * (keep ? keep(t) : 1));
       return memo.get(t);
     };
     let t = Math.min(hi, Math.max(lo, Math.round(start ?? (lo + hi) / 2)));
