@@ -176,6 +176,14 @@ const I18N = {
     'econ.bifacialCapex': 'BIFACIAL: EXTRA INVESTMENT / kWp',
     'econ.land': 'LAND LEASE / ha / YEAR',
     'econ.siteWorks': 'SITE WORKS / ha (ONE-TIME)',
+    'econ.gridCost': 'GRID CONNECTION / MW AC (ONE-TIME)',
+    'econ.connHead': 'Grid connection size: the capacity card\'s fixed array',
+    'econ.connSummary': 'At {cost} per MW AC the array earns the most behind {mw} MW AC: DC/AC {ratio}, {pct}% of the energy clipped, NPV {npv}. That is {gain} more than a connection as large as the array (DC/AC 1.00: {npv1}).',
+    'econ.connLimit': ' The grid connection set in Configuration, {mw} MW AC (DC/AC {ratio}): NPV {npv}.',
+    'econ.connCols': 'DC/AC|MW AC|Clipped|NPV, array and connection',
+    'econ.connNote': 'The array\'s P50, clipped at each DC/AC on one year of NASA POWER hourly data ({year}), from 0.80 to 2.50. Hourly means smooth out short peaks, so real clipping is higher and the best DC/AC a little lower. The NPV counts the array and the connection only: land and site works do not depend on the connection\'s size. The inverters stay in the investment per kWp.',
+    'econ.connWaiting': 'Connection size: waiting for satellite irradiance, the capacity card and one year of hourly data.',
+    'econ.connError': 'Connection size: hourly data unavailable.',
     'econ.densityHead': 'Row density: the capacity card\'s fixed rows at other spacings',
     'econ.densitySummary': 'Lowest LCOE at GCR {lcoeGcr} ({lcoe}/kWh with the land lease); highest NPV on this parcel at GCR {npvGcr} ({npv}). The winter-noon rule gives GCR {rule}: {ruleLcoe}/kWh, NPV {ruleNpv}.',
     'econ.densityNoLand': ' With no land lease or site works the sparsest rows have the lowest LCOE: enter one to weigh land against modules.',
@@ -468,6 +476,14 @@ const I18N = {
     'econ.bifacialCapex': 'BIFACJALNE: DOPŁATA DO INWESTYCJI / kWp',
     'econ.land': 'DZIERŻAWA ZIEMI / ha / ROK',
     'econ.siteWorks': 'PRACE NA TERENIE / ha (JEDNORAZOWO)',
+    'econ.gridCost': 'PRZYŁĄCZE / MW AC (JEDNORAZOWO)',
+    'econ.connHead': 'Moc przyłącza: układ stały z karty mocy',
+    'econ.connSummary': 'Przy {cost} za MW AC układ zarabia najwięcej z przyłączem {mw} MW AC: DC/AC {ratio}, obcięte {pct}% energii, NPV {npv}. To o {gain} więcej niż z przyłączem równym mocy układu (DC/AC 1,00: {npv1}).',
+    'econ.connLimit': ' Przyłącze ustawione w Konfiguracji, {mw} MW AC (DC/AC {ratio}): NPV {npv}.',
+    'econ.connCols': 'DC/AC|MW AC|Obcięte|NPV, układ i przyłącze',
+    'econ.connNote': 'P50 układu, obcinane przy każdym DC/AC na rocznych danych godzinowych NASA POWER ({year}), od 0,80 do 2,50. Średnie godzinowe wygładzają krótkie szczyty, więc w rzeczywistości obcinanie jest większe, a najlepsze DC/AC nieco niższe. NPV liczy tylko układ i przyłącze: ziemia i prace na terenie nie zależą od mocy przyłącza. Falowniki zostają w inwestycji na kWp.',
+    'econ.connWaiting': 'Moc przyłącza: czekam na dane satelitarne, kartę mocy i roczne dane godzinowe.',
+    'econ.connError': 'Moc przyłącza: dane godzinowe niedostępne.',
     'econ.densityHead': 'Gęstość rzędów: rzędy stałe z karty mocy przy innym rozstawie',
     'econ.densitySummary': 'Najniższe LCOE przy GCR {lcoeGcr} ({lcoe}/kWh z dzierżawą ziemi); najwyższe NPV tej działki przy GCR {npvGcr} ({npv}). Zasada zimowego południa daje GCR {rule}: {ruleLcoe}/kWh, NPV {ruleNpv}.',
     'econ.densityNoLand': ' Bez dzierżawy ziemi i prac na terenie najniższe LCOE mają najrzadsze rzędy: wpisz jedno z nich, żeby zważyć ziemię względem modułów.',
@@ -819,7 +835,8 @@ function currentGridMw() {
   });
 })();
 
-// One year of NASA POWER hourly data per site (issue #91), only while the grid limit is set.
+// One year of NASA POWER hourly data per site (issue #91), only while the grid limit or the
+// connection cost (issue #103) is set.
 // About 650 kB, so it stays in memory and is not saved in this browser.
 const HOURLY_YEAR = new Date().getUTCFullYear() - 1;
 const hourlyData = new Map(); // site key → 'loading' | 'error' | { hours, year }
@@ -936,8 +953,14 @@ function currentCRS() {
 
 // ─── Economics inputs (the user's own prices, remembered in this browser) ───
 
-const ECONOMICS_FIELDS = ['currency', 'capex', 'price', 'om', 'rate', 'degradation', 'lifetime', 'tracker-capex', 'tracker-om', 'bifacial-capex', 'land', 'site-works'];
+const ECONOMICS_FIELDS = ['currency', 'capex', 'price', 'om', 'rate', 'degradation', 'lifetime', 'tracker-capex', 'tracker-om', 'bifacial-capex', 'land', 'site-works', 'grid-cost'];
 const econInput = (field) => document.getElementById('econ-' + field);
+// The grid connection's one-time cost per MW AC (issue #103), or null when blank: it alone
+// asks for the hourly data, even before the other economics inputs are in.
+function currentConnectionCost() {
+  const v = SolarEconomics.parseAmount(econInput('grid-cost').value);
+  return v != null && v >= 0 ? v : null;
+}
 
 // The inputs as numbers for economics.js, or null until investment, energy value
 // and discount rate are all given. Percentages are typed as percent.
@@ -963,6 +986,8 @@ function currentEconomics() {
     landPerHa: Math.max(0, n('land') ?? 0),
     // One-time site works per hectare (issue #97), blank = 0.
     sitePerHa: Math.max(0, n('site-works') ?? 0),
+    // The grid connection's one-time cost per MW AC (issue #103), blank = not sized.
+    connectionPerMw: currentConnectionCost(),
   };
 }
 
@@ -975,7 +1000,12 @@ function currentEconomics() {
   ECONOMICS_FIELDS.forEach(f => econInput(f).addEventListener('change', () => {
     const plain = Object.fromEntries(ECONOMICS_FIELDS.map(k => [k, econInput(k).value]));
     try { localStorage.setItem(ECONOMICS_STORAGE, JSON.stringify(plain)); } catch { /* ignore */ }
-    if (currentData.length) renderStats(currentData, computeSiteStats(currentData));
+    if (!currentData.length) return;
+    const stats = computeSiteStats(currentData);
+    renderStats(currentData, stats);
+    if (f === 'grid-cost' && currentConnectionCost() != null) ensureHourly(stats.centerLat, stats.centerLon, () => {
+      if (currentData.length) renderStats(currentData, computeSiteStats(currentData));
+    });
   }));
 })();
 
@@ -1032,6 +1062,18 @@ function economicsFor(stats) {
     p90: stats.variability ? run(stats.variability.p90LongTerm * kept) : null, // issue #43: the 10-year P90
     tracker,
     bifacial,
+    // Connection size (issue #103): the P50 before clipping behind each connection, and the one set.
+    connection: inputs.connectionPerMw != null && stats.connection
+      ? (stats.connection.steps
+        ? (() => {
+          const size = (steps) => SolarEconomics.connectionSizing({ kWp: stats.connection.kWp, yieldKwh: p50Yield, steps, costPerMw: inputs.connectionPerMw }, inputs);
+          return {
+            ...size(stats.connection.steps), year: stats.connection.year,
+            limit: stats.clipping ? { ...size([{ ratio: stats.clipping.ratio, share: stats.clipping.share }]).rows[0] } : null,
+          };
+        })()
+        : { status: stats.connection.status })
+      : null,
     density: stats.density
       ? { ...SolarEconomics.densityEconomics(stats.density.points, inputs, { landPerHa: inputs.landPerHa, sitePerHa: inputs.sitePerHa, areaHa: stats.area / 10000 }),
         ruleGcr: stats.density.ruleGcr, tilt: stats.density.tilt, soilingClass: stats.density.soilingClass, gridMw: stats.density.gridMw ?? null,
@@ -1495,16 +1537,28 @@ function computeSiteStats(data) {
   // skyline and soiling), applied to the mean-day energy as a ratio. The capacity card's
   // energy, the fixed array's economics and each spacing of the density sweep (at its own
   // kWp and, tilt free, its own tilt) take it; the tracker and bifacial layouts are clipped below.
-  const gridMw = currentGridMw();
-  const hourlyEntry = gridMw != null ? hourlyFor(centerLat, centerLon) : null;
+  const gridMw = currentGridMw(), connectionCost = currentConnectionCost();
+  const hourlyEntry = gridMw != null || connectionCost != null ? hourlyFor(centerLat, centerLon) : null;
+  const hourlyReady = capacity && yieldSource === 'satellite' && hourlyEntry && typeof hourlyEntry === 'object';
+  const profiles = new Map();
+  const hourOptions = { systemLoss, horizon, groundAlbedo: ground.albedo, soilingClass, keepHours: true };
+  const profile = (tilt) => {
+    if (!profiles.has(tilt)) profiles.set(tilt, SolarModel.hourlyYield(hourlyEntry.hours, centerLat, centerLon, tilt, avgAz ?? facingAz, hourOptions).hourly);
+    return profiles.get(tilt);
+  };
+  // Connection size (issue #103): with a connection cost, the capacity card's array clipped at
+  // each DC/AC from 0.80 to 2.50 on the same hourly profile; economicsFor prices the steps.
+  let connection = null;
+  if (connectionCost != null) {
+    connection = hourlyReady
+      ? { kWp: capacity.kWp, year: hourlyEntry.year, steps: Array.from({ length: 171 }, (_, i) => {
+        const ratio = Math.round((0.8 + i * 0.01) * 100) / 100;
+        return { ratio, share: SolarModel.clippedShare(profile(arrayTilt), ratio) };
+      }) }
+      : { status: hourlyEntry === 'error' ? 'error' : 'waiting' };
+  }
   let clipping = null;
-  if (gridMw != null && capacity && yieldSource === 'satellite' && hourlyEntry && typeof hourlyEntry === 'object') {
-    const profiles = new Map();
-    const hourOptions = { systemLoss, horizon, groundAlbedo: ground.albedo, soilingClass, keepHours: true };
-    const profile = (tilt) => {
-      if (!profiles.has(tilt)) profiles.set(tilt, SolarModel.hourlyYield(hourlyEntry.hours, centerLat, centerLon, tilt, avgAz ?? facingAz, hourOptions).hourly);
-      return profiles.get(tilt);
-    };
+  if (gridMw != null && hourlyReady) {
     const shareAt = (tilt, kWp) => SolarModel.clippedShare(profile(tilt), kWp / 1000 / gridMw);
     const share = shareAt(arrayTilt, capacity.kWp);
     clipping = { mw: gridMw, year: hourlyEntry.year, ratio: capacity.kWp / 1000 / gridMw, share, pct: Math.round(share * 1000) / 10 };
@@ -1633,7 +1687,7 @@ function computeSiteStats(data) {
     yieldEst, optTilt, optimalYield: Math.round(optimalYield), yieldSource, ghiAnnual, tiltCurve,
     systemLossPct: Math.round(systemLoss * 1000) / 10, ground, snow, snowEdge, rowShading, climFetchedAt, climPeriod, variability, horizon, horizonLossPct,
     soiling: soilingSummary(soilingMode, koppen, yieldSource === 'satellite' ? avgSlope ?? optTilt : null),
-    gridMw, clipping,
+    gridMw, clipping, connection,
     facing, facingAz, hull, area, capacity, tracker, bifacial, density,
     spacing, rows, benchmarkPct, shadingFlags, outlierFlags, seasonal, terrain,
     // No rows because of the slope alone: flat ground at this latitude would take them.
@@ -2131,7 +2185,7 @@ function renderData(data, opts = {}) {
   climatology.ensure(stats.centerLat, stats.centerLon, rerender);
   yearlySeries.ensure(stats.centerLat, stats.centerLon, rerender);
   if (currentSnowEdge() != null) snowSeries.ensure(stats.centerLat, stats.centerLon, rerender);
-  if (currentGridMw() != null) ensureHourly(stats.centerLat, stats.centerLon, rerender);
+  if (currentGridMw() != null || currentConnectionCost() != null) ensureHourly(stats.centerLat, stats.centerLon, rerender);
 }
 
 // Everything that depends on the yield model, so it can refresh on its own.
@@ -2319,7 +2373,31 @@ function renderEconomics(econ, capacity = null, trackerCapacity = null) {
     `<div class="key-note">${t('econ.resultNote', { years: econ.inputs.lifetime, deg: +(econ.inputs.degradation * 100).toFixed(2) })}` +
     (tr ? ' ' + t('econ.trackerNote') : '') + (tr?.bifacial ? ' ' + t('econ.trackerBifacialNote') : '') +
     (bf ? ' ' + t('econ.bifacialNote') : '') + `</div>` +
+    (econ.connection ? connectionBlock(econ.connection, econ.inputs, money, locale) : '') +
     (econ.density ? densityBlock(econ.density, econ.inputs, money, lcoeDigits, locale) : '');
+}
+
+// Grid connection size (issue #103): the best connection, the one set, and a few DC/AC steps.
+function connectionBlock(c, inputs, money, locale) {
+  const head = `<h4 class="econ-subhead">${t('econ.connHead')}</h4>`;
+  if (c.status) return head + `<div class="key-note">${t(c.status === 'error' ? 'econ.connError' : 'econ.connWaiting')}</div>`;
+  const pct = (s) => (Math.round(s * 1000) / 10).toLocaleString(locale) + '%';
+  const r2 = (r) => r.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const mw = (v) => v.toLocaleString(locale, { maximumFractionDigits: 3 });
+  const best = c.best, one = c.rows.find(r => r.ratio === 1);
+  const shown = c.rows.filter(r => [1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.75, 2].includes(r.ratio) || r === best);
+  const row = (r) => {
+    const cells = [r2(r.ratio), mw(r.mw), pct(r.share), money(r.siteNpv)];
+    return `<tr>${cells.map(v => `<td>${r === best ? `<strong>${v}</strong>` : v}</td>`).join('')}</tr>`;
+  };
+  return head +
+    `<div class="key-note">${t('econ.connSummary', {
+      cost: money(inputs.connectionPerMw), mw: mw(best.mw), ratio: r2(best.ratio), pct: pct(best.share), npv: money(best.siteNpv),
+      gain: money(best.siteNpv - one.siteNpv), npv1: money(one.siteNpv),
+    })}${c.limit ? t('econ.connLimit', { mw: mw(c.limit.mw), ratio: r2(c.limit.ratio), npv: money(c.limit.siteNpv) }) : ''}</div>` +
+    `<table class="data-table"><thead><tr>${t('econ.connCols').split('|').map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
+    shown.map(row).join('') + `</tbody></table>` +
+    `<div class="key-note">${t('econ.connNote', { year: c.year })}</div>`;
 }
 
 // Row density (issue #81): a summary, the rule and the two optima as a table, and LCOE and
@@ -2661,6 +2739,14 @@ function economicsPromptLine(econ) {
           (d.soilingClass ? `soiling follows the climate (${d.soilingClass}) and the tilt by the IEA table. ` : `low tilts' extra soiling is not modelled. `) +
           (d.gridMw ? `Each spacing is clipped at its own DC/AC ratio on the ${d.gridMw} MW AC grid connection; the free tilt is the one with the highest yield after that clipping. ` : `No grid connection limit is set. `) +
           `Racking and cable along the rows scale with kWp (in the investment); fence, roads, site preparation and cable across the rows scale with hectares (the site works).\n`;
+      })()
+      : '') +
+    (econ.connection?.best
+      ? (() => {
+        const c = econ.connection, one = c.rows.find(r => r.ratio === 1);
+        const f = (r) => `${r.mw.toFixed(3)} MW AC (DC/AC ${r.ratio.toFixed(2)}, ${(r.share * 100).toFixed(1)}% clipped, NPV ${Math.round(r.siteNpv)} ${cur})`;
+        return `GRID CONNECTION SIZE (user's connection cost ${i.connectionPerMw} ${cur} per MW AC, one-time; the capacity card's fixed array at its P50, clipped on NASA POWER hourly ${c.year}, a lower bound; NPV of the array and the connection only): ` +
+          `best ${f(c.best)}; a connection as large as the array ${f(one)}` + (c.limit ? `; the connection set in Configuration ${f(c.limit)}` : '') + `.\n`;
       })()
       : '');
 }
