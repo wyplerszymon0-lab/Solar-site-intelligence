@@ -132,6 +132,9 @@ All notable changes to this project are documented here. The format follows
 - **Study: east–west layouts under a grid limit** (`tools/east-west-study.mjs`): east–west
   yields less per kWp than south at any DC/AC, and a tight connection widens the gap. To match
   south it must cost 15/kWp less in Warsaw without a limit, and 78 on 0.5 MW for 1 ha (#101).
+- **Grid connection size:** a new economics input, the connection's one-time cost per MW AC.
+  With it the economics card shows the connection size and DC/AC that maximise the array's NPV.
+  Warsaw 1.21 and Lisbon 1.18 at 50,000/MW, rising with the cost (#103).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:

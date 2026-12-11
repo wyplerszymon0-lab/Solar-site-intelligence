@@ -956,6 +956,35 @@ With the tilt free, the sweep used to pick each spacing's tilt by its yield with
 
 The best tilt drops by 1–3° and the NPV gains at most 0.5%, because the curve is flat near its top. Heavily clipped dense rows gain more: Warsaw at 0.5 MW and GCR 0.70 (DC/AC 2.35) goes from 18° to 7° for 2.6% more energy. The NPV optimum avoids those spacings anyway.
 
+### Sizing the grid connection (issue #103)
+
+The limit above takes the connection's MW as given, but the connection is often a choice. A bigger one clips less and costs more.
+
+**How.** Enter **Grid connection / MW AC (one-time)** in the economics inputs. It has no default: the cost varies by country and grid operator, and there is no benchmark to cite here.
+1. **The steps.** The app clips the capacity card's fixed array, at its P50, on the same hourly profile at each DC/AC from 0.80 to 2.50 (step 0.01).
+2. **The price.** At each step, `connectionSizing` (`economics.js`) takes the array's NPV on the clipped energy, less cost × MW.
+3. **The result.** The economics card shows:
+   - the best size, its DC/AC and clipped share;
+   - the gain against a connection as large as the array (DC/AC 1.00);
+   - a few steps in a table;
+   - the connection set in Configuration, if there is one.
+
+**The best DC/AC by connection cost** (1 ha, the capacity card's rows at the optimal tilt, 600/kWp, 0.08/kWh, 6%, soiling by climate, hourly 2020; a test checks Warsaw and Lisbon):
+
+| Cost / MW AC | Warsaw (518 kWp) | Lisbon (898 kWp) | Madrid (837 kWp) | Cairo (1,117 kWp) |
+|---|---|---|---|---|
+| 25,000 | 1.15 | 1.14 | 1.15 | 1.24 |
+| 50,000 | 1.21 (+2.7%) | 1.18 (+0.7%) | 1.19 (+0.8%) | 1.27 (+1.2%) |
+| 100,000 | 1.29 (+9.6%) | 1.20 (+2.0%) | 1.25 (+2.3%) | 1.31 (+2.7%) |
+| 200,000 | 1.42 | 1.25 | 1.30 | 1.36 |
+
+In brackets: NPV gained against DC/AC 1.00. The best connection clips 0.1–1.7% of the energy. The best ratio rises with the cost, and fastest in Warsaw, where high peaks are rare and clipping them costs little. Warsaw's gains look large only because its NPV is small.
+
+**Limits:**
+- **A lower bound on clipping.** The real clipping is higher, as above, so the best DC/AC is a little lower than shown.
+- **The capacity card's array only:** fixed rows at the card's spacing, with no tracker or bifacial layout, and one year.
+- **Costs.** The NPV counts the array and the connection. Land and site works do not depend on the connection's size. The inverters stay in the investment per kWp, so smaller inverters' savings are not counted.
+
 ### East–west layouts (issue #101)
 
 A study, with no setting in the app. East–west layouts set rows in pairs, one slope facing east and one west, at a low tilt and with almost no gap. Their midday peak is lower and wider, and they fit more kWp on a parcel. Would that make them the better layout on a tight connection?

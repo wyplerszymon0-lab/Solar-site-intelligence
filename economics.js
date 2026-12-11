@@ -128,6 +128,20 @@
     return { rows, lowestLcoe: best('lcoe', (b, a) => b < a), highestNpv: best('siteNpv', (b, a) => b > a) };
   }
 
+  // Grid connection size (issue #103): the NPV of an array of kWp, yieldKwh per kWp a year before
+  // clipping, behind connections of several sizes. Each step is { ratio, share }: the DC/AC ratio
+  // and the share of the energy clipped there. The connection costs costPerMw per MW AC, once.
+  // A bigger connection clips less and costs more; returns the steps with mw and siteNpv, and the best.
+  function connectionSizing({ kWp, yieldKwh, steps, costPerMw }, inputs) {
+    const om = inputs.om ?? DEFAULTS.om;
+    const rows = steps.map(({ ratio, share }) => {
+      const mw = kWp / 1000 / ratio;
+      const npvPerKwp = npv(inputs.rate, cashFlows({ ...inputs, om, yieldKwh: yieldKwh * (1 - share) }));
+      return { ratio, share, mw, siteNpv: kWp * npvPerKwp - costPerMw * mw };
+    });
+    return { rows, best: rows.reduce((a, b) => (b.siteNpv > a.siteNpv ? b : a)) };
+  }
+
   // A number typed by the user ("1 200", "0,85") or null when empty or unusable.
   function parseAmount(input) {
     const s = String(input ?? '').replace(/\s/g, '').replace(',', '.');
@@ -136,7 +150,7 @@
     return Number.isFinite(n) ? n : null;
   }
 
-  const api = { cashFlows, npv, irr, payback, lcoe, evaluate, breakEvenExtraInvestment, compareAlternative, densityEconomics, parseAmount, energyByYear, DEFAULTS };
+  const api = { cashFlows, npv, irr, payback, lcoe, evaluate, breakEvenExtraInvestment, compareAlternative, densityEconomics, connectionSizing, parseAmount, energyByYear, DEFAULTS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SolarEconomics = api;
 })(typeof window !== 'undefined' ? window : globalThis);
