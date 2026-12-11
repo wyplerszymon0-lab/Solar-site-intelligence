@@ -956,6 +956,45 @@ With the tilt free, the sweep used to pick each spacing's tilt by its yield with
 
 The best tilt drops by 1–3° and the NPV gains at most 0.5%, because the curve is flat near its top. Heavily clipped dense rows gain more: Warsaw at 0.5 MW and GCR 0.70 (DC/AC 2.35) goes from 18° to 7° for 2.6% more energy. The NPV optimum avoids those spacings anyway.
 
+### East–west layouts (issue #101)
+
+A study, with no setting in the app. East–west layouts set rows in pairs, one slope facing east and one west, at a low tilt and with almost no gap. Their midday peak is lower and wider, and they fit more kWp on a parcel. Would that make them the better layout on a tight connection?
+
+**How** (`tools/east-west-study.mjs`, pinned by `test/east-west.test.js`):
+- **Setup.** Same as above: 1 ha, 600/kWp, 0.08/kWh, 6%, soiling by climate, hourly 2020 for the clipping.
+- **The sweep.** Both layouts are swept from GCR 0.15 to 0.95. South rows take the tilt with the most energy after clipping ([#99](#the-best-tilt-with-the-limit-issue-99)). East–west tents are tried at 5–20°.
+- **Tent geometry.** Each slope of a tent sees the next tent's ridge exactly as single rows at half the tent's GCR would: the edge that blocks the sun and the pitch are the same. So each slope is the row model of [#79](#shading-between-the-rows-issue-79) with `rowGcr` = GCR / 2. Only the light reflected from the ground differs, since the neighbour's back stands where the ground would be; at 5–20° that light is a fraction of a percent.
+- **East and west.** The mean day is symmetric, so one slope's yield stands for both. The clipping uses the hour-by-hour mean of the two slopes.
+- **The break-even.** How much less a kWp of east–west must cost for its best layout to match south's best site NPV.
+
+**Per kWp, open field, after clipping** (kWh/kWp):
+
+| DC/AC | Warsaw, south 39° | south 10° | east–west 10° | Lisbon, south 33° | south 10° | east–west 10° |
+|---|---:|---:|---:|---:|---:|---:|
+| 1.0 | 1,074 | 966 | 878 | 1,622 | 1,511 | 1,386 |
+| 1.6 | 1,032 | 955 | 876 | 1,503 | 1,433 | 1,340 |
+| 2.5 | 874 | 840 | 799 | 1,177 | 1,154 | 1,112 |
+| 3.5 | 727 | 710 | 685 | 926 | 921 | 903 |
+
+East–west clips less, but it starts so much lower that south still yields more at DC/AC 3.5.
+
+**The parcel, highest site NPV:**
+
+| Connection | Warsaw, south | Warsaw, east–west | E–W must cost less by | Lisbon, south | Lisbon, east–west | E–W must cost less by |
+|---|---|---|---:|---|---|---:|
+| none | 0.625 at 16° (213,700) | 0.95 at 5° (189,500) | 15/kWp | 0.95 at 1° (986,100) | 0.95 at 5° (986,300) | 0 |
+| 0.8 MW | 0.625 at 16° (212,400) | 0.85 at 5°, DC/AC 1.78 (156,100) | 38/kWp | 0.75 at 9° (804,300) | 0.90 at 5°, DC/AC 1.89 (757,000) | 31/kWp |
+| 0.5 MW | 0.45 at 22° (171,400) | 0.525 at 5°, DC/AC 1.76 (98,100) | 78/kWp | 0.50 at 22° (559,100) | 0.575 at 5°, DC/AC 1.93 (474,100) | 85/kWp |
+
+**What it shows:**
+- **The hypothesis fails.** A tight connection hurts east–west more than south. Its advantage is more kWp on the parcel, and a tight connection has no room for them. The cut in capex it needs grows from 15 to 78/kWp in Warsaw.
+- **Without a limit, flat beats facing.** East–west's best is always the lowest tilt tried, 5°. In Lisbon, south's best is 1° at GCR 0.95, and the two tie: nearly flat modules barely care which way they face. A typical tent, 10° at GCR 0.90, earns less: 913,000 in Lisbon.
+
+**Limits:**
+- **Equal costs per kWp, and one price for every hour.** East–west racking may cost less per kWp; this study gives the saving it would need, not the saving it gets. Morning and evening hours can sell for more than midday, and that would favour east–west; the model has one price.
+- **5° and below.** Very low tilts soil more (the IEA table's step below 5°, [#89](#soiling-by-climate-and-tilt-issue-89)), but water pooling on frames is not modelled.
+- **One year, two sites.** Hourly 2020 at Warsaw and Lisbon.
+
 ### The tracker (issue #93)
 
 The tracker layout is clipped on the same connection too:

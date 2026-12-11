@@ -129,6 +129,9 @@ All notable changes to this project are documented here. The format follows
 - **Best tilt with the grid limit:** with the tilt free, the density sweep picks the tilt that
   leaves the most energy after clipping. It drops by 1–3° at the NPV optimum, for at most
   0.5% more NPV (#99).
+- **Study: east–west layouts under a grid limit** (`tools/east-west-study.mjs`): east–west
+  yields less per kWp than south at any DC/AC, and a tight connection widens the gap. To match
+  south it must cost 15/kWp less in Warsaw without a limit, and 78 on 0.5 MW for 1 ha (#101).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:
