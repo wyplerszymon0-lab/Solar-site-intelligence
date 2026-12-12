@@ -135,6 +135,10 @@ All notable changes to this project are documented here. The format follows
 - **Grid connection size:** a new economics input, the connection's one-time cost per MW AC.
   With it the economics card shows the connection size and DC/AC that maximise the array's NPV.
   Warsaw 1.21 and Lisbon 1.18 at 50,000/MW, rising with the cost (#103).
+- **Study: what solar energy is worth on the Polish day-ahead market** (`tools/price-study.mjs`,
+  prices CC BY 4.0 from SMARD.de via Energy-Charts). In Warsaw the value factor fell from 1.04
+  (2020) to 0.58 (2025). The best orientation by revenue turned to 46° at 150°, for 2.7% more
+  revenue, and stopping at negative prices adds 4.5% (#105).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:

@@ -583,6 +583,45 @@ The site NPV optimum stays at 0.45 in Warsaw and 0.75 in Lisbon whatever the sit
 - **Density sweep only.** The tracker and bifacial comparisons of the economics table still leave land costs out. The tracker's rows take a different amount of land per kWp: on 1 ha, 588 kWp against 890 for Lisbon's fixed rows but 512 for Warsaw's, so land costs would move its break-even down in one case and up in the other.
 - **One number per hectare.** The fence really scales with the parcel's perimeter, not its area. On a given parcel that changes nothing in the sweep.
 
+### Market prices: what solar energy is worth (issue #105)
+
+A study, with no setting in the app. The economics take one price for every kWh. On a market with a lot of solar, midday energy sells for less. How much does that matter in Poland?
+
+**Data** (`tools/make-price-fixture.mjs` → `test/fixtures/prices-pl.json.gz`, 74 kB):
+- **Prices.** Polish day-ahead prices in EUR/MWh for 2020 and 2025, from the [Energy-Charts API](https://api.energy-charts.info/) (Fraunhofer ISE), source Bundesnetzagentur | SMARD.de, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The 15-minute prices since October 2025 are averaged to the hour.
+- **Weather.** NASA POWER hourly for Warsaw in the same years. Weather and prices come from the same hours.
+- **Portugal is left out.** Its prices on the same API are licensed for private use only.
+
+**How** (`tools/price-study.mjs`, pinned by `test/price-study.test.js`): the hourly model (open field, 14% losses, soiling by climate) gives each hour's energy, and each hour earns that hour's price. The **value factor** is the price the array earns over the year's mean price: above 1, its energy is worth more than the average hour.
+
+**Warsaw, per kWp:**
+
+| | 2020 | 2025 |
+|---|---:|---:|
+| Mean price, EUR/MWh | 46.7 | 104.3 |
+| Hours below zero | 0 | 310 |
+| South, best tilt (38° / 40°) | 1,074 kWh, 51.9 EUR, **1.04** | 1,076 kWh, 65.5 EUR, **0.58** |
+| … stopped below zero | the same | 908 kWh, 68.5 EUR (+4.5%), 0.72 |
+| East–west 10° | 878 kWh, 42.2 EUR, 1.03 | 868 kWh, 52.9 EUR, 0.59 |
+| East 35° / west 35° | 1.03 / 1.03 | **0.66** / 0.59 |
+| Tracker (GCR 0.35) | 1,148 kWh, 54.8 EUR, 1.02 | 1,138 kWh, 75.8 EUR, 0.64 |
+| Best orientation by revenue | 40° at 170°, +0.2% | **46° at 150°**, +2.7% |
+
+The monthly value factor of the south array in 2025 runs from 1.06 in January to 0.36 in June. In 2020 it stayed between 1.00 and 1.15.
+
+**What it shows:**
+- **Solar lost its premium in five years.** In 2020 a kWh of solar was worth 4% more than the average hour. In 2025 it was worth 42% less, and the mean price had doubled.
+- **South-east, not west.** In 2025 prices stay low from late morning to about 15:00 UTC, and the evening peak comes after the sun is low. The hours that still pay are the morning before the dip. So the best orientation by revenue turns 30° to the east and a little steeper. It earns 2.7% more with 2.5% less energy.
+- **Stopping at negative prices** (310 hours in 2025) keeps 4.5% more revenue. The array then loses 16% of its energy, all of it in hours that paid less than nothing.
+- **East–west does not win here either.** Its value factor matches south's, and it still makes less energy ([#101](#east-west-layouts-issue-101)).
+- **The tracker earns most:** a higher value factor than fixed south, because it catches the morning and evening shoulders.
+
+**Cross-check and limits:**
+- **One site against the fleet.** Pexapark reports a Polish solar capture factor of 0.54 for April 2025, a record low ([blog, 10 June 2025](https://pexapark.com/blog/prmc-polish-solar-capture-factors-hit-new-low-as-negative-prices-and-curtailment-surge/)). This study gives 0.41 for April. The direction agrees, but the level is lower. A single Warsaw site against the national fleet, its orientations and its weather may explain part of it, but this study does not check that, and Pexapark's method is not stated.
+- **Prices are taken as given.** One more array does not move them, but many arrays facing south-east would shift the dip.
+- **Day-ahead only.** No support schemes, contracts or balancing costs; the economics card still uses one price.
+- **One year each.** 2025 had record solar and curtailment in Poland; another year will differ.
+
 ## Terrain from the survey (issue #63)
 
 The `slope` and `azimuth` columns describe each point, and the CSV format leaves open whether they mean the ground or the panels. The survey's heights also describe the ground as a whole, and that matters for a solar site: an equator-facing slope lets rows stand closer, and tracker rows follow the north–south grade. So [`geometry.js`](geometry.js) fits a plane, z = a + b·east + c·north, through every point with an elevation, by least squares. The **Terrain** card shows:
