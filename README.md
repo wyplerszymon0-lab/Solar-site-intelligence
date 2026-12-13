@@ -619,8 +619,21 @@ The monthly value factor of the south array in 2025 runs from 1.06 in January to
 **Cross-check and limits:**
 - **One site against the fleet.** Pexapark reports a Polish solar capture factor of 0.54 for April 2025, a record low ([blog, 10 June 2025](https://pexapark.com/blog/prmc-polish-solar-capture-factors-hit-new-low-as-negative-prices-and-curtailment-surge/)). This study gives 0.41 for April. The direction agrees, but the level is lower. A single Warsaw site against the national fleet, its orientations and its weather may explain part of it, but this study does not check that, and Pexapark's method is not stated.
 - **Prices are taken as given.** One more array does not move them, but many arrays facing south-east would shift the dip.
-- **Day-ahead only.** No support schemes, contracts or balancing costs; the economics card still uses one price.
+- **Day-ahead only.** No support schemes, contracts or balancing costs.
 - **One year each.** 2025 had record solar and curtailment in Poland; another year will differ.
+
+### Market value in the app (issue #107)
+
+The economics card has an **Energy price** setting: *Flat* (the default) or *Polish day-ahead market 2025*. With the market on, for a site in Poland, the app:
+1. fetches `data/prices-pl-2025.json` (56 kB, the 8,760 hourly prices of the study above, made by `tools/make-price-data.mjs`; CC BY 4.0 from Bundesnetzagentur | SMARD.de) and one year of NASA POWER hourly weather **for 2025**, the prices' year (the grid limit uses the last full year);
+2. runs the capacity card's fixed array through the hourly model at its tilt and azimuth, with the same losses, skyline and soiling, and clips each hour at the grid limit when one is set;
+3. prices each hour's energy at that hour's price (`SolarEconomics.marketValue`).
+
+The card then shows the value factor, the price earned against the mean, the hours below zero and the energy produced in them, and the P50 economics in three columns: at the flat price, at market value, and switched off below zero.
+
+**How the currency is handled.** The prices are in EUR, but the user's economics can be in any currency. So the user's own energy price is read as the **year's mean market price**, and the array earns it times the value factor. Switched off below zero, it earns it times the stop factor: the stopped revenue over the whole year's energy at the mean price. Only the ratio is taken from the market, which also keeps the user's price level in their hands.
+
+Outside Poland (a box around the country) the setting says the prices do not apply, rather than borrowing them. Limits: one year of prices; one site's weather against a national price; hourly means; trackers and bifacial modules are not valued. A test checks that this code path gives the study's value factor for Warsaw 2025 to 12 decimal places.
 
 ## Terrain from the survey (issue #63)
 

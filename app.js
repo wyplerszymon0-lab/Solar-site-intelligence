@@ -184,6 +184,20 @@ const I18N = {
     'econ.connNote': 'The array\'s P50, clipped at each DC/AC on one year of NASA POWER hourly data ({year}), from 0.80 to 2.50. Hourly means smooth out short peaks, so real clipping is higher and the best DC/AC a little lower. The NPV counts the array and the connection only: land and site works do not depend on the connection\'s size. The inverters stay in the investment per kWp.',
     'econ.connWaiting': 'Connection size: waiting for satellite irradiance, the capacity card and one year of hourly data.',
     'econ.connError': 'Connection size: hourly data unavailable.',
+    'econ.market': 'ENERGY PRICE',
+    'econ.marketFlatOpt': 'Flat: the price above',
+    'econ.marketPlOpt': 'Polish day-ahead market 2025',
+    'econ.marketHead': 'Market value: Polish day-ahead prices {year}',
+    'econ.market_outside': 'Market value: the prices are Poland\'s and this site lies outside Poland, so they are not used.',
+    'econ.market_waiting': 'Market value: waiting for satellite irradiance, the capacity card, the prices and the hourly weather of {year}.',
+    'econ.market_error': 'Market value: the prices or the hourly weather of {year} are unavailable.',
+    'econ.marketSummary': 'On the Polish day-ahead market this array would have earned {captured} EUR/MWh against a mean price of {mean}: a value factor of {vf}. The price was below zero in {hours} hours, when the array produced {neg} of its energy. Switched off in those hours it gives up {lost} of its energy and earns {gain} more.',
+    'econ.marketFlat': 'Flat price',
+    'econ.marketValue': 'Market value',
+    'econ.marketStopped': 'Off below zero',
+    'econ.marketFactor': 'Price factor',
+    'econ.marketNote': 'Your energy price is read as the year\'s mean market price, so the array earns it times the factor. P50 yield. Prices: Energy-Charts API (Fraunhofer ISE), Bundesnetzagentur | SMARD.de, CC BY 4.0; 15-minute prices averaged to the hour. Weather: NASA POWER hourly {year}, the capacity card\'s fixed array at its tilt and azimuth. One year of prices, one site against a national price, hourly means: past prices do not predict future ones. Trackers and bifacial modules are not valued here.',
+    'econ.marketClipped': 'The energy above the grid limit set in Configuration is clipped hour by hour first.',
     'econ.densityHead': 'Row density: the capacity card\'s fixed rows at other spacings',
     'econ.densitySummary': 'Lowest LCOE at GCR {lcoeGcr} ({lcoe}/kWh with the land lease); highest NPV on this parcel at GCR {npvGcr} ({npv}). The winter-noon rule gives GCR {rule}: {ruleLcoe}/kWh, NPV {ruleNpv}.',
     'econ.densityNoLand': ' With no land lease or site works the sparsest rows have the lowest LCOE: enter one to weigh land against modules.',
@@ -484,6 +498,20 @@ const I18N = {
     'econ.connNote': 'P50 układu, obcinane przy każdym DC/AC na rocznych danych godzinowych NASA POWER ({year}), od 0,80 do 2,50. Średnie godzinowe wygładzają krótkie szczyty, więc w rzeczywistości obcinanie jest większe, a najlepsze DC/AC nieco niższe. NPV liczy tylko układ i przyłącze: ziemia i prace na terenie nie zależą od mocy przyłącza. Falowniki zostają w inwestycji na kWp.',
     'econ.connWaiting': 'Moc przyłącza: czekam na dane satelitarne, kartę mocy i roczne dane godzinowe.',
     'econ.connError': 'Moc przyłącza: dane godzinowe niedostępne.',
+    'econ.market': 'CENA ENERGII',
+    'econ.marketFlatOpt': 'Stała: cena powyżej',
+    'econ.marketPlOpt': 'Polski rynek dnia następnego 2025',
+    'econ.marketHead': 'Wartość rynkowa: polskie ceny dnia następnego {year}',
+    'econ.market_outside': 'Wartość rynkowa: ceny dotyczą Polski, a ta lokalizacja leży poza nią, więc nie są użyte.',
+    'econ.market_waiting': 'Wartość rynkowa: czekam na dane satelitarne, kartę mocy, ceny i godzinową pogodę z {year}.',
+    'econ.market_error': 'Wartość rynkowa: ceny lub godzinowa pogoda z {year} są niedostępne.',
+    'econ.marketSummary': 'Na polskim rynku dnia następnego ta instalacja zarobiłaby {captured} EUR/MWh przy średniej cenie {mean}: współczynnik wartości {vf}. Cena była ujemna przez {hours} godzin, a instalacja wyprodukowała w nich {neg} energii. Wyłączona w tych godzinach traci {lost} energii i zarabia o {gain} więcej.',
+    'econ.marketFlat': 'Cena stała',
+    'econ.marketValue': 'Wartość rynkowa',
+    'econ.marketStopped': 'Wyłączona poniżej zera',
+    'econ.marketFactor': 'Mnożnik ceny',
+    'econ.marketNote': 'Twoja cena energii to średnia cena rynkowa roku, więc instalacja dostaje ją razy mnożnik. Uzysk P50. Ceny: Energy-Charts API (Fraunhofer ISE), Bundesnetzagentur | SMARD.de, CC BY 4.0; ceny 15-minutowe uśrednione do godziny. Pogoda: NASA POWER godzinowo {year}, stała instalacja z karty mocy przy jej nachyleniu i azymucie. Jeden rok cen, jedna lokalizacja wobec ceny krajowej, średnie godzinowe: dawne ceny nie przewidują przyszłych. Trackery i panele dwustronne nie są tu wyceniane.',
+    'econ.marketClipped': 'Energia powyżej limitu przyłącza z Konfiguracji jest najpierw obcinana godzina po godzinie.',
     'econ.densityHead': 'Gęstość rzędów: rzędy stałe z karty mocy przy innym rozstawie',
     'econ.densitySummary': 'Najniższe LCOE przy GCR {lcoeGcr} ({lcoe}/kWh z dzierżawą ziemi); najwyższe NPV tej działki przy GCR {npvGcr} ({npv}). Zasada zimowego południa daje GCR {rule}: {ruleLcoe}/kWh, NPV {ruleNpv}.',
     'econ.densityNoLand': ' Bez dzierżawy ziemi i prac na terenie najniższe LCOE mają najrzadsze rzędy: wpisz jedno z nich, żeby zważyć ziemię względem modułów.',
@@ -838,22 +866,51 @@ function currentGridMw() {
 // One year of NASA POWER hourly data per site (issue #91), only while the grid limit or the
 // connection cost (issue #103) is set.
 // About 650 kB, so it stays in memory and is not saved in this browser.
+// The market value (issue #107) asks the same way for the year of its prices.
 const HOURLY_YEAR = new Date().getUTCFullYear() - 1;
-const hourlyData = new Map(); // site key → 'loading' | 'error' | { hours, year }
-const hourlyFor = (lat, lon) => hourlyData.get(climatologyKey(lat, lon));
-async function ensureHourly(lat, lon, onReady) {
-  const key = climatologyKey(lat, lon);
+const hourlyData = new Map(); // site key and year → 'loading' | 'error' | { hours, year }
+const hourlyFor = (lat, lon, year = HOURLY_YEAR) => hourlyData.get(`${climatologyKey(lat, lon)}|${year}`);
+async function ensureHourly(lat, lon, onReady, year = HOURLY_YEAR) {
+  const key = `${climatologyKey(lat, lon)}|${year}`;
   if (hourlyData.has(key)) return;
   hourlyData.set(key, 'loading');
   try {
-    const res = await fetch(SolarModel.powerHourlyUrl(lat, lon, HOURLY_YEAR));
+    const res = await fetch(SolarModel.powerHourlyUrl(lat, lon, year));
     if (!res.ok) throw new Error(`NASA POWER HTTP ${res.status}`);
-    hourlyData.set(key, { hours: SolarModel.parsePowerHourly(await res.json()), year: HOURLY_YEAR });
+    hourlyData.set(key, { hours: SolarModel.parsePowerHourly(await res.json()), year });
   } catch (err) {
     console.warn('[Solar Site] hourly data unavailable:', err);
     hourlyData.set(key, 'error');
   }
   onReady();
+}
+
+// Polish day-ahead prices for 2025 (issue #107; data/prices-pl-2025.json, made by
+// tools/make-price-data.mjs from the study's fixture): about 56 kB, fetched only while the
+// market setting is on. null | 'loading' | 'error' | { price[], start, year, ... }.
+const MARKET_YEAR = 2025;
+let marketPrices = null;
+async function ensurePrices(onReady) {
+  if (marketPrices) return;
+  marketPrices = 'loading';
+  try {
+    const res = await fetch(`data/prices-pl-${MARKET_YEAR}.json`);
+    if (!res.ok) throw new Error(`prices HTTP ${res.status}`);
+    marketPrices = await res.json();
+  } catch (err) {
+    console.warn('[Solar Site] market prices unavailable:', err);
+    marketPrices = 'error';
+  }
+  onReady();
+}
+// A box around Poland: the Polish prices are used only inside it.
+const inPoland = (lat, lon) => lat >= 49 && lat <= 54.9 && lon >= 14.1 && lon <= 24.2;
+const currentMarket = () => econInput('market').value === `pl-${MARKET_YEAR}`;
+// What the market setting needs for this site: the prices and the hourly weather of their year.
+function ensureMarket(lat, lon, onReady) {
+  if (!currentMarket() || !inPoland(lat, lon)) return;
+  ensurePrices(onReady);
+  ensureHourly(lat, lon, onReady, MARKET_YEAR);
 }
 
 // Soiling setting (issue #89): 'climate' (the IEA table by Köppen class and tilt) or 'fixed'.
@@ -953,7 +1010,7 @@ function currentCRS() {
 
 // ─── Economics inputs (the user's own prices, remembered in this browser) ───
 
-const ECONOMICS_FIELDS = ['currency', 'capex', 'price', 'om', 'rate', 'degradation', 'lifetime', 'tracker-capex', 'tracker-om', 'bifacial-capex', 'land', 'site-works', 'grid-cost'];
+const ECONOMICS_FIELDS = ['currency', 'capex', 'price', 'om', 'rate', 'degradation', 'lifetime', 'tracker-capex', 'tracker-om', 'bifacial-capex', 'land', 'site-works', 'grid-cost', 'market'];
 const econInput = (field) => document.getElementById('econ-' + field);
 // The grid connection's one-time cost per MW AC (issue #103), or null when blank: it alone
 // asks for the hourly data, even before the other economics inputs are in.
@@ -1006,6 +1063,9 @@ function currentEconomics() {
     if (f === 'grid-cost' && currentConnectionCost() != null) ensureHourly(stats.centerLat, stats.centerLon, () => {
       if (currentData.length) renderStats(currentData, computeSiteStats(currentData));
     });
+    if (f === 'market') ensureMarket(stats.centerLat, stats.centerLon, () => {
+      if (currentData.length) renderStats(currentData, computeSiteStats(currentData));
+    });
   }));
 })();
 
@@ -1014,6 +1074,7 @@ function economicsFor(stats) {
   const inputs = currentEconomics();
   if (!inputs) return null;
   const run = (yieldKwh) => ({ yieldKwh, ...SolarEconomics.evaluate({ ...inputs, yieldKwh }) });
+  const runAtFactor = (yieldKwh, factor) => ({ yieldKwh, ...SolarEconomics.evaluate({ ...inputs, price: inputs.price * factor, yieldKwh }) });
   const p50Yield = stats.variability ? stats.variability.p50 : stats.yieldEst;
   // With a grid limit (issue #91) the fixed array's own columns lose the clipped share, and
   // every comparison is clipped on both sides, each layout on its own hourly profile at its own
@@ -1073,6 +1134,19 @@ function economicsFor(stats) {
           };
         })()
         : { status: stats.connection.status })
+      : null,
+    // Market value (issue #107): the user's price read as the year's mean market price, so the
+    // array earns it times the value factor; switched off below zero, times the stop factor on
+    // the same yield. The P50 after the grid limit, like the first column.
+    market: stats.market
+      ? (stats.market.valueFactor != null
+        ? {
+          ...stats.market,
+          flat: run(p50Yield * kept),
+          atMarket: runAtFactor(p50Yield * kept, stats.market.valueFactor),
+          stopped: { ...stats.market.stopped, ...runAtFactor(p50Yield * kept, stats.market.stopped.stopFactor) },
+        }
+        : { status: stats.market.status ?? 'error' })
       : null,
     density: stats.density
       ? { ...SolarEconomics.densityEconomics(stats.density.points, inputs, { landPerHa: inputs.landPerHa, sitePerHa: inputs.sitePerHa, areaHa: stats.area / 10000 }),
@@ -1557,6 +1631,23 @@ function computeSiteStats(data) {
       }) }
       : { status: hourlyEntry === 'error' ? 'error' : 'waiting' };
   }
+  // Market value (issue #107): the capacity card's array on the hourly weather of the prices'
+  // year (not the last year above), clipped hour by hour at the grid limit when one is set, each
+  // hour's energy at that hour's Polish day-ahead price.
+  let market = null;
+  if (currentMarket()) {
+    const entry = hourlyFor(centerLat, centerLon, MARKET_YEAR);
+    if (!inPoland(centerLat, centerLon)) market = { status: 'outside' };
+    else if (marketPrices === 'error' || entry === 'error') market = { status: 'error' };
+    else if (!capacity || yieldSource !== 'satellite' || typeof marketPrices !== 'object' || !marketPrices || typeof entry !== 'object' || !entry) market = { status: 'waiting' };
+    else if (entry.hours.startMs !== Date.parse(marketPrices.start) || entry.hours.ghi.length !== marketPrices.price.length) market = { status: 'error' };
+    else {
+      const limit = gridMw != null ? gridMw * 1000 / capacity.kWp : Infinity; // kW per kWp
+      const energy = SolarModel.hourlyYield(entry.hours, centerLat, centerLon, arrayTilt, avgAz ?? facingAz, hourOptions).hourly
+        .map(e => Math.min(e, limit));
+      market = { year: MARKET_YEAR, clipped: gridMw != null, ...SolarEconomics.marketValue(energy, marketPrices.price) };
+    }
+  }
   let clipping = null;
   if (gridMw != null && hourlyReady) {
     const shareAt = (tilt, kWp) => SolarModel.clippedShare(profile(tilt), kWp / 1000 / gridMw);
@@ -1687,7 +1778,7 @@ function computeSiteStats(data) {
     yieldEst, optTilt, optimalYield: Math.round(optimalYield), yieldSource, ghiAnnual, tiltCurve,
     systemLossPct: Math.round(systemLoss * 1000) / 10, ground, snow, snowEdge, rowShading, climFetchedAt, climPeriod, variability, horizon, horizonLossPct,
     soiling: soilingSummary(soilingMode, koppen, yieldSource === 'satellite' ? avgSlope ?? optTilt : null),
-    gridMw, clipping, connection,
+    gridMw, clipping, connection, market,
     facing, facingAz, hull, area, capacity, tracker, bifacial, density,
     spacing, rows, benchmarkPct, shadingFlags, outlierFlags, seasonal, terrain,
     // No rows because of the slope alone: flat ground at this latitude would take them.
@@ -2186,6 +2277,7 @@ function renderData(data, opts = {}) {
   yearlySeries.ensure(stats.centerLat, stats.centerLon, rerender);
   if (currentSnowEdge() != null) snowSeries.ensure(stats.centerLat, stats.centerLon, rerender);
   if (currentGridMw() != null || currentConnectionCost() != null) ensureHourly(stats.centerLat, stats.centerLon, rerender);
+  ensureMarket(stats.centerLat, stats.centerLon, rerender);
 }
 
 // Everything that depends on the yield model, so it can refresh on its own.
@@ -2374,7 +2466,37 @@ function renderEconomics(econ, capacity = null, trackerCapacity = null) {
     (tr ? ' ' + t('econ.trackerNote') : '') + (tr?.bifacial ? ' ' + t('econ.trackerBifacialNote') : '') +
     (bf ? ' ' + t('econ.bifacialNote') : '') + `</div>` +
     (econ.connection ? connectionBlock(econ.connection, econ.inputs, money, locale) : '') +
+    (econ.market ? marketBlock(econ.market, npvLabel, money, locale) : '') +
     (econ.density ? densityBlock(econ.density, econ.inputs, money, lcoeDigits, locale) : '');
+}
+
+// Market value (issue #107): the value factor and what it does to the economics, at a flat price,
+// at the market's value and switched off below zero.
+function marketBlock(m, npvLabel, money, locale) {
+  const head = `<h4 class="econ-subhead">${t('econ.marketHead', { year: MARKET_YEAR })}</h4>`;
+  if (m.status) return head + `<div class="key-note">${t('econ.market_' + m.status, { year: MARKET_YEAR })}</div>`;
+  const pct = (s) => (Math.round(s * 1000) / 10).toLocaleString(locale) + '%';
+  const eur = (v) => v.toLocaleString(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  const f2 = (v) => v.toLocaleString(locale, { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+  const cols = [
+    { head: t('econ.marketFlat'), factor: 1, ...m.flat },
+    { head: t('econ.marketValue'), factor: m.valueFactor, ...m.atMarket },
+    { head: t('econ.marketStopped'), factor: m.stopped.stopFactor, ...m.stopped },
+  ];
+  const row = (label, fn) => `<tr><td>${label}</td>${cols.map(c => `<td>${fn(c)}</td>`).join('')}</tr>`;
+  return head +
+    `<div class="key-note">${t('econ.marketSummary', {
+      vf: f2(m.valueFactor), captured: eur(m.captured), mean: eur(m.mean), hours: m.negativeHours.toLocaleString(locale),
+      neg: pct(m.negativeShare), gain: pct(m.stopped.revenue / m.revenue - 1), lost: pct(1 - m.stopped.kwh / m.kwh),
+    })}</div>` +
+    `<table class="data-table"><thead><tr><th>${t('econ.perKwp')}</th>${cols.map(c => `<th>${c.head}</th>`).join('')}</tr></thead><tbody>` +
+    row(t('econ.marketFactor'), c => f2(c.factor)) +
+    row(t('econ.revenue'), c => money(c.firstYearRevenue)) +
+    row(t('econ.payback'), c => (c.payback == null ? t('econ.never') : t('econ.years', { n: c.payback.toFixed(1) }))) +
+    row(npvLabel, c => money(c.npv)) +
+    row(t('econ.irr'), c => (c.irr == null ? '—' : (c.irr * 100).toFixed(1) + '%')) +
+    `</tbody></table>` +
+    `<div class="key-note">${t('econ.marketNote', { year: MARKET_YEAR })}${m.clipped ? ' ' + t('econ.marketClipped') : ''}</div>`;
 }
 
 // Grid connection size (issue #103): the best connection, the one set, and a few DC/AC steps.
@@ -2747,6 +2869,16 @@ function economicsPromptLine(econ) {
         const f = (r) => `${r.mw.toFixed(3)} MW AC (DC/AC ${r.ratio.toFixed(2)}, ${(r.share * 100).toFixed(1)}% clipped, NPV ${Math.round(r.siteNpv)} ${cur})`;
         return `GRID CONNECTION SIZE (user's connection cost ${i.connectionPerMw} ${cur} per MW AC, one-time; the capacity card's fixed array at its P50, clipped on NASA POWER hourly ${c.year}, a lower bound; NPV of the array and the connection only): ` +
           `best ${f(c.best)}; a connection as large as the array ${f(one)}` + (c.limit ? `; the connection set in Configuration ${f(c.limit)}` : '') + `.\n`;
+      })()
+      : '') +
+    (econ.market?.valueFactor != null
+      ? (() => {
+        const m = econ.market, n = (x) => `NPV ${Math.round(x.npv)} ${cur}, IRR ${x.irr == null ? 'n/a' : (x.irr * 100).toFixed(1) + '%'}`;
+        return `MARKET VALUE (Polish day-ahead prices ${m.year}, Energy-Charts / SMARD.de CC BY 4.0, against the capacity card's fixed array on NASA POWER hourly ${m.year}` +
+          `${m.clipped ? ', clipped at the grid limit' : ''}; the user's price read as the year's mean market price): ` +
+          `earned ${m.captured.toFixed(1)} EUR/MWh against a mean of ${m.mean.toFixed(1)}, value factor ${m.valueFactor.toFixed(3)}; ` +
+          `${m.negativeHours} hours below zero holding ${(m.negativeShare * 100).toFixed(1)}% of the energy; switched off then, revenue ${((m.stopped.revenue / m.revenue - 1) * 100).toFixed(1)}% higher. ` +
+          `P50 at the flat price ${n(m.flat)}; at market value ${n(m.atMarket)}; switched off below zero ${n(m.stopped)}. One year of prices, one site against a national price.\n`;
       })()
       : '');
 }
