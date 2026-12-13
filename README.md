@@ -633,7 +633,18 @@ The card then shows the value factor, the price earned against the mean, the hou
 
 **How the currency is handled.** The prices are in EUR, but the user's economics can be in any currency. So the user's own energy price is read as the **year's mean market price**, and the array earns it times the value factor. Switched off below zero, it earns it times the stop factor: the stopped revenue over the whole year's energy at the mean price. Only the ratio is taken from the market, which also keeps the user's price level in their hands.
 
-Outside Poland (a box around the country) the setting says the prices do not apply, rather than borrowing them. Limits: one year of prices; one site's weather against a national price; hourly means; trackers and bifacial modules are not valued. A test checks that this code path gives the study's value factor for Warsaw 2025 to 12 decimal places.
+Outside Poland (a box around the country) the setting says the prices do not apply, rather than borrowing them. Limits: one year of prices; one site's weather against a national price; hourly means. A test checks that this code path gives the study's value factor for Warsaw 2025 to 12 decimal places.
+
+**The tracker and bifacial comparisons (issue #109).** With the market on, the tracker, the bifacial fixed rows and the bifacial tracker each run on their own hourly profile of 2025, clipped at their own DC/AC. The break-even extra investment is then shown twice: at the flat price, and with each side earning your price times its own value factor (`breakEvenExtraInvestment` takes an `altPrice`). Warsaw 2025, at 0.10 per kWh, 600 per kWp, 6%, 25 years:
+
+| Per kWp | Energy | Value factor | Break-even, flat | Break-even, market |
+|---|---:|---:|---:|---:|
+| Fixed south 38° | 1,076 kWh | 0.583 | | |
+| Tracker (GCR 0.35) against fixed | 1,138 kWh | 0.638 | 76 | **121** |
+| Bifacial rows (0.7, GCR 0.4) against monofacial | 1,153 kWh | 0.587 | 95 | **61** |
+
+The market changes the order. At a flat price bifacial modules may cost more extra than a tracker; at market value the tracker may cost twice as much, because it adds energy in the morning and evening, while the rear side adds it at the same hours as the front, when prices are lowest. Both break-evens scale with the user's price, which here stands for the year's mean market price.
+
 
 ## Terrain from the survey (issue #63)
 

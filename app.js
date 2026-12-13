@@ -196,8 +196,13 @@ const I18N = {
     'econ.marketValue': 'Market value',
     'econ.marketStopped': 'Off below zero',
     'econ.marketFactor': 'Price factor',
-    'econ.marketNote': 'Your energy price is read as the year\'s mean market price, so the array earns it times the factor. P50 yield. Prices: Energy-Charts API (Fraunhofer ISE), Bundesnetzagentur | SMARD.de, CC BY 4.0; 15-minute prices averaged to the hour. Weather: NASA POWER hourly {year}, the capacity card\'s fixed array at its tilt and azimuth. One year of prices, one site against a national price, hourly means: past prices do not predict future ones. Trackers and bifacial modules are not valued here.',
+    'econ.marketNote': 'Your energy price is read as the year\'s mean market price, so the array earns it times the factor. P50 yield. Prices: Energy-Charts API (Fraunhofer ISE), Bundesnetzagentur | SMARD.de, CC BY 4.0; 15-minute prices averaged to the hour. Weather: NASA POWER hourly {year}, the capacity card\'s fixed array at its tilt and azimuth. One year of prices, one site against a national price, hourly means: past prices do not predict future ones.',
     'econ.marketClipped': 'The energy above the grid limit set in Configuration is clipped hour by hour first.',
+    'econ.marketCompareCols': 'Comparison (P50)|Value factors|Break-even, flat price|Break-even, market value',
+    'econ.marketCompare_tracker': 'Tracker against the fixed array',
+    'econ.marketCompare_trackerBifacial': 'Bifacial tracker against bifacial fixed rows',
+    'econ.marketCompare_bifacial': 'Bifacial against monofacial modules',
+    'econ.marketCompareNote': 'The extra investment per kWp at which each alternative earns the same NPV, at the P50 yields of the comparison above. At market value each side earns your price times its own value factor (the alternative\'s first), on its own hourly profile of {year} clipped at its own DC/AC.',
     'econ.densityHead': 'Row density: the capacity card\'s fixed rows at other spacings',
     'econ.densitySummary': 'Lowest LCOE at GCR {lcoeGcr} ({lcoe}/kWh with the land lease); highest NPV on this parcel at GCR {npvGcr} ({npv}). The winter-noon rule gives GCR {rule}: {ruleLcoe}/kWh, NPV {ruleNpv}.',
     'econ.densityNoLand': ' With no land lease or site works the sparsest rows have the lowest LCOE: enter one to weigh land against modules.',
@@ -510,8 +515,13 @@ const I18N = {
     'econ.marketValue': 'Wartość rynkowa',
     'econ.marketStopped': 'Wyłączona poniżej zera',
     'econ.marketFactor': 'Mnożnik ceny',
-    'econ.marketNote': 'Twoja cena energii to średnia cena rynkowa roku, więc instalacja dostaje ją razy mnożnik. Uzysk P50. Ceny: Energy-Charts API (Fraunhofer ISE), Bundesnetzagentur | SMARD.de, CC BY 4.0; ceny 15-minutowe uśrednione do godziny. Pogoda: NASA POWER godzinowo {year}, stała instalacja z karty mocy przy jej nachyleniu i azymucie. Jeden rok cen, jedna lokalizacja wobec ceny krajowej, średnie godzinowe: dawne ceny nie przewidują przyszłych. Trackery i panele dwustronne nie są tu wyceniane.',
+    'econ.marketNote': 'Twoja cena energii to średnia cena rynkowa roku, więc instalacja dostaje ją razy mnożnik. Uzysk P50. Ceny: Energy-Charts API (Fraunhofer ISE), Bundesnetzagentur | SMARD.de, CC BY 4.0; ceny 15-minutowe uśrednione do godziny. Pogoda: NASA POWER godzinowo {year}, stała instalacja z karty mocy przy jej nachyleniu i azymucie. Jeden rok cen, jedna lokalizacja wobec ceny krajowej, średnie godzinowe: dawne ceny nie przewidują przyszłych.',
     'econ.marketClipped': 'Energia powyżej limitu przyłącza z Konfiguracji jest najpierw obcinana godzina po godzinie.',
+    'econ.marketCompareCols': 'Porównanie (P50)|Współczynniki wartości|Próg opłacalności, cena stała|Próg opłacalności, wartość rynkowa',
+    'econ.marketCompare_tracker': 'Tracker wobec stałej instalacji',
+    'econ.marketCompare_trackerBifacial': 'Tracker dwustronny wobec stałych rzędów dwustronnych',
+    'econ.marketCompare_bifacial': 'Panele dwustronne wobec jednostronnych',
+    'econ.marketCompareNote': 'Dodatkowa inwestycja na kWp, przy której alternatywa daje to samo NPV, przy uzyskach P50 z porównania powyżej. Przy wartości rynkowej każda strona dostaje Twoją cenę razy własny współczynnik wartości (najpierw alternatywa), na własnym profilu godzinowym z {year}, obciętym przy własnym DC/AC.',
     'econ.densityHead': 'Gęstość rzędów: rzędy stałe z karty mocy przy innym rozstawie',
     'econ.densitySummary': 'Najniższe LCOE przy GCR {lcoeGcr} ({lcoe}/kWh z dzierżawą ziemi); najwyższe NPV tej działki przy GCR {npvGcr} ({npv}). Zasada zimowego południa daje GCR {rule}: {ruleLcoe}/kWh, NPV {ruleNpv}.',
     'econ.densityNoLand': ' Bez dzierżawy ziemi i prac na terenie najniższe LCOE mają najrzadsze rzędy: wpisz jedno z nich, żeby zważyć ziemię względem modułów.',
@@ -1069,6 +1079,29 @@ function currentEconomics() {
   }));
 })();
 
+// The tracker and bifacial comparisons at market value (issue #109): the same P50 yields as at
+// the flat price, but each side's energy at the price times its own value factor. The tracker
+// against the fixed array, or bifacial against bifacial when both layouts have the rear side.
+function marketComparisons(m, tracker, bifacial, inputs) {
+  const L = m.layouts, out = [];
+  const add = (key, base, alt, level, flatBreakEven, extraOm) => {
+    if (!base || !alt || !level) return;
+    out.push({
+      key, baseFactor: base.valueFactor, altFactor: alt.valueFactor, flat: flatBreakEven,
+      market: SolarEconomics.breakEvenExtraInvestment({
+        ...inputs, price: inputs.price * base.valueFactor, altPrice: inputs.price * alt.valueFactor,
+        yieldKwh: level.yieldKwh, altYieldKwh: level.altYieldKwh, extraOm,
+      }),
+    });
+  };
+  if (tracker) {
+    add(tracker.bifacial ? 'trackerBifacial' : 'tracker', tracker.bifacial ? L.bifacial : m, tracker.bifacial ? L.trackerBifacial : L.tracker,
+      tracker.level, tracker.breakEven, inputs.trackerExtraOm);
+  }
+  if (bifacial) add('bifacial', m, L.bifacial, bifacial.level, bifacial.p50.breakEven, 0);
+  return out;
+}
+
 // P50 and (when the yearly series is in) P90 results for one kWp.
 function economicsFor(stats) {
   const inputs = currentEconomics();
@@ -1102,7 +1135,7 @@ function economicsFor(stats) {
     const extraCapex = inputs.trackerExtraCapex == null || (both && inputs.bifacialExtraCapex == null)
       ? null : inputs.trackerExtraCapex + (both ? inputs.bifacialExtraCapex : 0);
     const [p50, p90 = null] = SolarEconomics.compareAlternative(inputs, levels, { extraCapex, extraOm: inputs.trackerExtraOm });
-    tracker = { ...p50, p90, bifacial: both, extraCapex, clipped };
+    tracker = { ...p50, p90, bifacial: both, extraCapex, clipped, level: levels[0] };
   }
   // Bifacial modules on the same rows (issue #69), at P50 and the 10-year P90 when the
   // yearly series is in; same O&M as monofacial modules.
@@ -1115,7 +1148,7 @@ function economicsFor(stats) {
       levels.push({ yieldKwh: stats.variability.p90LongTerm * keptMono, altYieldKwh: bf.variability.p90LongTerm * keptBf });
     }
     const [p50, p90 = null] = SolarEconomics.compareAlternative(inputs, levels, { extraCapex: inputs.bifacialExtraCapex });
-    bifacial = { p50, p90 };
+    bifacial = { p50, p90, level: levels[0] };
   }
   return {
     inputs,
@@ -1145,6 +1178,9 @@ function economicsFor(stats) {
           flat: run(p50Yield * kept),
           atMarket: runAtFactor(p50Yield * kept, stats.market.valueFactor),
           stopped: { ...stats.market.stopped, ...runAtFactor(p50Yield * kept, stats.market.stopped.stopFactor) },
+          // The comparisons at market value (issue #109): each side earns the price times its own
+          // value factor, at the P50 yields of the comparison above.
+          comparisons: marketComparisons(stats.market, tracker, bifacial, inputs),
         }
         : { status: stats.market.status ?? 'error' })
       : null,
@@ -1635,6 +1671,9 @@ function computeSiteStats(data) {
   // year (not the last year above), clipped hour by hour at the grid limit when one is set, each
   // hour's energy at that hour's Polish day-ahead price.
   let market = null;
+  // A layout's hourly energy (kWh/kWp) on the prices' year, clipped at its own DC/AC: for the
+  // tracker and bifacial layouts below (issue #109). null until the data are in.
+  let marketValueOf = null;
   if (currentMarket()) {
     const entry = hourlyFor(centerLat, centerLon, MARKET_YEAR);
     if (!inPoland(centerLat, centerLon)) market = { status: 'outside' };
@@ -1642,10 +1681,13 @@ function computeSiteStats(data) {
     else if (!capacity || yieldSource !== 'satellite' || typeof marketPrices !== 'object' || !marketPrices || typeof entry !== 'object' || !entry) market = { status: 'waiting' };
     else if (entry.hours.startMs !== Date.parse(marketPrices.start) || entry.hours.ghi.length !== marketPrices.price.length) market = { status: 'error' };
     else {
-      const limit = gridMw != null ? gridMw * 1000 / capacity.kWp : Infinity; // kW per kWp
-      const energy = SolarModel.hourlyYield(entry.hours, centerLat, centerLon, arrayTilt, avgAz ?? facingAz, hourOptions).hourly
-        .map(e => Math.min(e, limit));
-      market = { year: MARKET_YEAR, clipped: gridMw != null, ...SolarEconomics.marketValue(energy, marketPrices.price) };
+      marketValueOf = (tilt, az, options, kWp) => {
+        const limit = gridMw != null ? gridMw * 1000 / kWp : Infinity; // kW per kWp
+        const energy = SolarModel.hourlyYield(entry.hours, centerLat, centerLon, tilt, az, { ...hourOptions, ...options }).hourly
+          .map(e => Math.min(e, limit));
+        return SolarEconomics.marketValue(energy, marketPrices.price);
+      };
+      market = { year: MARKET_YEAR, clipped: gridMw != null, ...marketValueOf(arrayTilt, avgAz ?? facingAz, {}, capacity.kWp), layouts: {} };
     }
   }
   let clipping = null;
@@ -1765,6 +1807,20 @@ function computeSiteStats(data) {
       }).hourly, tracker.capacity.kWp);
       tracker.bifacial.mwh *= 1 - tracker.bifacial.clipping.share;
       if (tracker.bifacial.mwhP90 != null) tracker.bifacial.mwhP90 *= 1 - tracker.bifacial.clipping.share;
+    }
+  }
+
+  // Market value of the other layouts (issue #109), each with the options its grid clipping
+  // uses above and at its own DC/AC: the tracker, the bifacial fixed rows, the bifacial tracker.
+  if (marketValueOf) {
+    const trackerOptions = tracker ? { mounting: 'single-axis', trackerGcr: tracker.gcr, trackerLimit: tracker.limit } : null;
+    if (tracker?.capacity) market.layouts.tracker = marketValueOf(0, facingAz, trackerOptions, tracker.capacity.kWp);
+    if (bifacial) {
+      market.layouts.bifacial = marketValueOf(rowTilt, avgAz ?? facingAz,
+        { bifaciality: bifacial.bifaciality, bifacialGcr: bifacial.gcr, rowGrade: arrayOptions.rowGrade ?? 0 }, capacity.kWp);
+    }
+    if (tracker?.bifacial && tracker.capacity) {
+      market.layouts.trackerBifacial = marketValueOf(0, facingAz, { ...trackerOptions, bifaciality: tracker.bifacial.bifaciality }, tracker.capacity.kWp);
     }
   }
 
@@ -2496,6 +2552,15 @@ function marketBlock(m, npvLabel, money, locale) {
     row(npvLabel, c => money(c.npv)) +
     row(t('econ.irr'), c => (c.irr == null ? '—' : (c.irr * 100).toFixed(1) + '%')) +
     `</tbody></table>` +
+    // The tracker and bifacial comparisons at market value (issue #109).
+    (m.comparisons.length
+      ? `<table class="data-table"><thead><tr>${t('econ.marketCompareCols').split('|').map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
+        m.comparisons.map(c => {
+          const be = (v) => t(v >= 0 ? 'econ.breakEvenUpTo' : 'econ.breakEvenNever', { v: money(Math.abs(v)) });
+          return `<tr><td>${t('econ.marketCompare_' + c.key)}</td><td>${f2(c.altFactor)} / ${f2(c.baseFactor)}</td><td>${be(c.flat)}</td><td>${be(c.market)}</td></tr>`;
+        }).join('') + `</tbody></table>` +
+        `<div class="key-note">${t('econ.marketCompareNote', { year: MARKET_YEAR })}</div>`
+      : '') +
     `<div class="key-note">${t('econ.marketNote', { year: MARKET_YEAR })}${m.clipped ? ' ' + t('econ.marketClipped') : ''}</div>`;
 }
 
@@ -2878,7 +2943,9 @@ function economicsPromptLine(econ) {
           `${m.clipped ? ', clipped at the grid limit' : ''}; the user's price read as the year's mean market price): ` +
           `earned ${m.captured.toFixed(1)} EUR/MWh against a mean of ${m.mean.toFixed(1)}, value factor ${m.valueFactor.toFixed(3)}; ` +
           `${m.negativeHours} hours below zero holding ${(m.negativeShare * 100).toFixed(1)}% of the energy; switched off then, revenue ${((m.stopped.revenue / m.revenue - 1) * 100).toFixed(1)}% higher. ` +
-          `P50 at the flat price ${n(m.flat)}; at market value ${n(m.atMarket)}; switched off below zero ${n(m.stopped)}. One year of prices, one site against a national price.\n`;
+          `P50 at the flat price ${n(m.flat)}; at market value ${n(m.atMarket)}; switched off below zero ${n(m.stopped)}. One year of prices, one site against a national price.` +
+          m.comparisons.map(c => ` ${{ tracker: 'Tracker vs fixed', trackerBifacial: 'Bifacial tracker vs bifacial fixed', bifacial: 'Bifacial vs monofacial' }[c.key]}: ` +
+            `value factor ${c.altFactor.toFixed(3)} vs ${c.baseFactor.toFixed(3)}, break-even extra investment ${Math.round(c.flat)} ${cur}/kWp at the flat price, ${Math.round(c.market)} at market value.`).join('') + `\n`;
       })()
       : '');
 }
