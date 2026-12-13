@@ -142,6 +142,31 @@
     return { rows, best: rows.reduce((a, b) => (b.siteNpv > a.siteNpv ? b : a)) };
   }
 
+  // Market value (issue #107): each hour's energy (kWh per kWp, hourlyYield with keepHours)
+  // earns that hour's price (per MWh, the same hours). The value factor is the price earned
+  // over the year's mean price: below 1 when the array produces most in cheap hours.
+  // stopped: the same with the array switched off in the hours below zero. stopFactor is its
+  // revenue over the whole year's energy at the mean price, so price × stopFactor on the
+  // unchanged yield gives the stopped revenue.
+  function marketValue(energy, price) {
+    if (energy.length !== price.length) throw new Error(`${energy.length} hours of energy for ${price.length} prices`);
+    let kwh = 0, revenue = 0, negKwh = 0, negRevenue = 0, sum = 0, negativeHours = 0;
+    energy.forEach((e, i) => {
+      const p = price[i];
+      sum += p;
+      kwh += e; revenue += e * p / 1000;
+      if (p < 0) { negativeHours++; negKwh += e; negRevenue += e * p / 1000; }
+    });
+    const mean = sum / price.length;
+    const stoppedRevenue = revenue - negRevenue;
+    return {
+      mean, kwh, revenue, negativeHours, negativeShare: kwh > 0 ? negKwh / kwh : 0,
+      captured: kwh > 0 ? revenue / kwh * 1000 : null,
+      valueFactor: kwh > 0 ? revenue / kwh * 1000 / mean : null,
+      stopped: { kwh: kwh - negKwh, revenue: stoppedRevenue, stopFactor: kwh > 0 ? stoppedRevenue / kwh * 1000 / mean : null },
+    };
+  }
+
   // A number typed by the user ("1 200", "0,85") or null when empty or unusable.
   function parseAmount(input) {
     const s = String(input ?? '').replace(/\s/g, '').replace(',', '.');
@@ -150,7 +175,7 @@
     return Number.isFinite(n) ? n : null;
   }
 
-  const api = { cashFlows, npv, irr, payback, lcoe, evaluate, breakEvenExtraInvestment, compareAlternative, densityEconomics, connectionSizing, parseAmount, energyByYear, DEFAULTS };
+  const api = { cashFlows, npv, irr, payback, lcoe, evaluate, breakEvenExtraInvestment, compareAlternative, densityEconomics, connectionSizing, marketValue, parseAmount, energyByYear, DEFAULTS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SolarEconomics = api;
 })(typeof window !== 'undefined' ? window : globalThis);

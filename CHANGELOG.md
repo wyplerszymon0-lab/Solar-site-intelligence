@@ -139,6 +139,10 @@ All notable changes to this project are documented here. The format follows
   prices CC BY 4.0 from SMARD.de via Energy-Charts). In Warsaw the value factor fell from 1.04
   (2020) to 0.58 (2025). The best orientation by revenue turned to 46° at 150°, for 2.7% more
   revenue, and stopping at negative prices adds 4.5% (#105).
+- **Market value in the economics card:** an *Energy price* setting, flat or the Polish day-ahead
+  market 2025. For a site in Poland the fixed array is priced hour by hour on 2025 weather and
+  prices; the card shows the value factor and the NPV at market value and switched off below zero.
+  Your price is read as the year's mean market price, so any currency works (#107).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:

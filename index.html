@@ -291,6 +291,13 @@
           <label class="input-label" for="econ-grid-cost" data-i18n="econ.gridCost">GRID CONNECTION / MW AC (ONE-TIME)</label>
           <input type="text" id="econ-grid-cost" inputmode="decimal" placeholder="—" autocomplete="off">
         </div>
+        <div class="input-group">
+          <label class="input-label" for="econ-market" data-i18n="econ.market">ENERGY PRICE</label>
+          <select id="econ-market">
+            <option value="flat" data-i18n="econ.marketFlatOpt">Flat: the price above</option>
+            <option value="pl-2025" data-i18n="econ.marketPlOpt">Polish day-ahead market 2025</option>
+          </select>
+        </div>
       </div>
       <div class="key-note" data-i18n="econ.note">
         Per kWp, in today's money. Enter investment, energy value and discount rate; prices are not guessed.
