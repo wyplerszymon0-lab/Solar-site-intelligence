@@ -143,6 +143,9 @@ All notable changes to this project are documented here. The format follows
   market 2025. For a site in Poland the fixed array is priced hour by hour on 2025 weather and
   prices; the card shows the value factor and the NPV at market value and switched off below zero.
   Your price is read as the year's mean market price, so any currency works (#107).
+- **Tracker and bifacial at market value:** with the market setting on, each layout gets its own
+  value factor, and the break-even extra investment is shown at the flat price and at market
+  value. In Warsaw 2025 the tracker's rises from 76 to 121 per kWp, bifacial's falls from 95 to 61 (#109).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:

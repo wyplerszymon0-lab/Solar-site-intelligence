@@ -79,9 +79,11 @@
   // two NPVs at the same investment: altYieldKwh with om + extraOm against yieldKwh with om.
   // Positive: the alternative is worth up to that much extra; negative: it loses even at
   // no extra cost. Same price, rate, degradation and lifetime for both.
-  function breakEvenExtraInvestment({ yieldKwh, altYieldKwh, extraOm = 0, ...inputs }) {
+  // altPrice (issue #109): the alternative's own energy price, when its energy is worth more or
+  // less per kWh than the base case's (a different value factor on the market); default: the same.
+  function breakEvenExtraInvestment({ yieldKwh, altYieldKwh, extraOm = 0, altPrice = null, ...inputs }) {
     const om = inputs.om ?? DEFAULTS.om;
-    return npv(inputs.rate, cashFlows({ ...inputs, om: om + extraOm, yieldKwh: altYieldKwh })) -
+    return npv(inputs.rate, cashFlows({ ...inputs, price: altPrice ?? inputs.price, om: om + extraOm, yieldKwh: altYieldKwh })) -
       npv(inputs.rate, cashFlows({ ...inputs, om, yieldKwh }));
   }
 
