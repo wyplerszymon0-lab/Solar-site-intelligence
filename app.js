@@ -181,6 +181,12 @@ const I18N = {
     'econ.connSummary': 'At {cost} per MW AC the array earns the most behind {mw} MW AC: DC/AC {ratio}, {pct}% of the energy clipped, NPV {npv}. That is {gain} more than a connection as large as the array (DC/AC 1.00: {npv1}).',
     'econ.connLimit': ' The grid connection set in Configuration, {mw} MW AC (DC/AC {ratio}): NPV {npv}.',
     'econ.connCols': 'DC/AC|MW AC|Clipped|NPV, array and connection',
+    'econ.connLayoutCols': 'Layout|MWp|Best MW AC|DC/AC|Clipped|NPV, array and connection',
+    'econ.connLayout_fixed': 'Fixed array',
+    'econ.connLayout_tracker': 'Tracker',
+    'econ.connLayout_bifacial': 'Bifacial fixed rows',
+    'econ.connLayout_trackerBifacial': 'Bifacial tracker',
+    'econ.connLayoutNote': 'Each layout at its own kWp and P50, clipped on its own hourly profile, at the investment and O&M of its own column. The best DC/AC does not depend on the investment per kWp, which only shifts the NPV, so it is shown even without the extra investment; the NPV needs it.',
     'econ.connNote': 'The array\'s P50, clipped at each DC/AC on one year of NASA POWER hourly data ({year}), from 0.80 to 2.50. Hourly means smooth out short peaks, so real clipping is higher and the best DC/AC a little lower. The NPV counts the array and the connection only: land and site works do not depend on the connection\'s size. The inverters stay in the investment per kWp.',
     'econ.connWaiting': 'Connection size: waiting for satellite irradiance, the capacity card and one year of hourly data.',
     'econ.connError': 'Connection size: hourly data unavailable.',
@@ -500,6 +506,12 @@ const I18N = {
     'econ.connSummary': 'Przy {cost} za MW AC układ zarabia najwięcej z przyłączem {mw} MW AC: DC/AC {ratio}, obcięte {pct}% energii, NPV {npv}. To o {gain} więcej niż z przyłączem równym mocy układu (DC/AC 1,00: {npv1}).',
     'econ.connLimit': ' Przyłącze ustawione w Konfiguracji, {mw} MW AC (DC/AC {ratio}): NPV {npv}.',
     'econ.connCols': 'DC/AC|MW AC|Obcięte|NPV, układ i przyłącze',
+    'econ.connLayoutCols': 'Układ|MWp|Najlepsze MW AC|DC/AC|Obcięte|NPV, układ i przyłącze',
+    'econ.connLayout_fixed': 'Instalacja stała',
+    'econ.connLayout_tracker': 'Tracker',
+    'econ.connLayout_bifacial': 'Stałe rzędy dwustronne',
+    'econ.connLayout_trackerBifacial': 'Tracker dwustronny',
+    'econ.connLayoutNote': 'Każdy układ przy własnej mocy kWp i P50, obcinany na własnym profilu godzinowym, z inwestycją i O&M własnej kolumny. Najlepsze DC/AC nie zależy od inwestycji na kWp, która tylko przesuwa NPV, więc jest pokazane nawet bez dodatkowej inwestycji; NPV jej wymaga.',
     'econ.connNote': 'P50 układu, obcinane przy każdym DC/AC na rocznych danych godzinowych NASA POWER ({year}), od 0,80 do 2,50. Średnie godzinowe wygładzają krótkie szczyty, więc w rzeczywistości obcinanie jest większe, a najlepsze DC/AC nieco niższe. NPV liczy tylko układ i przyłącze: ziemia i prace na terenie nie zależą od mocy przyłącza. Falowniki zostają w inwestycji na kWp.',
     'econ.connWaiting': 'Moc przyłącza: czekam na dane satelitarne, kartę mocy i roczne dane godzinowe.',
     'econ.connError': 'Moc przyłącza: dane godzinowe niedostępne.',
@@ -1162,8 +1174,21 @@ function economicsFor(stats) {
         ? (() => {
           const size = (steps) => SolarEconomics.connectionSizing({ kWp: stats.connection.kWp, yieldKwh: p50Yield, steps, costPerMw: inputs.connectionPerMw }, inputs);
           return {
-            ...size(stats.connection.steps), year: stats.connection.year,
+            ...size(stats.connection.steps), year: stats.connection.year, kWp: stats.connection.kWp,
             limit: stats.clipping ? { ...size([{ ratio: stats.clipping.ratio, share: stats.clipping.share }]).rows[0] } : null,
+            // The other layouts (issue #111) at the investment and O&M of their own column. The best
+            // DC/AC does not depend on the investment (the kWp is fixed, so it only shifts the NPV),
+            // so it is shown even where the extra investment is blank; the NPV is not.
+            layouts: (stats.connection.layouts ?? []).map(l => {
+              const extra = {
+                tracker: [inputs.trackerExtraCapex, inputs.trackerExtraOm],
+                bifacial: [inputs.bifacialExtraCapex, 0],
+                trackerBifacial: [inputs.trackerExtraCapex == null || inputs.bifacialExtraCapex == null ? null : inputs.trackerExtraCapex + inputs.bifacialExtraCapex, inputs.trackerExtraOm],
+              }[l.key];
+              const r = SolarEconomics.connectionSizing({ kWp: l.kWp, yieldKwh: l.yieldKwh, steps: l.steps, costPerMw: inputs.connectionPerMw },
+                { ...inputs, capex: inputs.capex + (extra[0] ?? 0), om: inputs.om + extra[1] });
+              return { key: l.key, kWp: l.kWp, best: r.best, priced: extra[0] != null };
+            }),
           };
         })()
         : { status: stats.connection.status })
@@ -1821,6 +1846,34 @@ function computeSiteStats(data) {
     }
     if (tracker?.bifacial && tracker.capacity) {
       market.layouts.trackerBifacial = marketValueOf(0, facingAz, { ...trackerOptions, bifaciality: tracker.bifacial.bifaciality }, tracker.capacity.kWp);
+    }
+  }
+
+  // Connection size for the other layouts (issue #111): each clipped at the same DC/AC steps on
+  // its own hourly profile (the options of its grid clipping above), at its own kWp and its P50
+  // before clipping; economicsFor prices them.
+  if (connection?.steps) {
+    const stepsOf = (tilt, az, options) => {
+      const hourly = SolarModel.hourlyYield(hourlyEntry.hours, centerLat, centerLon, tilt, az, { ...hourOptions, ...options }).hourly;
+      return connection.steps.map(({ ratio }) => ({ ratio, share: SolarModel.clippedShare(hourly, ratio) }));
+    };
+    const p50 = (x) => (x.variability ? x.variability.p50 : x.yield);
+    const trackerOptions = tracker ? { mounting: 'single-axis', trackerGcr: tracker.gcr, trackerLimit: tracker.limit } : null;
+    connection.layouts = [];
+    if (tracker?.capacity) {
+      connection.layouts.push({ key: 'tracker', kWp: tracker.capacity.kWp, yieldKwh: p50(tracker), steps: stepsOf(0, facingAz, trackerOptions) });
+    }
+    if (bifacial && capacity) {
+      connection.layouts.push({
+        key: 'bifacial', kWp: capacity.kWp, yieldKwh: p50(bifacial),
+        steps: stepsOf(rowTilt, avgAz ?? facingAz, { bifaciality: bifacial.bifaciality, bifacialGcr: bifacial.gcr, rowGrade: arrayOptions.rowGrade ?? 0 }),
+      });
+    }
+    if (tracker?.bifacial && tracker.capacity) {
+      connection.layouts.push({
+        key: 'trackerBifacial', kWp: tracker.capacity.kWp, yieldKwh: p50(tracker.bifacial),
+        steps: stepsOf(0, facingAz, { ...trackerOptions, bifaciality: tracker.bifacial.bifaciality }),
+      });
     }
   }
 
@@ -2584,6 +2637,14 @@ function connectionBlock(c, inputs, money, locale) {
     })}${c.limit ? t('econ.connLimit', { mw: mw(c.limit.mw), ratio: r2(c.limit.ratio), npv: money(c.limit.siteNpv) }) : ''}</div>` +
     `<table class="data-table"><thead><tr>${t('econ.connCols').split('|').map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
     shown.map(row).join('') + `</tbody></table>` +
+    // Each layout's own best connection (issue #111), the fixed array's first.
+    (c.layouts.length
+      ? `<table class="data-table"><thead><tr>${t('econ.connLayoutCols').split('|').map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
+        [{ key: 'fixed', kWp: c.kWp, best, priced: true }, ...c.layouts].map(l =>
+          `<tr><td>${t('econ.connLayout_' + l.key)}</td><td>${(l.kWp / 1000).toFixed(2)}</td><td>${mw(l.best.mw)}</td>` +
+          `<td>${r2(l.best.ratio)}</td><td>${pct(l.best.share)}</td><td>${l.priced ? money(l.best.siteNpv) : '—'}</td></tr>`).join('') +
+        `</tbody></table><div class="key-note">${t('econ.connLayoutNote')}</div>`
+      : '') +
     `<div class="key-note">${t('econ.connNote', { year: c.year })}</div>`;
 }
 
@@ -2933,7 +2994,9 @@ function economicsPromptLine(econ) {
         const c = econ.connection, one = c.rows.find(r => r.ratio === 1);
         const f = (r) => `${r.mw.toFixed(3)} MW AC (DC/AC ${r.ratio.toFixed(2)}, ${(r.share * 100).toFixed(1)}% clipped, NPV ${Math.round(r.siteNpv)} ${cur})`;
         return `GRID CONNECTION SIZE (user's connection cost ${i.connectionPerMw} ${cur} per MW AC, one-time; the capacity card's fixed array at its P50, clipped on NASA POWER hourly ${c.year}, a lower bound; NPV of the array and the connection only): ` +
-          `best ${f(c.best)}; a connection as large as the array ${f(one)}` + (c.limit ? `; the connection set in Configuration ${f(c.limit)}` : '') + `.\n`;
+          `best ${f(c.best)}; a connection as large as the array ${f(one)}` + (c.limit ? `; the connection set in Configuration ${f(c.limit)}` : '') + `.` +
+          c.layouts.map(l => ` ${{ tracker: 'Tracker', bifacial: 'Bifacial fixed rows', trackerBifacial: 'Bifacial tracker' }[l.key]} (${(l.kWp / 1000).toFixed(2)} MWp, its own hourly profile): best ` +
+            (l.priced ? f(l.best) : `${l.best.mw.toFixed(3)} MW AC (DC/AC ${l.best.ratio.toFixed(2)}, ${(l.best.share * 100).toFixed(1)}% clipped; NPV not computed, no extra investment given)`) + `.`).join('') + `\n`;
       })()
       : '') +
     (econ.market?.valueFactor != null
