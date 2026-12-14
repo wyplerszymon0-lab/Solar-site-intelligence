@@ -1066,6 +1066,22 @@ NASA POWER hourly 2020, 1 ha, fixed rows at 36°, tracker at GCR 0.35, bifacial 
 - **Bifacial rows want a larger one.** The rear side raises every hour, the peaks too (highest hour 1.08 against 1.03 kW/kWp in Warsaw), so they clip more: 1.13% at 1.3. Its share is in fact smaller in the strongest hours (+5.6% above 0.7 kW/kWp, +8.2% over the year), so the extra clipping comes from the higher level, not from a sharper peak.
 - So "DC/AC 1.3" is not one number for a site. The same connection is tight for bifacial rows and loose for a tracker.
 
+#### The connection at market value (issue #113)
+
+With the market setting on as well (issue #107), each layout is also sized at market value. Its hourly profile of 2025 is clipped at each DC/AC step and priced hour by hour at the Polish day-ahead prices. Each step then carries two numbers: the energy it keeps and that energy's value factor (`connectionSizing` steps take a `priceFactor`). As in #107, the user's price is read as the year's mean market price.
+
+Warsaw, NASA POWER hourly 2025, 0.10 per kWh, 600 per kWp, 6%, 25 years; best DC/AC:
+
+| Connection cost per MW AC | Fixed 38°, flat | Fixed, market | Tracker, flat | Tracker, market |
+|---:|---:|---:|---:|---:|
+| 20,000 | 1.15 | **1.38** | 1.27 | 1.31 |
+| 50,000 | 1.20 | **1.48** | 1.32 | 1.39 |
+| 150,000 | 1.31 | **1.72** | 1.41 | 1.56 |
+
+**Why:** the energy a connection clips is the midday peak, and in 2025 those were the cheapest hours of the day. At DC/AC 1.3 the fixed array clips 6.9 kWh per kWp a year. 60% of it falls in hours below zero, and its value factor is −0.01, so it was worth less than nothing. At 1.5 it clips 27 kWh at a value factor of 0.07. A smaller connection loses almost no revenue, so the market favours a much higher DC/AC than a flat price does. The tracker's profile is flatter and clips less, so its optimum moves less.
+
+**Limits:** one year of prices, and the user's price as the year's mean. Many sites sized this way would clip the same hours and lift midday prices. The setting still does not switch the array off below zero.
+
 ### East–west layouts (issue #101)
 
 A study, with no setting in the app. East–west layouts set rows in pairs, one slope facing east and one west, at a low tilt and with almost no gap. Their midday peak is lower and wider, and they fit more kWp on a parcel. Would that make them the better layout on a tight connection?

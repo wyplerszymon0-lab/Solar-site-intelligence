@@ -182,6 +182,8 @@ const I18N = {
     'econ.connLimit': ' The grid connection set in Configuration, {mw} MW AC (DC/AC {ratio}): NPV {npv}.',
     'econ.connCols': 'DC/AC|MW AC|Clipped|NPV, array and connection',
     'econ.connLayoutCols': 'Layout|MWp|Best MW AC|DC/AC|Clipped|NPV, array and connection',
+    'econ.connLayoutMarketCol': 'DC/AC at market value',
+    'econ.connMarket': ' At market value (Polish day-ahead prices {year}, your price as the year\'s mean) the best connection is {mw} MW AC: DC/AC {ratio} against {flat} at a flat price, {pct} of the energy clipped, the kept energy at a value factor of {vf}. The clipped hours are the midday peaks, the cheapest of the day, so clipping them costs less.',
     'econ.connLayout_fixed': 'Fixed array',
     'econ.connLayout_tracker': 'Tracker',
     'econ.connLayout_bifacial': 'Bifacial fixed rows',
@@ -507,6 +509,8 @@ const I18N = {
     'econ.connLimit': ' Przyłącze ustawione w Konfiguracji, {mw} MW AC (DC/AC {ratio}): NPV {npv}.',
     'econ.connCols': 'DC/AC|MW AC|Obcięte|NPV, układ i przyłącze',
     'econ.connLayoutCols': 'Układ|MWp|Najlepsze MW AC|DC/AC|Obcięte|NPV, układ i przyłącze',
+    'econ.connLayoutMarketCol': 'DC/AC przy wartości rynkowej',
+    'econ.connMarket': ' Przy wartości rynkowej (polskie ceny dnia następnego {year}, Twoja cena jako średnia roku) najlepsze przyłącze to {mw} MW AC: DC/AC {ratio} wobec {flat} przy cenie stałej, {pct} energii obcięte, a zachowana energia ma współczynnik wartości {vf}. Obcinane są szczyty w południe, najtańsze godziny dnia, więc ich obcięcie kosztuje mniej.',
     'econ.connLayout_fixed': 'Instalacja stała',
     'econ.connLayout_tracker': 'Tracker',
     'econ.connLayout_bifacial': 'Stałe rzędy dwustronne',
@@ -1175,6 +1179,10 @@ function economicsFor(stats) {
           const size = (steps) => SolarEconomics.connectionSizing({ kWp: stats.connection.kWp, yieldKwh: p50Yield, steps, costPerMw: inputs.connectionPerMw }, inputs);
           return {
             ...size(stats.connection.steps), year: stats.connection.year, kWp: stats.connection.kWp,
+            // At market value (issue #113): the same P50, each step's kept energy at the price
+            // times its value factor (Polish prices of marketYear), when the market setting is on.
+            marketBest: stats.connection.marketSteps ? size(stats.connection.marketSteps).best : null,
+            marketYear: stats.connection.marketYear,
             limit: stats.clipping ? { ...size([{ ratio: stats.clipping.ratio, share: stats.clipping.share }]).rows[0] } : null,
             // The other layouts (issue #111) at the investment and O&M of their own column. The best
             // DC/AC does not depend on the investment (the kWp is fixed, so it only shifts the NPV),
@@ -1185,9 +1193,9 @@ function economicsFor(stats) {
                 bifacial: [inputs.bifacialExtraCapex, 0],
                 trackerBifacial: [inputs.trackerExtraCapex == null || inputs.bifacialExtraCapex == null ? null : inputs.trackerExtraCapex + inputs.bifacialExtraCapex, inputs.trackerExtraOm],
               }[l.key];
-              const r = SolarEconomics.connectionSizing({ kWp: l.kWp, yieldKwh: l.yieldKwh, steps: l.steps, costPerMw: inputs.connectionPerMw },
-                { ...inputs, capex: inputs.capex + (extra[0] ?? 0), om: inputs.om + extra[1] });
-              return { key: l.key, kWp: l.kWp, best: r.best, priced: extra[0] != null };
+              const sizeAt = (steps) => SolarEconomics.connectionSizing({ kWp: l.kWp, yieldKwh: l.yieldKwh, steps, costPerMw: inputs.connectionPerMw },
+                { ...inputs, capex: inputs.capex + (extra[0] ?? 0), om: inputs.om + extra[1] }).best;
+              return { key: l.key, kWp: l.kWp, best: sizeAt(l.steps), marketBest: l.marketSteps ? sizeAt(l.marketSteps) : null, priced: extra[0] != null };
             }),
           };
         })()
@@ -1699,6 +1707,8 @@ function computeSiteStats(data) {
   // A layout's hourly energy (kWh/kWp) on the prices' year, clipped at its own DC/AC: for the
   // tracker and bifacial layouts below (issue #109). null until the data are in.
   let marketValueOf = null;
+  // The same layout's hourly energy on the prices' year, not clipped (issue #113).
+  let marketProfile = null;
   if (currentMarket()) {
     const entry = hourlyFor(centerLat, centerLon, MARKET_YEAR);
     if (!inPoland(centerLat, centerLon)) market = { status: 'outside' };
@@ -1706,11 +1716,10 @@ function computeSiteStats(data) {
     else if (!capacity || yieldSource !== 'satellite' || typeof marketPrices !== 'object' || !marketPrices || typeof entry !== 'object' || !entry) market = { status: 'waiting' };
     else if (entry.hours.startMs !== Date.parse(marketPrices.start) || entry.hours.ghi.length !== marketPrices.price.length) market = { status: 'error' };
     else {
+      marketProfile = (tilt, az, options) => SolarModel.hourlyYield(entry.hours, centerLat, centerLon, tilt, az, { ...hourOptions, ...options }).hourly;
       marketValueOf = (tilt, az, options, kWp) => {
         const limit = gridMw != null ? gridMw * 1000 / kWp : Infinity; // kW per kWp
-        const energy = SolarModel.hourlyYield(entry.hours, centerLat, centerLon, tilt, az, { ...hourOptions, ...options }).hourly
-          .map(e => Math.min(e, limit));
-        return SolarEconomics.marketValue(energy, marketPrices.price);
+        return SolarEconomics.marketValue(marketProfile(tilt, az, options).map(e => Math.min(e, limit)), marketPrices.price);
       };
       market = { year: MARKET_YEAR, clipped: gridMw != null, ...marketValueOf(arrayTilt, avgAz ?? facingAz, {}, capacity.kWp), layouts: {} };
     }
@@ -1852,27 +1861,47 @@ function computeSiteStats(data) {
   // Connection size for the other layouts (issue #111): each clipped at the same DC/AC steps on
   // its own hourly profile (the options of its grid clipping above), at its own kWp and its P50
   // before clipping; economicsFor prices them.
+  // At market value (issue #113), with the market setting on: each layout also on its own hourly
+  // profile of the prices' year, clipped at each step and priced hour by hour, so each step
+  // carries the energy it keeps and that energy's value factor.
   if (connection?.steps) {
     const stepsOf = (tilt, az, options) => {
       const hourly = SolarModel.hourlyYield(hourlyEntry.hours, centerLat, centerLon, tilt, az, { ...hourOptions, ...options }).hourly;
       return connection.steps.map(({ ratio }) => ({ ratio, share: SolarModel.clippedShare(hourly, ratio) }));
     };
+    const marketStepsOf = (tilt, az, options) => {
+      if (!marketProfile) return null;
+      const hourly = marketProfile(tilt, az, options), total = hourly.reduce((a, v) => a + v, 0);
+      return connection.steps.map(({ ratio }) => {
+        const m = SolarEconomics.marketValue(hourly.map(e => Math.min(e, 1 / ratio)), marketPrices.price);
+        return { ratio, share: total > 0 ? 1 - m.kwh / total : 0, priceFactor: m.valueFactor ?? 0 };
+      });
+    };
+    connection.marketSteps = marketStepsOf(arrayTilt, avgAz ?? facingAz, {});
+    connection.marketYear = marketProfile ? MARKET_YEAR : null;
     const p50 = (x) => (x.variability ? x.variability.p50 : x.yield);
     const trackerOptions = tracker ? { mounting: 'single-axis', trackerGcr: tracker.gcr, trackerLimit: tracker.limit } : null;
     connection.layouts = [];
     if (tracker?.capacity) {
-      connection.layouts.push({ key: 'tracker', kWp: tracker.capacity.kWp, yieldKwh: p50(tracker), steps: stepsOf(0, facingAz, trackerOptions) });
+      connection.layouts.push({
+        key: 'tracker', kWp: tracker.capacity.kWp, yieldKwh: p50(tracker),
+        steps: stepsOf(0, facingAz, trackerOptions), marketSteps: marketStepsOf(0, facingAz, trackerOptions),
+      });
     }
     if (bifacial && capacity) {
       connection.layouts.push({
         key: 'bifacial', kWp: capacity.kWp, yieldKwh: p50(bifacial),
-        steps: stepsOf(rowTilt, avgAz ?? facingAz, { bifaciality: bifacial.bifaciality, bifacialGcr: bifacial.gcr, rowGrade: arrayOptions.rowGrade ?? 0 }),
+        ...(() => {
+          const options = { bifaciality: bifacial.bifaciality, bifacialGcr: bifacial.gcr, rowGrade: arrayOptions.rowGrade ?? 0 };
+          return { steps: stepsOf(rowTilt, avgAz ?? facingAz, options), marketSteps: marketStepsOf(rowTilt, avgAz ?? facingAz, options) };
+        })(),
       });
     }
     if (tracker?.bifacial && tracker.capacity) {
       connection.layouts.push({
         key: 'trackerBifacial', kWp: tracker.capacity.kWp, yieldKwh: p50(tracker.bifacial),
         steps: stepsOf(0, facingAz, { ...trackerOptions, bifaciality: tracker.bifacial.bifaciality }),
+        marketSteps: marketStepsOf(0, facingAz, { ...trackerOptions, bifaciality: tracker.bifacial.bifaciality }),
       });
     }
   }
@@ -2634,15 +2663,21 @@ function connectionBlock(c, inputs, money, locale) {
     `<div class="key-note">${t('econ.connSummary', {
       cost: money(inputs.connectionPerMw), mw: mw(best.mw), ratio: r2(best.ratio), pct: pct(best.share), npv: money(best.siteNpv),
       gain: money(best.siteNpv - one.siteNpv), npv1: money(one.siteNpv),
-    })}${c.limit ? t('econ.connLimit', { mw: mw(c.limit.mw), ratio: r2(c.limit.ratio), npv: money(c.limit.siteNpv) }) : ''}</div>` +
+    })}${c.limit ? t('econ.connLimit', { mw: mw(c.limit.mw), ratio: r2(c.limit.ratio), npv: money(c.limit.siteNpv) }) : ''}` +
+    // At market value (issue #113).
+    `${c.marketBest ? t('econ.connMarket', {
+      year: c.marketYear, mw: mw(c.marketBest.mw), ratio: r2(c.marketBest.ratio), pct: pct(c.marketBest.share),
+      vf: c.marketBest.priceFactor.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), flat: r2(best.ratio),
+    }) : ''}</div>` +
     `<table class="data-table"><thead><tr>${t('econ.connCols').split('|').map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
     shown.map(row).join('') + `</tbody></table>` +
-    // Each layout's own best connection (issue #111), the fixed array's first.
+    // Each layout's own best connection (issue #111), the fixed array's first; at market value too (#113).
     (c.layouts.length
-      ? `<table class="data-table"><thead><tr>${t('econ.connLayoutCols').split('|').map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
-        [{ key: 'fixed', kWp: c.kWp, best, priced: true }, ...c.layouts].map(l =>
+      ? `<table class="data-table"><thead><tr>${[...t('econ.connLayoutCols').split('|'), ...(c.marketBest ? [t('econ.connLayoutMarketCol')] : [])].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
+        [{ key: 'fixed', kWp: c.kWp, best, marketBest: c.marketBest, priced: true }, ...c.layouts].map(l =>
           `<tr><td>${t('econ.connLayout_' + l.key)}</td><td>${(l.kWp / 1000).toFixed(2)}</td><td>${mw(l.best.mw)}</td>` +
-          `<td>${r2(l.best.ratio)}</td><td>${pct(l.best.share)}</td><td>${l.priced ? money(l.best.siteNpv) : '—'}</td></tr>`).join('') +
+          `<td>${r2(l.best.ratio)}</td><td>${pct(l.best.share)}</td><td>${l.priced ? money(l.best.siteNpv) : '—'}</td>` +
+          (c.marketBest ? `<td>${l.marketBest ? r2(l.marketBest.ratio) : '—'}</td>` : '') + `</tr>`).join('') +
         `</tbody></table><div class="key-note">${t('econ.connLayoutNote')}</div>`
       : '') +
     `<div class="key-note">${t('econ.connNote', { year: c.year })}</div>`;
@@ -2995,8 +3030,10 @@ function economicsPromptLine(econ) {
         const f = (r) => `${r.mw.toFixed(3)} MW AC (DC/AC ${r.ratio.toFixed(2)}, ${(r.share * 100).toFixed(1)}% clipped, NPV ${Math.round(r.siteNpv)} ${cur})`;
         return `GRID CONNECTION SIZE (user's connection cost ${i.connectionPerMw} ${cur} per MW AC, one-time; the capacity card's fixed array at its P50, clipped on NASA POWER hourly ${c.year}, a lower bound; NPV of the array and the connection only): ` +
           `best ${f(c.best)}; a connection as large as the array ${f(one)}` + (c.limit ? `; the connection set in Configuration ${f(c.limit)}` : '') + `.` +
+          (c.marketBest ? ` At market value (Polish day-ahead prices ${c.marketYear}, the user's price as the year's mean, each step's kept energy at its own value factor): best ${f(c.marketBest)}, value factor ${c.marketBest.priceFactor.toFixed(3)}.` : '') +
           c.layouts.map(l => ` ${{ tracker: 'Tracker', bifacial: 'Bifacial fixed rows', trackerBifacial: 'Bifacial tracker' }[l.key]} (${(l.kWp / 1000).toFixed(2)} MWp, its own hourly profile): best ` +
-            (l.priced ? f(l.best) : `${l.best.mw.toFixed(3)} MW AC (DC/AC ${l.best.ratio.toFixed(2)}, ${(l.best.share * 100).toFixed(1)}% clipped; NPV not computed, no extra investment given)`) + `.`).join('') + `\n`;
+            (l.priced ? f(l.best) : `${l.best.mw.toFixed(3)} MW AC (DC/AC ${l.best.ratio.toFixed(2)}, ${(l.best.share * 100).toFixed(1)}% clipped; NPV not computed, no extra investment given)`) +
+            (l.marketBest ? `; at market value DC/AC ${l.marketBest.ratio.toFixed(2)}` : '') + `.`).join('') + `\n`;
       })()
       : '') +
     (econ.market?.valueFactor != null

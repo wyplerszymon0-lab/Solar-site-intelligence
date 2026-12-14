@@ -134,12 +134,14 @@
   // clipping, behind connections of several sizes. Each step is { ratio, share }: the DC/AC ratio
   // and the share of the energy clipped there. The connection costs costPerMw per MW AC, once.
   // A bigger connection clips less and costs more; returns the steps with mw and siteNpv, and the best.
+  // priceFactor (issue #113), optional per step: the energy left after clipping earns the price
+  // times it (its value factor on the market); default 1.
   function connectionSizing({ kWp, yieldKwh, steps, costPerMw }, inputs) {
     const om = inputs.om ?? DEFAULTS.om;
-    const rows = steps.map(({ ratio, share }) => {
+    const rows = steps.map(({ ratio, share, priceFactor = 1 }) => {
       const mw = kWp / 1000 / ratio;
-      const npvPerKwp = npv(inputs.rate, cashFlows({ ...inputs, om, yieldKwh: yieldKwh * (1 - share) }));
-      return { ratio, share, mw, siteNpv: kWp * npvPerKwp - costPerMw * mw };
+      const npvPerKwp = npv(inputs.rate, cashFlows({ ...inputs, price: inputs.price * priceFactor, om, yieldKwh: yieldKwh * (1 - share) }));
+      return { ratio, share, priceFactor, mw, siteNpv: kWp * npvPerKwp - costPerMw * mw };
     });
     return { rows, best: rows.reduce((a, b) => (b.siteNpv > a.siteNpv ? b : a)) };
   }
