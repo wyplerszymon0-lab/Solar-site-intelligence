@@ -150,6 +150,9 @@ All notable changes to this project are documented here. The format follows
   bifacial tracker are each sized on their own hourly profile. The best DC/AC does not depend on
   the investment per kWp, so it is shown even without the extra investment. Warsaw at 50,000/MW:
   fixed 1.21, tracker 1.34, bifacial 1.15 (#111).
+- **Connection size at market value:** with the market setting on, each step's kept energy is
+  priced at its own value factor. The clipped midday hours were the cheapest of 2025, so the best
+  DC/AC rises: Warsaw fixed array 1.20 → 1.48 at 50,000 per MW AC (#113).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:
