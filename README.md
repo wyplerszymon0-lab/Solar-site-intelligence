@@ -1045,8 +1045,26 @@ In brackets: NPV gained against DC/AC 1.00. The best connection clips 0.1–1.7%
 
 **Limits:**
 - **A lower bound on clipping.** The real clipping is higher, as above, so the best DC/AC is a little lower than shown.
-- **The capacity card's array only:** fixed rows at the card's spacing, with no tracker or bifacial layout, and one year.
+- **One year** of hourly data. The tracker and bifacial layouts are sized below (issue #111).
 - **Costs.** The NPV counts the array and the connection. Land and site works do not depend on the connection's size. The inverters stay in the investment per kWp, so smaller inverters' savings are not counted.
+
+#### Each layout's own connection (issue #111)
+
+With a connection cost, the economics card also sizes the tracker, the bifacial fixed rows and the bifacial tracker. Each one is clipped at the same DC/AC steps on its own hourly profile, at its own kWp and P50 before clipping, with the investment and O&M of its own column.
+
+**The best DC/AC does not depend on the investment per kWp.** The kWp is fixed, so the investment shifts every step's NPV by the same amount. The app therefore shows each layout's best connection even when its extra investment is blank. Its NPV is shown only once that investment is given.
+
+NASA POWER hourly 2020, 1 ha, fixed rows at 36°, tracker at GCR 0.35, bifacial 0.7 on the fixed rows' spacing; best DC/AC (clipped share):
+
+| Connection cost per MW AC | Warsaw fixed | Warsaw tracker | Warsaw bifacial | Lisbon fixed | Lisbon tracker | Lisbon bifacial |
+|---:|---:|---:|---:|---:|---:|---:|
+| 20,000 | 1.14 | 1.28 | 1.09 | 1.12 | 1.19 | 1.09 |
+| 50,000 | 1.21 | 1.34 | 1.15 | 1.17 | 1.21 | 1.13 |
+| 150,000 | 1.36 (1.0%) | 1.46 (0.6%) | 1.28 (1.0%) | 1.23 (0.4%) | 1.24 (0.2%) | 1.17 (0.3%) |
+
+- **The tracker wants a smaller connection per kWp.** In the hourly model its highest hour is 0.93 kW/kWp in Warsaw against 1.03 for fixed rows at 36°: it lies flat at noon. Its output is spread over the day, so at DC/AC 1.3 in Warsaw it clips 0.08% of its energy against 0.63% for fixed rows. The gap is widest in Warsaw, where the sun stays low.
+- **Bifacial rows want a larger one.** The rear side raises every hour, the peaks too (highest hour 1.08 against 1.03 kW/kWp in Warsaw), so they clip more: 1.13% at 1.3. Its share is in fact smaller in the strongest hours (+5.6% above 0.7 kW/kWp, +8.2% over the year), so the extra clipping comes from the higher level, not from a sharper peak.
+- So "DC/AC 1.3" is not one number for a site. The same connection is tight for bifacial rows and loose for a tracker.
 
 ### East–west layouts (issue #101)
 

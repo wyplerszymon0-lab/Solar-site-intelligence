@@ -146,6 +146,10 @@ All notable changes to this project are documented here. The format follows
 - **Tracker and bifacial at market value:** with the market setting on, each layout gets its own
   value factor, and the break-even extra investment is shown at the flat price and at market
   value. In Warsaw 2025 the tracker's rises from 76 to 121 per kWp, bifacial's falls from 95 to 61 (#109).
+- **Connection size for every layout:** with a connection cost, the tracker, bifacial rows and
+  bifacial tracker are each sized on their own hourly profile. The best DC/AC does not depend on
+  the investment per kWp, so it is shown even without the extra investment. Warsaw at 50,000/MW:
+  fixed 1.21, tracker 1.34, bifacial 1.15 (#111).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:
