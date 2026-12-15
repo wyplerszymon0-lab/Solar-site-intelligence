@@ -156,6 +156,10 @@ All notable changes to this project are documented here. The format follows
 - **Switch off below zero:** a market setting. Switched off, the layout comparisons use each
   side's stop factor and the connection steps keep only the hours at or above zero. Warsaw at
   50,000 per MW AC: the fixed array's best DC/AC at market value falls from 1.48 to 1.40 (#115).
+- **Study: a battery behind the array** (`tools/battery-study.mjs`): daily dispatch on the Polish
+  day-ahead prices by dynamic programming, 85% round trip and 15 years (NREL ATB 2020). In Warsaw
+  a battery added under 1 EUR per kWp a year in 2020 and 10–49 EUR in 2025; break-even 240–378
+  EUR per kWh of capacity in 2025 (#117).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:
