@@ -153,6 +153,9 @@ All notable changes to this project are documented here. The format follows
 - **Connection size at market value:** with the market setting on, each step's kept energy is
   priced at its own value factor. The clipped midday hours were the cheapest of 2025, so the best
   DC/AC rises: Warsaw fixed array 1.20 → 1.48 at 50,000 per MW AC (#113).
+- **Switch off below zero:** a market setting. Switched off, the layout comparisons use each
+  side's stop factor and the connection steps keep only the hours at or above zero. Warsaw at
+  50,000 per MW AC: the fixed array's best DC/AC at market value falls from 1.48 to 1.40 (#115).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:

@@ -1080,7 +1080,23 @@ Warsaw, NASA POWER hourly 2025, 0.10 per kWh, 600 per kWp, 6%, 25 years; best DC
 
 **Why:** the energy a connection clips is the midday peak, and in 2025 those were the cheapest hours of the day. At DC/AC 1.3 the fixed array clips 6.9 kWh per kWp a year. 60% of it falls in hours below zero, and its value factor is −0.01, so it was worth less than nothing. At 1.5 it clips 27 kWh at a value factor of 0.07. A smaller connection loses almost no revenue, so the market favours a much higher DC/AC than a flat price does. The tracker's profile is flatter and clips less, so its optimum moves less.
 
-**Limits:** one year of prices, and the user's price as the year's mean. Many sites sized this way would clip the same hours and lift midday prices. The setting still does not switch the array off below zero.
+**Limits:** one year of prices, and the user's price as the year's mean. Many sites sized this way would clip the same hours and lift midday prices.
+
+#### Switching off below zero (issue #115)
+
+A second market setting, **Below zero**, chooses between *keep feeding* (the default) and *switch the array off*. Switched off, the hours below zero neither earn nor cost anything:
+- the tracker and bifacial comparisons use each side's stop factor (its revenue switched off, over the whole year's energy at the mean price) in place of its value factor;
+- each connection step keeps only the energy of the hours at or above zero, at that energy's value factor.
+
+Warsaw 2025, the same inputs as above:
+
+| Connection cost per MW AC | Fixed, feeding | Fixed, switched off | Tracker, feeding | Tracker, switched off |
+|---:|---:|---:|---:|---:|
+| 20,000 | 1.38 | **1.30** | 1.31 | 1.31 |
+| 50,000 | 1.48 | **1.40** | 1.39 | 1.38 |
+| 150,000 | 1.72 | **1.66** | 1.56 | 1.53 |
+
+Switched off, the clipped hours below zero no longer cost anything, so a smaller connection saves less and the best DC/AC falls back a little. It stays well above the flat-price optimum (1.20 at 50,000), because the clipped hours at or above zero are still cheap. The value factors rise to 0.61 (fixed), 0.66 (tracker) and 0.61 (bifacial rows at GCR 0.32). The tracker's break-even falls from 121 to 117 per kWp, and bifacial's rises from 69 to 72: switching off takes away part of the fixed array's handicap.
 
 ### East–west layouts (issue #101)
 
