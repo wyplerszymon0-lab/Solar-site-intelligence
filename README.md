@@ -646,6 +646,36 @@ Outside Poland (a box around the country) the setting says the prices do not app
 The market changes the order. At a flat price bifacial modules may cost more extra than a tracker; at market value the tracker may cost twice as much, because it adds energy in the morning and evening, while the rear side adds it at the same hours as the front, when prices are lowest. Both break-evens scale with the user's price, which here stands for the year's mean market price.
 
 
+### A battery behind the array (issue #117)
+
+A study (`tools/battery-study.mjs`, `node tools/battery-study.mjs`): what a battery at the farm adds on the Polish day-ahead market. Warsaw, the fixed south array of the price study, on NASA POWER hourly weather and prices of the same year.
+
+**Model.**
+- The battery charges from the array only and sells to the grid. Each day is dispatched on its known day-ahead prices by dynamic programming over the state of charge (steps of 0.01 kWh per kWp), starting and ending empty at 00:00 UTC.
+- Round-trip efficiency 85% (split evenly between charging and discharging) and a 15-year life, the 4-hour utility-scale lithium-ion system of [NREL's Annual Technology Baseline 2020](https://atb-archive.nlr.gov/electricity/2020/index.php?t=st).
+- The array is switched off below zero with and without the battery, so the battery is credited only with what it adds. Below zero, it can still store the array's energy for free.
+- No battery price is assumed. The study gives the **break-even cost per kWh of capacity**: the extra revenue's present value over 15 years at 6%, per kWh.
+
+Per kWp of PV; value factor = revenue per kWh the array produced, over the year's mean price:
+
+| Battery per kWp | 2020: extra EUR/yr | 2025: extra EUR/yr | 2025: cycles/yr | 2025: value factor | 2025: break-even EUR/kWh |
+|---|---:|---:|---:|---:|---:|
+| none (off below zero) | | | | 0.61 | |
+| 0.25 kW × 1 h | 0.32 | 9.74 | 370 | 0.70 | 378 |
+| 0.25 kW × 2 h | 0.44 | 17.03 | 339 | 0.76 | 331 |
+| 0.25 kW × 4 h | 0.50 | 26.33 | 300 | 0.85 | 256 |
+| 0.5 kW × 1 h | 0.53 | 19.09 | 349 | 0.78 | 371 |
+| 0.5 kW × 2 h | 0.70 | 32.89 | 311 | 0.90 | 319 |
+| 0.5 kW × 4 h | 0.78 | 49.34 | 269 | **1.05** | 240 |
+
+**What it shows:**
+- **In 2020 a battery was worth almost nothing:** under 1 EUR per kWp a year, a break-even of 4–13 EUR/kWh. Solar earned more than the mean price, so there was little to shift.
+- **In 2025 the same battery earns 30 to 63 times more.** The largest one (half a kW and 2 kWh per kWp) brings the array's value factor back from 0.61 to 1.05, the level of 2020.
+- **Small and short batteries earn the most per kWh** (378 EUR/kWh for 0.25 kW × 1 h): they cycle more than once on some days and take only the widest spread. Each extra hour of storage moves energy into ever less valuable hours.
+- To compare, take a real quote for the battery's full cost per kWh of capacity. The break-even leaves out the battery's O&M, its fade and the grid fees, so a battery must cost clearly less to pay.
+
+**Limits:** perfect day-ahead foresight (the prices are known the day before, but the array's output is not); no degradation, O&M or grid fees; no grid limit; one site; prices taken as given. Many batteries would narrow the very spread they earn on.
+
 ## Terrain from the survey (issue #63)
 
 The `slope` and `azimuth` columns describe each point, and the CSV format leaves open whether they mean the ground or the panels. The survey's heights also describe the ground as a whole, and that matters for a solar site: an equator-facing slope lets rows stand closer, and tracker rows follow the north–south grade. So [`geometry.js`](geometry.js) fits a plane, z = a + b·east + c·north, through every point with an elevation, by least squares. The **Terrain** card shows:
