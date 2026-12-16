@@ -676,6 +676,15 @@ Per kWp of PV; value factor = revenue per kWh the array produced, over the year'
 
 **Limits:** perfect day-ahead foresight (the prices are known the day before, but the array's output is not); no degradation, O&M or grid fees; no grid limit; one site; prices taken as given. Many batteries would narrow the very spread they earn on.
 
+### The battery in the app (issue #119)
+
+The dispatch of the study above now lives in `battery.js`, shared by the app and the study; the study's numbers are unchanged. With the market setting on, three economics inputs price a battery for the loaded site: its power (kW per kWp of PV), its duration (hours at full power) and, optionally, its cost per kWh of capacity.
+
+- **The same array and settings:** the capacity card's array on its hourly profile of 2025. The grid limit caps what is sold each hour, and energy above it can go into the battery instead of being clipped. The *Below zero* setting decides whether the array feeds or switches off in negative hours, with and without the battery. Feeding, the battery can soak up energy that would cost money to sell.
+- **In the user's money,** like the market value: the battery's extra revenue over the year's energy at the mean price is a price factor. Times the user's price and the P50, it gives the extra revenue a year per kWp. The break-even cost per kWh of capacity is that over 15 years at the user's rate. With a cost given, the card also shows the battery's NPV.
+- **Shown:** extra revenue per kWp and for the site, full cycles a year, the value factor without and with the battery, the break-even, and the NPV.
+- One year's dispatch takes about a tenth of a second, so the result is kept per profile and setting rather than recomputed on every redraw.
+
 ## Terrain from the survey (issue #63)
 
 The `slope` and `azimuth` columns describe each point, and the CSV format leaves open whether they mean the ground or the panels. The survey's heights also describe the ground as a whole, and that matters for a solar site: an equator-facing slope lets rows stand closer, and tracker rows follow the north–south grade. So [`geometry.js`](geometry.js) fits a plane, z = a + b·east + c·north, through every point with an elevation, by least squares. The **Terrain** card shows:

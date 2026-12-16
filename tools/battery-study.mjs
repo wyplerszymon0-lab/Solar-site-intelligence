@@ -15,59 +15,12 @@ const require = createRequire(import.meta.url);
 const M = require('../solar-model.js');
 const E = require('../economics.js');
 
-export const ROUND_TRIP = 0.85, LIFE_YEARS = 15, RATE = 0.06;
-export const STEP = 0.01; // kWh per kWp: the state-of-charge grid
+const B = require('../battery.js');
+// The dispatch lives in battery.js (issue #119), shared with the app.
+export const { ROUND_TRIP, LIFE_YEARS, STEP, dispatchDay, yearWithBattery } = B;
+export const RATE = 0.06;
 const gz = (name) => JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL(`../test/fixtures/${name}`, import.meta.url))));
 const LAT = 52.23, LON = 21.01, KOPPEN = 'Dfb';
-
-// One day: pv[h] kWh/kWp and price[h] per MWh, h = 0…n−1. The battery: power kW and energy kWh
-// per kWp, efficiency split evenly between charging and discharging. Returns the best revenue
-// (per kWp, the price's currency) and the energy charged and discharged.
-export function dispatchDay(pv, price, { power, energy, roundTrip = ROUND_TRIP, step = STEP }) {
-  const leg = Math.sqrt(roundTrip), levels = Math.round(energy / step), n = pv.length;
-  const NEG = -Infinity;
-  // value[i]: the best revenue from hour h to the end with the battery at level i (empty at the end).
-  let value = new Float64Array(levels + 1).fill(NEG); value[0] = 0;
-  const choice = [];
-  for (let h = n - 1; h >= 0; h--) {
-    const next = value, cur = new Float64Array(levels + 1).fill(NEG), pick = new Int32Array(levels + 1);
-    const p = price[h] / 1000, sold = p >= 0 ? pv[h] : 0; // below zero the array is off
-    const up = Math.min(levels, Math.floor(Math.min(pv[h], power) * leg / step + 1e-9)); // levels charged this hour
-    const down = Math.floor(power / step + 1e-9);                                           // levels discharged
-    for (let i = 0; i <= levels; i++) {
-      let best = NEG, arg = i;
-      for (let j = Math.max(0, i - down); j <= Math.min(levels, i + up); j++) {
-        if (next[j] === NEG) continue;
-        let cash;
-        if (j > i) { // charge (j − i)·step into the battery from the array's energy
-          const drawn = (j - i) * step / leg;
-          cash = (p >= 0 ? pv[h] - drawn : 0) * p;
-        } else cash = (sold + (i - j) * step * leg) * p;
-        if (cash + next[j] > best) { best = cash + next[j]; arg = j; }
-      }
-      cur[i] = best; pick[i] = arg;
-    }
-    choice[h] = pick; value = cur;
-  }
-  let i = 0, charged = 0, discharged = 0;
-  for (let h = 0; h < n; h++) {
-    const j = choice[h][i];
-    if (j > i) charged += (j - i) * step; else discharged += (i - j) * step * leg;
-    i = j;
-  }
-  return { revenue: value[0], charged, discharged };
-}
-
-// A year: hourly energy and prices from 00:00 UTC, in days of 24 hours. A day starts at 01:00 or
-// 02:00 Polish time, after the evening peak and before sunrise, so ending each day empty costs little.
-export function yearWithBattery(energy, price, battery) {
-  let revenue = 0, charged = 0, discharged = 0;
-  for (let d = 0; d < energy.length; d += 24) {
-    const r = dispatchDay(energy.slice(d, d + 24), price.slice(d, d + 24), battery);
-    revenue += r.revenue; charged += r.charged; discharged += r.discharged;
-  }
-  return { revenue, charged, discharged };
-}
 
 export const SIZES = [0.25, 0.5].flatMap(power => [1, 2, 4].map(hours => ({ power, hours, energy: power * hours })));
 
@@ -88,7 +41,7 @@ export function batteryStudy(year) {
   }
   const mean = price.reduce((a, v) => a + v, 0) / price.length;
   const base = E.marketValue(best.energy, price);
-  const annuity = Array.from({ length: LIFE_YEARS }, (_, t) => 1 / (1 + RATE) ** (t + 1)).reduce((a, v) => a + v, 0);
+  const annuity = B.annuity(RATE, LIFE_YEARS);
   return {
     year, tilt: best.tilt, kwh: best.kwh, mean,
     // Revenue per kWh the array produced, over the mean price: the same measure with and without the battery.
@@ -97,7 +50,7 @@ export function batteryStudy(year) {
       const r = yearWithBattery(best.energy, price, b);
       const extra = r.revenue - base.stopped.revenue;
       return {
-        ...b, revenue: r.revenue, extra, cycles: r.discharged / (b.energy * Math.sqrt(ROUND_TRIP)),
+        ...b, revenue: r.revenue, extra, cycles: r.cycles,
         valueFactor: r.revenue / best.kwh * 1000 / mean,
         breakEvenPerKwh: extra * annuity / b.energy,
       };

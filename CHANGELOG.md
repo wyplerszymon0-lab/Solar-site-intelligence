@@ -160,6 +160,10 @@ All notable changes to this project are documented here. The format follows
   day-ahead prices by dynamic programming, 85% round trip and 15 years (NREL ATB 2020). In Warsaw
   a battery added under 1 EUR per kWp a year in 2020 and 10–49 EUR in 2025; break-even 240–378
   EUR per kWh of capacity in 2025 (#117).
+- **Battery in the economics card:** with the market setting on, a battery's power, duration and
+  optional cost per kWh. The card shows its extra revenue, cycles, value factor, break-even cost per
+  kWh and NPV, under the grid limit and the rule below zero. The dispatch is shared with the study
+  (`battery.js`) (#119).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:
