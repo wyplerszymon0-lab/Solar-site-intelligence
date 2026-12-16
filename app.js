@@ -203,6 +203,18 @@ const I18N = {
     'econ.marketFlat': 'Flat price',
     'econ.marketValue': 'Market value',
     'econ.marketStopped': 'Off below zero',
+    'econ.batteryPower': 'BATTERY: kW PER kWp (MARKET)',
+    'econ.batteryHours': 'BATTERY: HOURS AT FULL POWER',
+    'econ.batteryCost': 'BATTERY: COST / kWh OF CAPACITY',
+    'econ.batteryHead': 'Battery: {power} kW and {hours} h per kWp ({energy} kWh per kWp)',
+    'econ.batteryExtra': 'Extra revenue a year, per kWp',
+    'econ.batterySite': 'site',
+    'econ.batteryCycles': 'Full cycles a year',
+    'econ.batteryVf': 'Value factor, without → with the battery',
+    'econ.batteryBreakEven': 'Break-even battery cost per kWh of capacity',
+    'econ.batteryNpv': 'Battery NPV per kWp at your cost',
+    'econ.batteryNote': 'The battery charges from the array only and sells to the grid. Each day is planned on its known day-ahead prices of {year} (dynamic programming over the state of charge, empty at 00:00 UTC). Round-trip efficiency 85% and a 15-year life (NREL Annual Technology Baseline 2020). The break-even is the extra revenue\'s present value over 15 years at your rate, per kWh of capacity. Left out: the battery\'s O&M, its fade and grid fees, and the array\'s output known in advance.',
+    'econ.batteryClipped': 'Each hour sells at most the grid limit; energy above it can go into the battery instead of being clipped.',
     'econ.marketStop': 'BELOW ZERO (MARKET)',
     'econ.marketStopFeed': 'Keep feeding',
     'econ.marketStopOff': 'Switch the array off',
@@ -534,6 +546,18 @@ const I18N = {
     'econ.marketFlat': 'Cena stała',
     'econ.marketValue': 'Wartość rynkowa',
     'econ.marketStopped': 'Wyłączona poniżej zera',
+    'econ.batteryPower': 'BATERIA: kW NA kWp (RYNEK)',
+    'econ.batteryHours': 'BATERIA: GODZINY PRZY PEŁNEJ MOCY',
+    'econ.batteryCost': 'BATERIA: KOSZT / kWh POJEMNOŚCI',
+    'econ.batteryHead': 'Bateria: {power} kW i {hours} h na kWp ({energy} kWh na kWp)',
+    'econ.batteryExtra': 'Dodatkowy przychód rocznie, na kWp',
+    'econ.batterySite': 'cała farma',
+    'econ.batteryCycles': 'Pełne cykle w roku',
+    'econ.batteryVf': 'Współczynnik wartości bez → z baterią',
+    'econ.batteryBreakEven': 'Próg opłacalności baterii na kWh pojemności',
+    'econ.batteryNpv': 'NPV baterii na kWp przy Twoim koszcie',
+    'econ.batteryNote': 'Bateria ładuje się tylko z instalacji i sprzedaje do sieci. Każdy dzień jest planowany na znanych cenach dnia następnego z {year} (programowanie dynamiczne po stanie naładowania, pusta o 00:00 UTC). Sprawność w obie strony 85% i życie 15 lat (NREL Annual Technology Baseline 2020). Próg opłacalności to wartość bieżąca dodatkowego przychodu przez 15 lat przy Twojej stopie, na kWh pojemności. Pominięte: O&M baterii, jej zużycie, opłaty sieciowe oraz to, że produkcja instalacji jest znana z góry.',
+    'econ.batteryClipped': 'W każdej godzinie sprzedaż jest ograniczona limitem przyłącza; energia ponad nim może trafić do baterii zamiast być obcięta.',
     'econ.marketStop': 'PONIŻEJ ZERA (RYNEK)',
     'econ.marketStopFeed': 'Oddawaj energię dalej',
     'econ.marketStopOff': 'Wyłączaj instalację',
@@ -942,6 +966,28 @@ const inPoland = (lat, lon) => lat >= 49 && lat <= 54.9 && lon >= 14.1 && lon <=
 const currentMarket = () => econInput('market').value === `pl-${MARKET_YEAR}`;
 // Switch the array off in the hours below zero (issue #115), with the market on.
 const currentMarketStop = () => econInput('market-stop').value === 'stop';
+// The battery (issue #119): power in kW and duration in hours per kWp of PV, or null when either
+// is blank or not above zero. Used only with the market on.
+function currentBattery() {
+  const power = SolarEconomics.parseAmount(econInput('battery-power').value), hours = SolarEconomics.parseAmount(econInput('battery-hours').value);
+  if (power == null || hours == null || !(power > 0) || !(hours > 0)) return null;
+  return { power: Math.min(power, 5), hours: Math.min(hours, 12) };
+}
+// One year's dispatch takes a moment, so it is kept per profile and setting.
+const batteryCache = new Map();
+function batteryYear(energy, price, battery, limit, stopBelowZero) {
+  let sum = 0; for (let h = 0; h < energy.length; h += 97) sum += energy[h] * (h + 1);
+  const key = [sum.toFixed(9), energy.length, battery.power, battery.hours, limit, stopBelowZero].join('|');
+  if (!batteryCache.has(key)) {
+    if (batteryCache.size > 20) batteryCache.clear();
+    const options = { power: battery.power, energy: battery.power * battery.hours, limit, stopBelowZero };
+    batteryCache.set(key, {
+      ...SolarBattery.yearWithBattery(energy, price, options),
+      base: SolarBattery.yearWithoutBattery(energy, price, options),
+    });
+  }
+  return batteryCache.get(key);
+}
 // What the market setting needs for this site: the prices and the hourly weather of their year.
 function ensureMarket(lat, lon, onReady) {
   if (!currentMarket() || !inPoland(lat, lon)) return;
@@ -1046,7 +1092,7 @@ function currentCRS() {
 
 // ─── Economics inputs (the user's own prices, remembered in this browser) ───
 
-const ECONOMICS_FIELDS = ['currency', 'capex', 'price', 'om', 'rate', 'degradation', 'lifetime', 'tracker-capex', 'tracker-om', 'bifacial-capex', 'land', 'site-works', 'grid-cost', 'market', 'market-stop'];
+const ECONOMICS_FIELDS = ['currency', 'capex', 'price', 'om', 'rate', 'degradation', 'lifetime', 'tracker-capex', 'tracker-om', 'bifacial-capex', 'land', 'site-works', 'grid-cost', 'market', 'market-stop', 'battery-power', 'battery-hours', 'battery-cost'];
 const econInput = (field) => document.getElementById('econ-' + field);
 // The grid connection's one-time cost per MW AC (issue #103), or null when blank: it alone
 // asks for the hourly data, even before the other economics inputs are in.
@@ -1081,6 +1127,8 @@ function currentEconomics() {
     sitePerHa: Math.max(0, n('site-works') ?? 0),
     // The grid connection's one-time cost per MW AC (issue #103), blank = not sized.
     connectionPerMw: currentConnectionCost(),
+    // The battery's cost per kWh of capacity (issue #119), blank = only its break-even.
+    batteryCostPerKwh: (() => { const v = n('battery-cost'); return v != null && v >= 0 ? v : null; })(),
   };
 }
 
@@ -1127,6 +1175,25 @@ function marketComparisons(m, tracker, bifacial, inputs) {
   }
   if (bifacial) add('bifacial', m, L.bifacial, bifacial.level, bifacial.p50.breakEven, 0);
   return out;
+}
+
+// The battery in the user's money (issue #119). Its extra revenue over the year's energy at the
+// mean price is a price factor, like the value factor: times the user's price and the P50 before
+// clipping, it gives the extra revenue a year per kWp. Over the battery's life at the user's rate
+// that is what the battery may cost.
+function batteryEconomics(m, p50Yield, capacity, inputs) {
+  const b = m.battery;
+  if (!b) return null;
+  const perMean = b.kwh * m.mean / 1000;                 // the year's energy at the mean price, EUR/kWp
+  const extraFactor = b.extra / perMean;
+  const extraYear = inputs.price * p50Yield * extraFactor; // the user's money per kWp a year
+  const pv = SolarBattery.annuity(inputs.rate, SolarBattery.LIFE_YEARS);
+  const npv = inputs.batteryCostPerKwh != null ? extraYear * pv - inputs.batteryCostPerKwh * b.energy : null;
+  return {
+    ...b, extraFactor, extraYear, breakEvenPerKwh: extraYear * pv / b.energy, npv,
+    valueFactorWith: b.revenue / perMean, valueFactorWithout: b.base / perMean,
+    siteKWp: capacity?.kWp ?? null,
+  };
 }
 
 // P50 and (when the yearly series is in) P90 results for one kWp.
@@ -1225,6 +1292,7 @@ function economicsFor(stats) {
           // The comparisons at market value (issue #109): each side earns the price times its own
           // value factor, at the P50 yields of the comparison above.
           comparisons: marketComparisons(stats.market, tracker, bifacial, inputs),
+          battery: batteryEconomics(stats.market, p50Yield, stats.capacity, inputs),
         }
         : { status: stats.market.status ?? 'error' })
       : null,
@@ -1733,6 +1801,16 @@ function computeSiteStats(data) {
         return SolarEconomics.marketValue(marketProfile(tilt, az, options).map(e => Math.min(e, limit)), marketPrices.price);
       };
       market = { year: MARKET_YEAR, clipped: gridMw != null, stop: currentMarketStop(), ...marketValueOf(arrayTilt, avgAz ?? facingAz, {}, capacity.kWp), layouts: {} };
+      // A battery behind the capacity card's array (issue #119): the same hourly profile, the grid
+      // limit and the rule below zero, with and without it.
+      const battery = currentBattery();
+      if (battery) {
+        const energy = marketProfile(arrayTilt, avgAz ?? facingAz, {});
+        const limit = gridMw != null ? gridMw * 1000 / capacity.kWp : Infinity;
+        const r = batteryYear(energy, marketPrices.price, battery, limit, market.stop);
+        const kwh = energy.reduce((a, v) => a + v, 0);
+        market.battery = { ...battery, energy: battery.power * battery.hours, kwh, revenue: r.revenue, base: r.base, extra: r.revenue - r.base, cycles: r.cycles };
+      }
     }
   }
   let clipping = null;
@@ -2657,6 +2735,22 @@ function marketBlock(m, npvLabel, money, locale) {
         }).join('') + `</tbody></table>` +
         `<div class="key-note">${t('econ.marketCompareNote', { year: MARKET_YEAR })}${m.stop ? t('econ.marketStopOn') : ''}</div>`
       : '') +
+    // The battery (issue #119).
+    (m.battery
+      ? (() => {
+        const b = m.battery, n = (v, d = 0) => v.toLocaleString(locale, { maximumFractionDigits: d, minimumFractionDigits: d });
+        const rows = [
+          [t('econ.batteryExtra'), `${money(b.extraYear)}${b.siteKWp ? ` (${t('econ.batterySite')} ${money(b.extraYear * b.siteKWp)})` : ''}`],
+          [t('econ.batteryCycles'), n(b.cycles)],
+          [t('econ.batteryVf'), `${f2(b.valueFactorWithout)} → ${f2(b.valueFactorWith)}`],
+          [t('econ.batteryBreakEven'), money(b.breakEvenPerKwh)],
+          ...(b.npv != null ? [[t('econ.batteryNpv'), `${money(b.npv)}${b.siteKWp ? ` (${t('econ.batterySite')} ${money(b.npv * b.siteKWp)})` : ''}`]] : []),
+        ];
+        return `<h4 class="econ-subhead">${t('econ.batteryHead', { power: n(b.power, 2), hours: n(b.hours, 1), energy: n(b.energy, 2) })}</h4>` +
+          `<table class="data-table"><tbody>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</tbody></table>` +
+          `<div class="key-note">${t('econ.batteryNote', { year: MARKET_YEAR })}${m.stop ? t('econ.marketStopOn') : ''}${m.clipped ? ' ' + t('econ.batteryClipped') : ''}</div>`;
+      })()
+      : '') +
     `<div class="key-note">${t('econ.marketNote', { year: MARKET_YEAR })}${m.clipped ? ' ' + t('econ.marketClipped') : ''}</div>`;
 }
 
@@ -3059,7 +3153,10 @@ function economicsPromptLine(econ) {
           `${m.negativeHours} hours below zero holding ${(m.negativeShare * 100).toFixed(1)}% of the energy; switched off then, revenue ${((m.stopped.revenue / m.revenue - 1) * 100).toFixed(1)}% higher. ` +
           `P50 at the flat price ${n(m.flat)}; at market value ${n(m.atMarket)}; switched off below zero ${n(m.stopped)}. One year of prices, one site against a national price.` +
           m.comparisons.map(c => ` ${{ tracker: 'Tracker vs fixed', trackerBifacial: 'Bifacial tracker vs bifacial fixed', bifacial: 'Bifacial vs monofacial' }[c.key]}: ` +
-            `value factor ${c.altFactor.toFixed(3)} vs ${c.baseFactor.toFixed(3)}, break-even extra investment ${Math.round(c.flat)} ${cur}/kWp at the flat price, ${Math.round(c.market)} at market value${m.stop ? ' (both switched off below zero)' : ''}.`).join('') + `\n`;
+            `value factor ${c.altFactor.toFixed(3)} vs ${c.baseFactor.toFixed(3)}, break-even extra investment ${Math.round(c.flat)} ${cur}/kWp at the flat price, ${Math.round(c.market)} at market value${m.stop ? ' (both switched off below zero)' : ''}.`).join('') +
+          (m.battery ? ` BATTERY (user's size ${m.battery.power} kW and ${m.battery.hours} h per kWp, charged from the array only, daily dispatch on the day-ahead prices, 85% round trip, 15 years, NREL ATB 2020${m.clipped ? ', sales capped at the grid limit' : ''}${m.stop ? ', array off below zero' : ''}): ` +
+            `extra revenue ${Math.round(m.battery.extraYear)} ${cur}/kWp a year, ${Math.round(m.battery.cycles)} full cycles, value factor ${m.battery.valueFactorWithout.toFixed(3)} without and ${m.battery.valueFactorWith.toFixed(3)} with it, break-even battery cost ${Math.round(m.battery.breakEvenPerKwh)} ${cur} per kWh of capacity` +
+            (m.battery.npv != null ? `, battery NPV ${Math.round(m.battery.npv)} ${cur}/kWp at the user's cost of ${i.batteryCostPerKwh} ${cur}/kWh` : '') + `.` : '') + `\n`;
       })()
       : '');
 }

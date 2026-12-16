@@ -305,6 +305,18 @@
             <option value="stop" data-i18n="econ.marketStopOff">Switch the array off</option>
           </select>
         </div>
+        <div class="input-group">
+          <label class="input-label" for="econ-battery-power" data-i18n="econ.batteryPower">BATTERY: kW PER kWp (MARKET)</label>
+          <input type="text" id="econ-battery-power" inputmode="decimal" placeholder="—" autocomplete="off">
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="econ-battery-hours" data-i18n="econ.batteryHours">BATTERY: HOURS AT FULL POWER</label>
+          <input type="text" id="econ-battery-hours" inputmode="decimal" placeholder="—" autocomplete="off">
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="econ-battery-cost" data-i18n="econ.batteryCost">BATTERY: COST / kWh OF CAPACITY</label>
+          <input type="text" id="econ-battery-cost" inputmode="decimal" placeholder="—" autocomplete="off">
+        </div>
       </div>
       <div class="key-note" data-i18n="econ.note">
         Per kWp, in today's money. Enter investment, energy value and discount rate; prices are not guessed.
@@ -508,6 +520,7 @@
 
 <script src="solar-model.js"></script>
 <script src="economics.js"></script>
+<script src="battery.js"></script>
 <script src="capacity.js"></script>
 <script src="claude-request.js"></script>
 <script src="crs.js"></script>
