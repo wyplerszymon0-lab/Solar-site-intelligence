@@ -19,4 +19,13 @@ jobs:
           node-version: 22
       - run: node --check app.js && node --check solar-model.js && node --check economics.js && node --check battery.js && node --check crs.js && node --check csv.js && node --check geometry.js && node --check horizon.js && node --check export.js && node --check session.js
       - run: npm ci --prefix server  # the backend tests load the Anthropic SDK
+      - name: Start the Firestore emulator  # the daily cap runs on the real client (issue #122)
+        run: |
+          docker run -d --name firestore -p 127.0.0.1:8085:8085 \
+            gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators \
+            gcloud emulators firestore start --host-port=0.0.0.0:8085
+          timeout 90 sh -c 'until curl -sf http://127.0.0.1:8085/ >/dev/null; do sleep 1; done' \
+            || { docker logs firestore; exit 1; }
       - run: node --test
+        env:
+          FIRESTORE_EMULATOR_HOST: 127.0.0.1:8085

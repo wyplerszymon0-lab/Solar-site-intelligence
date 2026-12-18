@@ -270,6 +270,11 @@ All notable changes to this project are documented here. The format follows
   at four sites, while 2001–2025 would differ by up to 0.11. The app's "2001–2020" label
   was right and stays; a test and `tools/check-power-period.mjs` check it (#37).
 
+### Security
+- **Server dependencies:** Firestore client 9.4.1, which drops `cross-spawn`, `glob` and
+  `minimatch` and clears 7 alerts (1 critical). The server never called them. The daily cap is
+  now tested on the real client against the Firestore emulator, in CI (#122).
+
 ## [1.0.0] - 2026-10-01
 
 First tagged release.
