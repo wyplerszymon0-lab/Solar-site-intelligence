@@ -1339,7 +1339,7 @@ browser (GitHub Pages) ──POST /report──▶ Cloud Run "solar-ai" (Node, e
 - **Measured cost:** one report is about 450 input and 2 100 output tokens (part of it the model's thinking), **$0.0011**. At the daily cap that is at most about $0.06 a day; prepaid credits without auto-reload are a ceiling on top, and a GCP budget alert watches the project.
 - **Same stream format:** the server forwards the Messages API's server-sent events unchanged, so the page reads one format whether it talks to Anthropic directly or to the backend.
 
-`AI_PROVIDER=vertex` switches the backend to Claude on Vertex AI (billed through GCP, no key at all), which waits on a Vertex quota for this project. Tests: `cd server && node --test` (validation, limits, CORS, streaming and errors against a fake model).
+`AI_PROVIDER=vertex` switches the backend to Claude on Vertex AI (billed through GCP, no key at all), which waits on a Vertex quota for this project. Tests: `cd server && node --test` (validation, limits, CORS, streaming and errors against a fake model). The daily cap is tested on the real Firestore client against its emulator, also under concurrent requests; CI starts the emulator, and without `FIRESTORE_EMULATOR_HOST` those tests are skipped (the command is in `server/test/firestore-counter.test.js`).
 
 ## Tech Stack
 
