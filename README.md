@@ -620,7 +620,7 @@ The monthly value factor of the south array in 2025 runs from 1.06 in January to
 - **One site against the fleet.** Pexapark reports a Polish solar capture factor of 0.54 for April 2025, a record low ([blog, 10 June 2025](https://pexapark.com/blog/prmc-polish-solar-capture-factors-hit-new-low-as-negative-prices-and-curtailment-surge/)). This study gives 0.41 for April. The direction agrees, but the level is lower. A single Warsaw site against the national fleet, its orientations and its weather may explain part of it, but this study does not check that, and Pexapark's method is not stated.
 - **Prices are taken as given.** One more array does not move them, but many arrays facing south-east would shift the dip.
 - **Day-ahead only.** No support schemes, contracts or balancing costs.
-- **One year each.** 2025 had record solar and curtailment in Poland; another year will differ.
+- **One year each.** 2025 had record solar and curtailment in Poland; the years between are [below](#every-year-from-2020-to-2025-issue-124).
 
 ### Market value in the app (issue #107)
 
@@ -684,6 +684,34 @@ The dispatch of the study above now lives in `battery.js`, shared by the app and
 - **In the user's money,** like the market value: the battery's extra revenue over the year's energy at the mean price is a price factor. Times the user's price and the P50, it gives the extra revenue a year per kWp. The break-even cost per kWh of capacity is that over 15 years at the user's rate. With a cost given, the card also shows the battery's NPV.
 - **Shown:** extra revenue per kWp and for the site, full cycles a year, the value factor without and with the battery, the break-even, and the NPV.
 - One year's dispatch takes about a tenth of a second, so the result is kept per profile and setting rather than recomputed on every redraw.
+
+### Every year from 2020 to 2025 (issue #124)
+
+The two studies above compare 2020 with 2025. `node tools/price-years.mjs` runs both on every year in between: Polish day-ahead prices (same source and licence, one fixture per year from `tools/make-price-year.mjs`) on NASA POWER hourly weather of the same year. Warsaw, the south array at its best tilt.
+
+The value factor is split into two parts that multiply to it:
+- **seasonal:** every kWh at its month's mean price, so whether the sunny months are dear or cheap;
+- **hourly:** the price earned over that, so whether the sunny hours are dear or cheap within their month.
+
+| Year | Mean price, EUR/MWh | Daily spread, EUR/MWh | Hours below zero | Value factor | Seasonal | Hourly | Tracker's value factor | Battery 0.5 kW × 2 h: break-even, EUR/kWh |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2020 | 46.7 | 23 | 0 | **1.04** | 0.97 | 1.07 | 1.02 | 7 |
+| 2021 | 87.0 | 52 | 0 | **0.95** | 0.93 | 1.02 | 0.92 | 35 |
+| 2022 | 166.7 | 145 | 0 | **0.87** | 1.03 | 0.85 | 0.92 | 284 |
+| 2023 | 111.7 | 72 | 43 | **0.89** | 1.01 | 0.88 | 0.92 | 105 |
+| 2024 | 96.3 | 121 | 197 | **0.71** | 0.99 | 0.72 | 0.76 | 260 |
+| 2025 | 104.3 | 144 | 310 | **0.58** | 0.95 | 0.62 | 0.64 | 319 |
+
+Daily spread: the dearest hour of the day less the cheapest, averaged over the year. Battery: the break-even cost per kWh of capacity if every one of its 15 years were like this one.
+
+**What it shows:**
+- **The fall is a trend, not two unusual years, but not a straight line.** 2023 recovered a little from 2022, and most of the fall came in 2024 and 2025.
+- **The seasonal part hides some of it.** In 2022 the sunny months were the dear ones (1.03), which covered part of the fall in the sunny hours (0.85). In 2021 prices rose towards winter, and that explains part of that year's drop.
+- **A battery does not need negative prices.** In 2022 no hour was below zero, and the break-even was already 284 EUR/kWh, because the daily spread was as wide as in 2025. In 2023 it fell back to 105.
+- **So one year's break-even is a poor forecast.** Over the last four years it ranged from 105 to 319 EUR/kWh, mean 242. The battery card in the app uses 2025, the best of the six years for a battery.
+- **The tracker overtook fixed south in value per kWh in 2022** and has stayed ahead since. In 2020 and 2021 it was slightly behind.
+
+**Limits:** 2022 was the year of the energy crisis. The table describes these years and does not explain them or forecast the next. Weather and prices both change from year to year; running every year's prices on one weather year would break the link between sun and price, so it was not done. One site, and the limits of the two studies above.
 
 ## Terrain from the survey (issue #63)
 

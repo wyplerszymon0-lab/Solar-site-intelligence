@@ -5,24 +5,12 @@
 // tools/make-price-fixture.mjs; 2020 weather from hourly-2020.json.gz). Each hour's energy
 // earns that hour's price. The value factor is the price earned over the year's mean price.
 import { createRequire } from 'node:module';
-import fs from 'node:fs';
-import zlib from 'node:zlib';
+import { yearData, LAT, LON, KOPPEN } from './price-data.mjs';
 const require = createRequire(import.meta.url);
 const M = require('../solar-model.js');
 
-const gz = (name) => JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL(`../test/fixtures/${name}`, import.meta.url))));
-const PRICES = gz('prices-pl.json.gz');
-const H2020 = gz('hourly-2020.json.gz').sites.find(s => s.name === 'warsaw');
-const LAT = 52.23, LON = 21.01, KOPPEN = 'Dfb';
-const hoursOf = (s) => ({
-  startMs: Date.parse(s.start ?? s.nasa.start), ...(['ghi', 'diffuse', 'dni'].reduce((o, k) => ({ ...o, [k]: (s.nasa ?? s)[k] }), {})),
-  temp: (s.nasa ?? s).t2m.map(v => (v == null ? null : v / 10)),
-});
-
 export function yearStudy(year) {
-  const hours = hoursOf(year === 2020 ? H2020 : PRICES.weather2025);
-  const price = PRICES.prices.years[year].price;
-  if (price.length !== hours.ghi.length) throw new Error(`${year}: ${price.length} prices for ${hours.ghi.length} hours`);
+  const { hours, price } = yearData(year);
   const memo = new Map();
   const profile = (tilt, az, extra = {}) => {
     const key = `${tilt}/${az}/${extra.mounting ?? ''}`;
@@ -62,7 +50,8 @@ export function yearStudy(year) {
 }
 
 if (process.argv[1]?.replace(/\\/g, '/').endsWith('tools/price-study.mjs')) {
-  console.log(`Prices: ${PRICES.prices.source}, retrieved ${PRICES.retrieved}`);
+  const { source, retrieved } = yearData(2025);
+  console.log(`Prices: ${source}, retrieved ${retrieved}`);
   for (const year of [2020, 2025]) {
     const s = yearStudy(year), f = (v) => `${Math.round(v.kwh)} kWh/kWp, ${v.eur.toFixed(2)} EUR/kWp, value factor ${v.valueFactor.toFixed(3)}`;
     console.log(`\n${year}: mean ${s.mean.toFixed(2)} EUR/MWh, ${s.negativeHours} hours below zero`);

@@ -9,8 +9,7 @@
 // Baseline 2020, a 4-hour utility-scale lithium-ion system
 // (https://atb-archive.nlr.gov/electricity/2020/index.php?t=st).
 import { createRequire } from 'node:module';
-import fs from 'node:fs';
-import zlib from 'node:zlib';
+import { yearData, LAT, LON, KOPPEN } from './price-data.mjs';
 const require = createRequire(import.meta.url);
 const M = require('../solar-model.js');
 const E = require('../economics.js');
@@ -19,19 +18,11 @@ const B = require('../battery.js');
 // The dispatch lives in battery.js (issue #119), shared with the app.
 export const { ROUND_TRIP, LIFE_YEARS, STEP, dispatchDay, yearWithBattery } = B;
 export const RATE = 0.06;
-const gz = (name) => JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL(`../test/fixtures/${name}`, import.meta.url))));
-const LAT = 52.23, LON = 21.01, KOPPEN = 'Dfb';
 
 export const SIZES = [0.25, 0.5].flatMap(power => [1, 2, 4].map(hours => ({ power, hours, energy: power * hours })));
 
 export function batteryStudy(year) {
-  const prices = gz('prices-pl.json.gz');
-  const s = year === 2020 ? gz('hourly-2020.json.gz').sites.find(x => x.name === 'warsaw').nasa : prices.weather2025;
-  const hours = {
-    startMs: Date.parse(s.start), ghi: s.ghi, diffuse: s.diffuse, dni: s.dni,
-    temp: s.t2m.map(v => (v == null ? null : v / 10)),
-  };
-  const price = prices.prices.years[year].price;
+  const { hours, price } = yearData(year);
   // The fixed south array at its best tilt by energy, as in the price study.
   let best = null;
   for (let t = 20; t <= 50; t++) {
