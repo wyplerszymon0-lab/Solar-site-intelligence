@@ -164,6 +164,10 @@ All notable changes to this project are documented here. The format follows
   optional cost per kWh. The card shows its extra revenue, cycles, value factor, break-even cost per
   kWh and NPV, under the grid limit and the rule below zero. The dispatch is shared with the study
   (`battery.js`) (#119).
+- **Study: solar's market value in every year 2020–2025** (`tools/price-years.mjs`): the value
+  factor fell from 1.04 to 0.95, 0.87, 0.89, 0.71 and 0.58. Split into a seasonal and an hourly
+  part, the sunny hours' value fell from 1.07 to 0.62. A 2-hour battery's break-even ranged from
+  105 to 319 EUR per kWh of capacity over 2022–2025 (#124).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:
