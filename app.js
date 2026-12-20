@@ -194,7 +194,7 @@ const I18N = {
     'econ.connError': 'Connection size: hourly data unavailable.',
     'econ.market': 'ENERGY PRICE',
     'econ.marketFlatOpt': 'Flat: the price above',
-    'econ.marketPlOpt': 'Polish day-ahead market 2025',
+    'econ.marketPlOpt': 'Polish day-ahead market {year}',
     'econ.marketHead': 'Market value: Polish day-ahead prices {year}',
     'econ.market_outside': 'Market value: the prices are Poland\'s and this site lies outside Poland, so they are not used.',
     'econ.market_waiting': 'Market value: waiting for satellite irradiance, the capacity card, the prices and the hourly weather of {year}.',
@@ -213,7 +213,7 @@ const I18N = {
     'econ.batteryVf': 'Value factor, without → with the battery',
     'econ.batteryBreakEven': 'Break-even battery cost per kWh of capacity',
     'econ.batteryNpv': 'Battery NPV per kWp at your cost',
-    'econ.batteryNote': 'The battery charges from the array only and sells to the grid. Each day is planned on its known day-ahead prices of {year} (dynamic programming over the state of charge, empty at 00:00 UTC). Round-trip efficiency 85% and a 15-year life (NREL Annual Technology Baseline 2020). The break-even is the extra revenue\'s present value over 15 years at your rate, per kWh of capacity. Left out: the battery\'s O&M, its fade and grid fees, and the array\'s output known in advance.',
+    'econ.batteryNote': 'The battery charges from the array only and sells to the grid. Each day is planned on its known day-ahead prices of {year} (dynamic programming over the state of charge, empty at 00:00 UTC). Round-trip efficiency 85% and a 15-year life (NREL Annual Technology Baseline 2020). The break-even is the extra revenue\'s present value over 15 years at your rate, per kWh of capacity. Left out: the battery\'s O&M, its fade and grid fees, and the array\'s output known in advance. One year is not a forecast: in Warsaw a battery of 0.5 kW and 2 h per kWp breaks even at 105 to 319 EUR per kWh over the years 2022–2025 (6%), so compare the years.',
     'econ.batteryClipped': 'Each hour sells at most the grid limit; energy above it can go into the battery instead of being clipped.',
     'econ.marketStop': 'BELOW ZERO (MARKET)',
     'econ.marketStopFeed': 'Keep feeding',
@@ -537,7 +537,7 @@ const I18N = {
     'econ.connError': 'Moc przyłącza: dane godzinowe niedostępne.',
     'econ.market': 'CENA ENERGII',
     'econ.marketFlatOpt': 'Stała: cena powyżej',
-    'econ.marketPlOpt': 'Polski rynek dnia następnego 2025',
+    'econ.marketPlOpt': 'Polski rynek dnia następnego {year}',
     'econ.marketHead': 'Wartość rynkowa: polskie ceny dnia następnego {year}',
     'econ.market_outside': 'Wartość rynkowa: ceny dotyczą Polski, a ta lokalizacja leży poza nią, więc nie są użyte.',
     'econ.market_waiting': 'Wartość rynkowa: czekam na dane satelitarne, kartę mocy, ceny i godzinową pogodę z {year}.',
@@ -556,7 +556,7 @@ const I18N = {
     'econ.batteryVf': 'Współczynnik wartości bez → z baterią',
     'econ.batteryBreakEven': 'Próg opłacalności baterii na kWh pojemności',
     'econ.batteryNpv': 'NPV baterii na kWp przy Twoim koszcie',
-    'econ.batteryNote': 'Bateria ładuje się tylko z instalacji i sprzedaje do sieci. Każdy dzień jest planowany na znanych cenach dnia następnego z {year} (programowanie dynamiczne po stanie naładowania, pusta o 00:00 UTC). Sprawność w obie strony 85% i życie 15 lat (NREL Annual Technology Baseline 2020). Próg opłacalności to wartość bieżąca dodatkowego przychodu przez 15 lat przy Twojej stopie, na kWh pojemności. Pominięte: O&M baterii, jej zużycie, opłaty sieciowe oraz to, że produkcja instalacji jest znana z góry.',
+    'econ.batteryNote': 'Bateria ładuje się tylko z instalacji i sprzedaje do sieci. Każdy dzień jest planowany na znanych cenach dnia następnego z {year} (programowanie dynamiczne po stanie naładowania, pusta o 00:00 UTC). Sprawność w obie strony 85% i życie 15 lat (NREL Annual Technology Baseline 2020). Próg opłacalności to wartość bieżąca dodatkowego przychodu przez 15 lat przy Twojej stopie, na kWh pojemności. Pominięte: O&M baterii, jej zużycie, opłaty sieciowe oraz to, że produkcja instalacji jest znana z góry. Jeden rok to nie prognoza: w Warszawie próg baterii 0,5 kW i 2 h na kWp wynosi od 105 do 319 EUR za kWh w latach 2022–2025 (6%), więc porównaj lata.',
     'econ.batteryClipped': 'W każdej godzinie sprzedaż jest ograniczona limitem przyłącza; energia ponad nim może trafić do baterii zamiast być obcięta.',
     'econ.marketStop': 'PONIŻEJ ZERA (RYNEK)',
     'econ.marketStopFeed': 'Oddawaj energię dalej',
@@ -748,7 +748,7 @@ function applyLanguage(lang) {
   document.documentElement.lang = currentLang;
 
   document.querySelectorAll('[data-i18n]').forEach(el => {
-    el.textContent = t(el.getAttribute('data-i18n'));
+    el.textContent = t(el.getAttribute('data-i18n'), el.dataset.i18nYear ? { year: el.dataset.i18nYear } : undefined);
   });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
@@ -943,27 +943,27 @@ async function ensureHourly(lat, lon, onReady, year = HOURLY_YEAR) {
   onReady();
 }
 
-// Polish day-ahead prices for 2025 (issue #107; data/prices-pl-2025.json, made by
-// tools/make-price-data.mjs from the study's fixture): about 56 kB, fetched only while the
-// market setting is on. null | 'loading' | 'error' | { price[], start, year, ... }.
-const MARKET_YEAR = 2025;
-let marketPrices = null;
-async function ensurePrices(onReady) {
-  if (marketPrices) return;
-  marketPrices = 'loading';
+// Polish day-ahead prices, one file a year (issues #107, #126; data/prices-pl-<year>.json, made
+// by tools/make-price-data.mjs from the studies' fixtures): about 56 kB, fetched only for the
+// year the market setting asks for. year → 'loading' | 'error' | { price[], start, year, ... }.
+const marketPrices = new Map();
+async function ensurePrices(year, onReady) {
+  if (marketPrices.has(year)) return;
+  marketPrices.set(year, 'loading');
   try {
-    const res = await fetch(`data/prices-pl-${MARKET_YEAR}.json`);
+    const res = await fetch(`data/prices-pl-${year}.json`);
     if (!res.ok) throw new Error(`prices HTTP ${res.status}`);
-    marketPrices = await res.json();
+    marketPrices.set(year, await res.json());
   } catch (err) {
     console.warn('[Solar Site] market prices unavailable:', err);
-    marketPrices = 'error';
+    marketPrices.set(year, 'error');
   }
   onReady();
 }
 // A box around Poland: the Polish prices are used only inside it.
 const inPoland = (lat, lon) => lat >= 49 && lat <= 54.9 && lon >= 14.1 && lon <= 24.2;
-const currentMarket = () => econInput('market').value === `pl-${MARKET_YEAR}`;
+// The year of the prices the market setting asks for, or null at a flat price.
+const currentMarketYear = () => Number(/^pl-(\d{4})$/.exec(econInput('market').value)?.[1]) || null;
 // Switch the array off in the hours below zero (issue #115), with the market on.
 const currentMarketStop = () => econInput('market-stop').value === 'stop';
 // The battery (issue #119): power in kW and duration in hours per kWp of PV, or null when either
@@ -975,9 +975,9 @@ function currentBattery() {
 }
 // One year's dispatch takes a moment, so it is kept per profile and setting.
 const batteryCache = new Map();
-function batteryYear(energy, price, battery, limit, stopBelowZero) {
+function batteryYear(year, energy, price, battery, limit, stopBelowZero) {
   let sum = 0; for (let h = 0; h < energy.length; h += 97) sum += energy[h] * (h + 1);
-  const key = [sum.toFixed(9), energy.length, battery.power, battery.hours, limit, stopBelowZero].join('|');
+  const key = [year, sum.toFixed(9), energy.length, battery.power, battery.hours, limit, stopBelowZero].join('|');
   if (!batteryCache.has(key)) {
     if (batteryCache.size > 20) batteryCache.clear();
     const options = { power: battery.power, energy: battery.power * battery.hours, limit, stopBelowZero };
@@ -990,9 +990,10 @@ function batteryYear(energy, price, battery, limit, stopBelowZero) {
 }
 // What the market setting needs for this site: the prices and the hourly weather of their year.
 function ensureMarket(lat, lon, onReady) {
-  if (!currentMarket() || !inPoland(lat, lon)) return;
-  ensurePrices(onReady);
-  ensureHourly(lat, lon, onReady, MARKET_YEAR);
+  const year = currentMarketYear();
+  if (!year || !inPoland(lat, lon)) return;
+  ensurePrices(year, onReady);
+  ensureHourly(lat, lon, onReady, year);
 }
 
 // Soiling setting (issue #89): 'climate' (the IEA table by Köppen class and tilt) or 'fixed'.
@@ -1294,7 +1295,7 @@ function economicsFor(stats) {
           comparisons: marketComparisons(stats.market, tracker, bifacial, inputs),
           battery: batteryEconomics(stats.market, p50Yield, stats.capacity, inputs),
         }
-        : { status: stats.market.status ?? 'error' })
+        : { status: stats.market.status ?? 'error', year: stats.market.year })
       : null,
     density: stats.density
       ? { ...SolarEconomics.densityEconomics(stats.density.points, inputs, { landPerHa: inputs.landPerHa, sitePerHa: inputs.sitePerHa, areaHa: stats.area / 10000 }),
@@ -1788,31 +1789,33 @@ function computeSiteStats(data) {
   let marketValueOf = null;
   // The same layout's hourly energy on the prices' year, not clipped (issue #113).
   let marketProfile = null;
-  if (currentMarket()) {
-    const entry = hourlyFor(centerLat, centerLon, MARKET_YEAR);
+  const marketYear = currentMarketYear();
+  if (marketYear) {
+    const entry = hourlyFor(centerLat, centerLon, marketYear), prices = marketPrices.get(marketYear);
     if (!inPoland(centerLat, centerLon)) market = { status: 'outside' };
-    else if (marketPrices === 'error' || entry === 'error') market = { status: 'error' };
-    else if (!capacity || yieldSource !== 'satellite' || typeof marketPrices !== 'object' || !marketPrices || typeof entry !== 'object' || !entry) market = { status: 'waiting' };
-    else if (entry.hours.startMs !== Date.parse(marketPrices.start) || entry.hours.ghi.length !== marketPrices.price.length) market = { status: 'error' };
+    else if (prices === 'error' || entry === 'error') market = { status: 'error' };
+    else if (!capacity || yieldSource !== 'satellite' || typeof prices !== 'object' || typeof entry !== 'object' || !entry) market = { status: 'waiting' };
+    else if (entry.hours.startMs !== Date.parse(prices.start) || entry.hours.ghi.length !== prices.price.length) market = { status: 'error' };
     else {
       marketProfile = (tilt, az, options) => SolarModel.hourlyYield(entry.hours, centerLat, centerLon, tilt, az, { ...hourOptions, ...options }).hourly;
       marketValueOf = (tilt, az, options, kWp) => {
         const limit = gridMw != null ? gridMw * 1000 / kWp : Infinity; // kW per kWp
-        return SolarEconomics.marketValue(marketProfile(tilt, az, options).map(e => Math.min(e, limit)), marketPrices.price);
+        return SolarEconomics.marketValue(marketProfile(tilt, az, options).map(e => Math.min(e, limit)), prices.price);
       };
-      market = { year: MARKET_YEAR, clipped: gridMw != null, stop: currentMarketStop(), ...marketValueOf(arrayTilt, avgAz ?? facingAz, {}, capacity.kWp), layouts: {} };
+      market = { clipped: gridMw != null, stop: currentMarketStop(), ...marketValueOf(arrayTilt, avgAz ?? facingAz, {}, capacity.kWp), layouts: {} };
       // A battery behind the capacity card's array (issue #119): the same hourly profile, the grid
       // limit and the rule below zero, with and without it.
       const battery = currentBattery();
       if (battery) {
         const energy = marketProfile(arrayTilt, avgAz ?? facingAz, {});
         const limit = gridMw != null ? gridMw * 1000 / capacity.kWp : Infinity;
-        const r = batteryYear(energy, marketPrices.price, battery, limit, market.stop);
+        const r = batteryYear(marketYear, energy, prices.price, battery, limit, market.stop);
         const kwh = energy.reduce((a, v) => a + v, 0);
         market.battery = { ...battery, energy: battery.power * battery.hours, kwh, revenue: r.revenue, base: r.base, extra: r.revenue - r.base, cycles: r.cycles };
       }
     }
   }
+  if (market) market.year = marketYear;
   let clipping = null;
   if (gridMw != null && hourlyReady) {
     const shareAt = (tilt, kWp) => SolarModel.clippedShare(profile(tilt), kWp / 1000 / gridMw);
@@ -1962,14 +1965,14 @@ function computeSiteStats(data) {
       if (!marketProfile) return null;
       const hourly = marketProfile(tilt, az, options), total = hourly.reduce((a, v) => a + v, 0);
       return connection.steps.map(({ ratio }) => {
-        const m = SolarEconomics.marketValue(hourly.map(e => Math.min(e, 1 / ratio)), marketPrices.price);
+        const m = SolarEconomics.marketValue(hourly.map(e => Math.min(e, 1 / ratio)), marketPrices.get(marketYear).price);
         // Switched off below zero (issue #115): only the hours at or above zero are kept.
         const kept = market.stop ? m.stopped : m;
         return { ratio, share: total > 0 ? 1 - kept.kwh / total : 0, priceFactor: kept.kwh > 0 ? kept.revenue / kept.kwh * 1000 / m.mean : 0 };
       });
     };
     connection.marketSteps = marketStepsOf(arrayTilt, avgAz ?? facingAz, {});
-    connection.marketYear = marketProfile ? MARKET_YEAR : null;
+    connection.marketYear = marketProfile ? marketYear : null;
     connection.marketStop = !!market?.stop;
     const p50 = (x) => (x.variability ? x.variability.p50 : x.yield);
     const trackerOptions = tracker ? { mounting: 'single-axis', trackerGcr: tracker.gcr, trackerLimit: tracker.limit } : null;
@@ -2703,8 +2706,8 @@ function renderEconomics(econ, capacity = null, trackerCapacity = null) {
 // Market value (issue #107): the value factor and what it does to the economics, at a flat price,
 // at the market's value and switched off below zero.
 function marketBlock(m, npvLabel, money, locale) {
-  const head = `<h4 class="econ-subhead">${t('econ.marketHead', { year: MARKET_YEAR })}</h4>`;
-  if (m.status) return head + `<div class="key-note">${t('econ.market_' + m.status, { year: MARKET_YEAR })}</div>`;
+  const head = `<h4 class="econ-subhead">${t('econ.marketHead', { year: m.year })}</h4>`;
+  if (m.status) return head + `<div class="key-note">${t('econ.market_' + m.status, { year: m.year })}</div>`;
   const pct = (s) => (Math.round(s * 1000) / 10).toLocaleString(locale) + '%';
   const eur = (v) => v.toLocaleString(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
   const f2 = (v) => v.toLocaleString(locale, { maximumFractionDigits: 2, minimumFractionDigits: 2 });
@@ -2733,7 +2736,7 @@ function marketBlock(m, npvLabel, money, locale) {
           const be = (v) => t(v >= 0 ? 'econ.breakEvenUpTo' : 'econ.breakEvenNever', { v: money(Math.abs(v)) });
           return `<tr><td>${t('econ.marketCompare_' + c.key)}</td><td>${f2(c.altFactor)} / ${f2(c.baseFactor)}</td><td>${be(c.flat)}</td><td>${be(c.market)}</td></tr>`;
         }).join('') + `</tbody></table>` +
-        `<div class="key-note">${t('econ.marketCompareNote', { year: MARKET_YEAR })}${m.stop ? t('econ.marketStopOn') : ''}</div>`
+        `<div class="key-note">${t('econ.marketCompareNote', { year: m.year })}${m.stop ? t('econ.marketStopOn') : ''}</div>`
       : '') +
     // The battery (issue #119).
     (m.battery
@@ -2748,10 +2751,10 @@ function marketBlock(m, npvLabel, money, locale) {
         ];
         return `<h4 class="econ-subhead">${t('econ.batteryHead', { power: n(b.power, 2), hours: n(b.hours, 1), energy: n(b.energy, 2) })}</h4>` +
           `<table class="data-table"><tbody>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</tbody></table>` +
-          `<div class="key-note">${t('econ.batteryNote', { year: MARKET_YEAR })}${m.stop ? t('econ.marketStopOn') : ''}${m.clipped ? ' ' + t('econ.batteryClipped') : ''}</div>`;
+          `<div class="key-note">${t('econ.batteryNote', { year: m.year })}${m.stop ? t('econ.marketStopOn') : ''}${m.clipped ? ' ' + t('econ.batteryClipped') : ''}</div>`;
       })()
       : '') +
-    `<div class="key-note">${t('econ.marketNote', { year: MARKET_YEAR })}${m.clipped ? ' ' + t('econ.marketClipped') : ''}</div>`;
+    `<div class="key-note">${t('econ.marketNote', { year: m.year })}${m.clipped ? ' ' + t('econ.marketClipped') : ''}</div>`;
 }
 
 // Grid connection size (issue #103): the best connection, the one set, and a few DC/AC steps.

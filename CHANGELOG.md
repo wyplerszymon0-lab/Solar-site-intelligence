@@ -168,6 +168,9 @@ All notable changes to this project are documented here. The format follows
   factor fell from 1.04 to 0.95, 0.87, 0.89, 0.71 and 0.58. Split into a seasonal and an hourly
   part, the sunny hours' value fell from 1.07 to 0.62. A 2-hour battery's break-even ranged from
   105 to 319 EUR per kWh of capacity over 2022–2025 (#124).
+- **Choose the price year, 2020–2025:** the market value, the layouts' comparisons, the
+  connection size and the battery use the chosen year's Polish day-ahead prices on the same
+  year's weather. Only that year's prices are fetched; 2025 stays first and unchanged (#126).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:

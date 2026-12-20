@@ -1,21 +1,20 @@
-// The app's market prices (issue #107): the 2025 Polish day-ahead prices of the study's fixture
-// (test/fixtures/prices-pl.json.gz, recorded by tools/make-price-fixture.mjs) as a plain JSON
-// file the browser fetches only when the market setting is on. Run from the repo root:
-//   node tools/make-price-data.mjs   → data/prices-pl-2025.json
+// The app's market prices (issues #107, #126): the Polish day-ahead prices of the studies'
+// fixtures (tools/price-data.mjs) as one plain JSON file a year. The browser fetches only the
+// year the market setting asks for. Run from the repo root:
+//   node tools/make-price-data.mjs   → data/prices-pl-<year>.json, 2020–2025
 import fs from 'node:fs';
-import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { yearData, YEARS } from './price-data.mjs';
 
-const YEAR = 2025;
-const fixture = JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL('../test/fixtures/prices-pl.json.gz', import.meta.url))));
-const y = fixture.prices.years[YEAR];
-const data = {
-  zone: fixture.prices.zone, unit: fixture.prices.unit, year: YEAR,
-  start: y.start, step: 'hour (UTC); 15-minute prices averaged to the hour',
-  source: fixture.prices.source, license: y.license, retrieved: fixture.retrieved,
-  price: y.price,
-};
-const out = fileURLToPath(new URL(`../data/prices-pl-${YEAR}.json`, import.meta.url));
 fs.mkdirSync(new URL('../data/', import.meta.url), { recursive: true });
-fs.writeFileSync(out, JSON.stringify(data) + '\n');
-console.log(`${out}: ${y.price.length} hours, ${fs.statSync(out).size} bytes`);
+for (const year of YEARS) {
+  const { price, source, license, retrieved } = yearData(year);
+  const data = {
+    zone: 'PL', unit: 'EUR/MWh', year,
+    start: `${year}-01-01T00:00Z`, step: 'hour (UTC); 15-minute prices averaged to the hour',
+    source, license, retrieved, price,
+  };
+  const out = fileURLToPath(new URL(`../data/prices-pl-${year}.json`, import.meta.url));
+  fs.writeFileSync(out, JSON.stringify(data) + '\n');
+  console.log(`${out}: ${price.length} hours, ${fs.statSync(out).size} bytes`);
+}

@@ -624,8 +624,8 @@ The monthly value factor of the south array in 2025 runs from 1.06 in January to
 
 ### Market value in the app (issue #107)
 
-The economics card has an **Energy price** setting: *Flat* (the default) or *Polish day-ahead market 2025*. With the market on, for a site in Poland, the app:
-1. fetches `data/prices-pl-2025.json` (56 kB, the 8,760 hourly prices of the study above, made by `tools/make-price-data.mjs`; CC BY 4.0 from Bundesnetzagentur | SMARD.de) and one year of NASA POWER hourly weather **for 2025**, the prices' year (the grid limit uses the last full year);
+The economics card has an **Energy price** setting: *Flat* (the default) or the *Polish day-ahead market* of one year from 2020 to 2025 (issue #126). With the market on, for a site in Poland, the app:
+1. fetches that year's prices, `data/prices-pl-<year>.json` (about 56 kB of hourly prices from the studies, made by `tools/make-price-data.mjs`; CC BY 4.0 from Bundesnetzagentur | SMARD.de) and one year of NASA POWER hourly weather **for the same year** (the grid limit uses the last full year);
 2. runs the capacity card's fixed array through the hourly model at its tilt and azimuth, with the same losses, skyline and soiling, and clips each hour at the grid limit when one is set;
 3. prices each hour's energy at that hour's price (`SolarEconomics.marketValue`).
 
@@ -633,7 +633,7 @@ The card then shows the value factor, the price earned against the mean, the hou
 
 **How the currency is handled.** The prices are in EUR, but the user's economics can be in any currency. So the user's own energy price is read as the **year's mean market price**, and the array earns it times the value factor. Switched off below zero, it earns it times the stop factor: the stopped revenue over the whole year's energy at the mean price. Only the ratio is taken from the market, which also keeps the user's price level in their hands.
 
-Outside Poland (a box around the country) the setting says the prices do not apply, rather than borrowing them. Limits: one year of prices; one site's weather against a national price; hourly means. A test checks that this code path gives the study's value factor for Warsaw 2025 to 12 decimal places.
+Outside Poland (a box around the country) the setting says the prices do not apply, rather than borrowing them. Limits: one year of prices; one site's weather against a national price; hourly means. Tests check that this code path gives the study's value factor (off below zero) and battery break-even for Warsaw in each of the six years. The numbers below are for 2025.
 
 **The tracker and bifacial comparisons (issue #109).** With the market on, the tracker, the bifacial fixed rows and the bifacial tracker each run on their own hourly profile of 2025, clipped at their own DC/AC. The break-even extra investment is then shown twice: at the flat price, and with each side earning your price times its own value factor (`breakEvenExtraInvestment` takes an `altPrice`). Warsaw 2025, at 0.10 per kWh, 600 per kWp, 6%, 25 years:
 
@@ -680,7 +680,7 @@ Per kWp of PV; value factor = revenue per kWh the array produced, over the year'
 
 The dispatch of the study above now lives in `battery.js`, shared by the app and the study; the study's numbers are unchanged. With the market setting on, three economics inputs price a battery for the loaded site: its power (kW per kWp of PV), its duration (hours at full power) and, optionally, its cost per kWh of capacity.
 
-- **The same array and settings:** the capacity card's array on its hourly profile of 2025. The grid limit caps what is sold each hour, and energy above it can go into the battery instead of being clipped. The *Below zero* setting decides whether the array feeds or switches off in negative hours, with and without the battery. Feeding, the battery can soak up energy that would cost money to sell.
+- **The same array and settings:** the capacity card's array on its hourly profile of the chosen price year. The grid limit caps what is sold each hour, and energy above it can go into the battery instead of being clipped. The *Below zero* setting decides whether the array feeds or switches off in negative hours, with and without the battery. Feeding, the battery can soak up energy that would cost money to sell.
 - **In the user's money,** like the market value: the battery's extra revenue over the year's energy at the mean price is a price factor. Times the user's price and the P50, it gives the extra revenue a year per kWp. The break-even cost per kWh of capacity is that over 15 years at the user's rate. With a cost given, the card also shows the battery's NPV.
 - **Shown:** extra revenue per kWp and for the site, full cycles a year, the value factor without and with the battery, the break-even, and the NPV.
 - One year's dispatch takes about a tenth of a second, so the result is kept per profile and setting rather than recomputed on every redraw.
@@ -708,7 +708,7 @@ Daily spread: the dearest hour of the day less the cheapest, averaged over the y
 - **The fall is a trend, not two unusual years, but not a straight line.** 2023 recovered a little from 2022, and most of the fall came in 2024 and 2025.
 - **The seasonal part hides some of it.** In 2022 the sunny months were the dear ones (1.03), which covered part of the fall in the sunny hours (0.85). In 2021 prices rose towards winter, and that explains part of that year's drop.
 - **A battery does not need negative prices.** In 2022 no hour was below zero, and the break-even was already 284 EUR/kWh, because the daily spread was as wide as in 2025. In 2023 it fell back to 105.
-- **So one year's break-even is a poor forecast.** Over the last four years it ranged from 105 to 319 EUR/kWh, mean 242. The battery card in the app uses 2025, the best of the six years for a battery.
+- **So one year's break-even is a poor forecast.** Over the last four years it ranged from 105 to 319 EUR/kWh, mean 242. 2025 is the best of the six years for a battery, so the app lets you [choose the price year](#market-value-in-the-app-issue-107) and compare.
 - **The tracker overtook fixed south in value per kWh in 2022** and has stayed ahead since. In 2020 and 2021 it was slightly behind.
 
 **Limits:** 2022 was the year of the energy crisis. The table describes these years and does not explain them or forecast the next. Weather and prices both change from year to year; running every year's prices on one weather year would break the link between sun and price, so it was not done. One site, and the limits of the two studies above.
@@ -1135,7 +1135,7 @@ NASA POWER hourly 2020, 1 ha, fixed rows at 36°, tracker at GCR 0.35, bifacial 
 
 #### The connection at market value (issue #113)
 
-With the market setting on as well (issue #107), each layout is also sized at market value. Its hourly profile of 2025 is clipped at each DC/AC step and priced hour by hour at the Polish day-ahead prices. Each step then carries two numbers: the energy it keeps and that energy's value factor (`connectionSizing` steps take a `priceFactor`). As in #107, the user's price is read as the year's mean market price.
+With the market setting on as well (issue #107), each layout is also sized at market value. Its hourly profile of the chosen price year is clipped at each DC/AC step and priced hour by hour at the Polish day-ahead prices. Each step then carries two numbers: the energy it keeps and that energy's value factor (`connectionSizing` steps take a `priceFactor`). As in #107, the user's price is read as the year's mean market price.
 
 Warsaw, NASA POWER hourly 2025, 0.10 per kWh, 600 per kWp, 6%, 25 years; best DC/AC:
 
