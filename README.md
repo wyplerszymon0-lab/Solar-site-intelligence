@@ -1021,7 +1021,7 @@ The tables in the sections above were computed without snow.
 A site feeds the grid through a connection, or inverters, of a fixed AC rating. Packing more DC onto the same parcel raises the DC/AC ratio, and above the limit the power is clipped. The mean day cannot show this, because it has no peaks.
 
 **How.** The setting **Grid connection (MW AC)** in Configuration is blank by default, meaning no limit. When it is filled:
-1. **The data.** The app fetches one year of NASA POWER hourly data at the site. That is the last complete year, about 650 kB, kept in memory only.
+1. **The data.** The app fetches one year of NASA POWER hourly data at the site. That is the last complete year, about 650 kB, kept in memory only. NASA publishes hourly irradiance about three months late: on 28 December 2026 Warsaw's 2026 series ended on 30 September. So the app checks every hour of last year and, if any is missing, takes the year before; the card names the year used. Without this check the missing hours would count as zero output (issue #128). A price year for the market value must be complete itself, or it is reported as unavailable.
 2. **The power.** It runs the hourly model of [#57](#hourly-data-instead-of-the-mean-day-issue-57) (`hourlyYield`) at the array's orientation, with the same system losses, skyline and soiling. Each hour's yield in kWh/kWp is that hour's mean power in kW/kWp.
 3. **The clipped share.** For a DC/AC ratio r = kWp / 1000 / MW, the clipped share is Σ max(0, p − 1/r) / Σ p (`clippedShare`).
 4. **Where it applies.** The share comes off the mean-day energy:

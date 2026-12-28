@@ -692,6 +692,33 @@
       `&latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&start=${year}0101&end=${year}1231&format=JSON&time-standard=UTC`;
   }
 
+  // Hours of one calendar year that the hourly model cannot use (issue #128): without
+  // irradiance or temperature, or not in the series at all. NASA POWER publishes hourly
+  // irradiance about three months late and fills the rest of the year with -999, which
+  // parsePowerHourly reads as null and hourlyYield skips as if the array produced nothing.
+  function missingHours(hours, year) {
+    const start = Date.UTC(year, 0, 1), n = (Date.UTC(year + 1, 0, 1) - start) / 3600000;
+    if (!hours || hours.startMs !== start) return n;
+    let missing = Math.max(0, n - hours.ghi.length);
+    for (let i = 0; i < Math.min(n, hours.ghi.length); i++) {
+      if (hours.ghi[i] == null || hours.diffuse[i] == null || hours.dni[i] == null || hours.temp[i] == null) missing++;
+    }
+    return missing;
+  }
+
+  // The first of the years given whose hourly data are complete, as { hours, year }.
+  // getJson(url) fetches and parses one NASA POWER answer.
+  async function completeHourlyYear(getJson, lat, lon, years) {
+    const gaps = [];
+    for (const year of years) {
+      const hours = parsePowerHourly(await getJson(powerHourlyUrl(lat, lon, year)));
+      const missing = missingHours(hours, year);
+      if (missing === 0) return { hours, year };
+      gaps.push(`${year}: ${missing} hours missing`);
+    }
+    throw new Error(`no complete year of hourly data (${gaps.join(', ')})`);
+  }
+
   // Grid connection limit (issue #91): the share of the energy clipped when an array of DC/AC
   // ratio r (kWp DC per kW AC) feeds a limit of 1/r kW per kWp. power: each hour's yield in
   // kWh/kWp, which is the hour's mean power in kW/kWp (hourlyYield with keepHours). A ratio
@@ -1142,7 +1169,7 @@
     exceedanceWithEstimate, ESTIMATE_UNCERTAINTY, TRACKER_ESTIMATE_UNCERTAINTY, LOSS_UNCERTAINTY, NO_LOSS_UNCERTAINTY, FIRST_SERIES_YEAR, horizonAt, sunPath,
     systemLossFraction, SYSTEM_LOSS_MAX_PCT, climatologyIsFresh, CLIMATOLOGY_MAX_AGE_DAYS, DEFAULTS,
     extraterrestrialDaily, SKY_MODELS, BEAM_PROFILES, MOUNTINGS, trackerDayFactors, trackerAngles, dayMoments,
-    sunPosition, parsePowerHourly, hourlyYield, huldEfficiency, powerHourlyUrl, clippedShare, trackerRotation,
+    sunPosition, parsePowerHourly, missingHours, completeHourlyYear, hourlyYield, huldEfficiency, powerHourlyUrl, clippedShare, trackerRotation,
     rearViewFactors, groundSkyView, rowViews, groundSunlitShare, rearDayIrradiation, trackerRearDayIrradiation, MEAN_DAY,
     frontDayIrradiation, rowShadedFraction,
     powerSnowUrl, parsePowerSnow, snowClimatology, townsendSnowLoss, SNOW_TO_WATER, SNOW_EVENT_CM, SNOW_ALBEDO,
