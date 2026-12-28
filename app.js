@@ -272,7 +272,7 @@ const I18N = {
     'cfg.grid': 'GRID CONNECTION (MW AC, BLANK = NO LIMIT)',
     'cfg.gridNote': 'The AC power the site may feed: the grid connection or the inverters\' rating. Above it the power is clipped. The clipped share comes from one year of NASA POWER hourly data at the array\'s orientation (about 650 kB, fetched only when this is set). Hourly means smooth out short peaks, so it is a lower bound.',
     'grid.off': 'No limit: all the DC power reaches the grid.',
-    'grid.loading': 'Loading NASA POWER hourly data ({year})…',
+    'grid.loading': 'Loading the last complete year of NASA POWER hourly data…',
     'grid.error': 'Hourly data unavailable: no clipping counted.',
     'grid.waiting': 'Clipping applies once satellite irradiance and the capacity card are in.',
     'grid.loss': 'DC/AC {ratio} ({mwp} MWp on {mw} MW AC): {pct}% of the energy clipped (NASA POWER hourly {year}, a lower bound). The capacity card\'s energy, the fixed array\'s economics and every spacing of the density sweep include it.',
@@ -615,7 +615,7 @@ const I18N = {
     'cfg.grid': 'PRZYŁĄCZE DO SIECI (MW AC, PUSTE = BEZ LIMITU)',
     'cfg.gridNote': 'Moc AC, jaką teren może oddać: przyłącze albo moc znamionowa falowników. Powyżej moc jest obcinana. Obcięta część pochodzi z jednego roku godzinowych danych NASA POWER przy orientacji układu (ok. 650 kB, pobierane tylko gdy to pole jest wypełnione). Średnie godzinowe wygładzają krótkie szczyty, więc to dolne oszacowanie.',
     'grid.off': 'Bez limitu: cała moc DC trafia do sieci.',
-    'grid.loading': 'Wczytuję godzinowe dane NASA POWER ({year})…',
+    'grid.loading': 'Wczytuję ostatni pełny rok godzinowych danych NASA POWER…',
     'grid.error': 'Dane godzinowe niedostępne: obcinanie nie jest liczone.',
     'grid.waiting': 'Obcinanie zadziała, gdy wczytają się dane satelitarne i karta mocy.',
     'grid.loss': 'DC/AC {ratio} ({mwp} MWp na {mw} MW AC): obcięte {pct}% energii (godzinowe dane NASA POWER {year}, dolne oszacowanie). Uwzględniają to energia na karcie mocy, ekonomia układu stałego i każdy rozstaw w analizie gęstości.',
@@ -925,17 +925,23 @@ function currentGridMw() {
 // connection cost (issue #103) is set.
 // About 650 kB, so it stays in memory and is not saved in this browser.
 // The market value (issue #107) asks the same way for the year of its prices.
-const HOURLY_YEAR = new Date().getUTCFullYear() - 1;
+// LATEST is the last complete year (issue #128): last year, or the year before while NASA has
+// not yet published all of last year's hours. A price year must be complete itself.
+const LATEST = 'latest';
 const hourlyData = new Map(); // site key and year → 'loading' | 'error' | { hours, year }
-const hourlyFor = (lat, lon, year = HOURLY_YEAR) => hourlyData.get(`${climatologyKey(lat, lon)}|${year}`);
-async function ensureHourly(lat, lon, onReady, year = HOURLY_YEAR) {
+const hourlyFor = (lat, lon, year = LATEST) => hourlyData.get(`${climatologyKey(lat, lon)}|${year}`);
+async function ensureHourly(lat, lon, onReady, year = LATEST) {
   const key = `${climatologyKey(lat, lon)}|${year}`;
   if (hourlyData.has(key)) return;
   hourlyData.set(key, 'loading');
   try {
-    const res = await fetch(SolarModel.powerHourlyUrl(lat, lon, year));
-    if (!res.ok) throw new Error(`NASA POWER HTTP ${res.status}`);
-    hourlyData.set(key, { hours: SolarModel.parsePowerHourly(await res.json()), year });
+    const last = new Date().getUTCFullYear() - 1;
+    const getJson = async (url) => {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`NASA POWER HTTP ${res.status}`);
+      return res.json();
+    };
+    hourlyData.set(key, await SolarModel.completeHourlyYear(getJson, lat, lon, year === LATEST ? [last, last - 1] : [year]));
   } catch (err) {
     console.warn('[Solar Site] hourly data unavailable:', err);
     hourlyData.set(key, 'error');
@@ -2260,7 +2266,7 @@ function renderGridStatus(stats) {
   const c = stats.clipping;
   el.textContent = stats.gridMw == null ? t('grid.off')
     : entry === 'error' ? t('grid.error')
-    : !entry || entry === 'loading' ? t('grid.loading', { year: HOURLY_YEAR })
+    : !entry || entry === 'loading' ? t('grid.loading')
     : !c ? t('grid.waiting')
     : t('grid.loss', {
       ratio: c.ratio.toFixed(2), mwp: (stats.capacity.kWp / 1000).toFixed(2), mw: c.mw.toLocaleString(),

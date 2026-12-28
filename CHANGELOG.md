@@ -276,6 +276,10 @@ All notable changes to this project are documented here. The format follows
   means: they equal NASA's own monthly data averaged over 2001–2020 to 0.0002 kWh/m²/day
   at four sites, while 2001–2025 would differ by up to 0.11. The app's "2001–2020" label
   was right and stays; a test and `tools/check-power-period.mjs` check it (#37).
+- **Hourly data from the last complete year:** NASA publishes hourly irradiance about three
+  months late, so from 1 January the grid limit and the connection size would have run on a
+  year with its last quarter missing, counted as zero output. The app now takes the year
+  before when any hour is missing, and names the year used (#128).
 
 ### Security
 - **Server dependencies:** Firestore client 9.4.1, which drops `cross-spawn`, `glob` and
