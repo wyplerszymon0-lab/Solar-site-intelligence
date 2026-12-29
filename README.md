@@ -1112,8 +1112,32 @@ In brackets: NPV gained against DC/AC 1.00. The best connection clips 0.1–1.7%
 
 **Limits:**
 - **A lower bound on clipping.** The real clipping is higher, as above, so the best DC/AC is a little lower than shown.
-- **One year** of hourly data. The tracker and bifacial layouts are sized below (issue #111).
+- **One year** of hourly data: enough for the choice, not for the clipped share itself ([below](#is-one-year-enough-issue-130)). The tracker and bifacial layouts are sized below (issue #111).
 - **Costs.** The NPV counts the array and the connection. Land and site works do not depend on the connection's size. The inverters stay in the investment per kWp, so smaller inverters' savings are not counted.
+
+#### Is one year enough? (issue #130)
+
+A study (`node tools/clipping-years.mjs`): Warsaw on the six years of NASA POWER hourly weather recorded for the price studies, 2020–2025. Fixed south at 38° and a tracker at GCR 0.35, soiling by climate, 600 per kWp, 0.10 per kWh, 6%, 25 years. Each year's own energy is clipped and sized.
+
+| Fixed 38° | Peak, kW/kWp | Clipped at DC/AC 1.3 | at 1.5 | Best DC/AC at 20,000 / 50,000 / 150,000 per MW |
+|---|---:|---:|---:|---|
+| 2020 | 1.03 | 0.67% | 2.52% | 1.12 / 1.18 / 1.32 |
+| 2021 | 1.04 | 0.42% | 1.87% | 1.18 / 1.23 / 1.37 |
+| 2022 | 1.07 | 0.61% | 2.61% | 1.15 / 1.19 / 1.30 |
+| 2023 | 1.10 | 0.45% | 2.12% | 1.17 / 1.23 / 1.34 |
+| 2024 | 0.93 | 0.37% | 1.95% | 1.18 / 1.23 / 1.36 |
+| 2025 | 1.22 | 0.64% | 2.55% | 1.15 / 1.20 / 1.31 |
+| Six years | | 0.53% | 2.28% | 1.15 / 1.21 / 1.33 |
+
+The tracker's best DC/AC stays within 1.26–1.30, 1.31–1.35 and 1.41–1.44 at the three costs.
+
+**What it shows:**
+- **The clipped share is uncertain.** At DC/AC 1.3 it ranges from 0.37% to 0.67% depending on the year, almost a factor of two. So the share the app shows is one year's, not a forecast: take it as roughly ±30%.
+- **The best connection is not.** The best DC/AC of any single year is within 0.04 of the one chosen on all six years together. A connection chosen on the worst year, judged on the six years, loses at most 0.40 per kWp of NPV, under 0.1% of a 600 per kWp investment.
+- **Why the two differ:** near the optimum the NPV is flat. A larger clipped share makes a larger connection a little better, but the gain from moving the ratio is small next to what the connection costs.
+- So one year is enough to choose the connection, and the app keeps one year (650 kB) rather than six (about 4 MB).
+
+**Limits:** one site, six years, hourly means (a lower bound on clipping), and a flat price: at market value the price year also moves the optimum, not studied here.
 
 #### Each layout's own connection (issue #111)
 

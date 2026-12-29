@@ -171,6 +171,10 @@ All notable changes to this project are documented here. The format follows
 - **Choose the price year, 2020–2025:** the market value, the layouts' comparisons, the
   connection size and the battery use the chosen year's Polish day-ahead prices on the same
   year's weather. Only that year's prices are fetched; 2025 stays first and unchanged (#126).
+- **Study: is one year of hourly data enough for the connection?** (`tools/clipping-years.mjs`)
+  Warsaw 2020–2025: the clipped share at DC/AC 1.3 ranges from 0.37% to 0.67% by year, but
+  the best connection of any year is within 0.04 DC/AC of the six years' and loses at most
+  0.40 per kWp of NPV. One year is enough for the choice (#130).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:
