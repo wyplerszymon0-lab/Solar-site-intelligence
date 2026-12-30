@@ -1137,7 +1137,7 @@ The tracker's best DC/AC stays within 1.26–1.30, 1.31–1.35 and 1.41–1.44 a
 - **Why the two differ:** near the optimum the NPV is flat. A larger clipped share makes a larger connection a little better, but the gain from moving the ratio is small next to what the connection costs.
 - So one year is enough to choose the connection, and the app keeps one year (650 kB) rather than six (about 4 MB).
 
-**Limits:** one site, six years, hourly means (a lower bound on clipping), and a flat price: at market value the price year also moves the optimum, not studied here.
+**Limits:** one site, six years, hourly means (a lower bound on clipping), and a flat price. At market value the price year moves the optimum much more ([below](#which-price-year-to-size-on-issue-132)).
 
 #### Each layout's own connection (issue #111)
 
@@ -1171,7 +1171,7 @@ Warsaw, NASA POWER hourly 2025, 0.10 per kWh, 600 per kWp, 6%, 25 years; best DC
 
 **Why:** the energy a connection clips is the midday peak, and in 2025 those were the cheapest hours of the day. At DC/AC 1.3 the fixed array clips 6.9 kWh per kWp a year. 60% of it falls in hours below zero, and its value factor is −0.01, so it was worth less than nothing. At 1.5 it clips 27 kWh at a value factor of 0.07. A smaller connection loses almost no revenue, so the market favours a much higher DC/AC than a flat price does. The tracker's profile is flatter and clips less, so its optimum moves less.
 
-**Limits:** one year of prices, and the user's price as the year's mean. Many sites sized this way would clip the same hours and lift midday prices.
+**Limits:** one year of prices (all six years are compared [below](#which-price-year-to-size-on-issue-132)), and the user's price as the year's mean. Many sites sized this way would clip the same hours and lift midday prices.
 
 #### Switching off below zero (issue #115)
 
@@ -1188,6 +1188,41 @@ Warsaw 2025, the same inputs as above:
 | 150,000 | 1.72 | **1.66** | 1.56 | 1.53 |
 
 Switched off, the clipped hours below zero no longer cost anything, so a smaller connection saves less and the best DC/AC falls back a little. It stays well above the flat-price optimum (1.20 at 50,000), because the clipped hours at or above zero are still cheap. The value factors rise to 0.61 (fixed), 0.66 (tracker) and 0.61 (bifacial rows at GCR 0.32). The tracker's break-even falls from 121 to 117 per kWp, and bifacial's rises from 69 to 72: switching off takes away part of the fixed array's handicap.
+
+#### Which price year to size on? (issue #132)
+
+A study (`node tools/connection-price-years.mjs`, pinned by `test/connection-price-years.test.js`). The setup is that of [#130](#is-one-year-enough-issue-130): Warsaw, fixed south at 38° and a tracker at GCR 0.35, 600 per kWp, 0.10 per kWh, 6%, 25 years.
+
+- **Each year 2020–2025** pairs its NASA POWER hourly weather with that year's Polish day-ahead prices, as the app does. Each step is priced as in #113 and #115.
+- **"Six years"** sizes on the mean kept energy and the mean value of all six. Each year's prices are scaled to the same mean, so only their shape over the day counts.
+- **The NPV lost:** a connection chosen on one basis is judged on another, against the best connection there. The loss is in NPV per kWp.
+
+Fixed 38°, connection 50,000 per MW AC:
+
+| Sized on | Value factor kept | Best DC/AC | NPV lost on six years | in the worst year | Switched off below zero: best DC/AC | lost on six years | in the worst year |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Flat price | | 1.21 | 0.57 | 5.4 (2025) | 1.21 | 0.48 | 3.1 (2025) |
+| 2020 prices | 1.04 | 1.20 | 0.75 | 5.8 (2025) | 1.20 | 0.66 | 3.4 (2025) |
+| 2021 | 0.95 | 1.25 | 0.07 | 4.1 (2025) | 1.25 | 0.04 | 2.0 (2025) |
+| 2022 | 0.88 | 1.23 | 0.27 | 4.8 (2025) | 1.23 | 0.21 | 2.6 (2025) |
+| 2023 | 0.89 | 1.27 | 0.00 | 3.4 (2025) | 1.27 | 0.00 | 1.5 (2025) |
+| 2024 | 0.71 | 1.37 | 1.48 | 6.0 (2020) | 1.36 | 1.36 | 5.3 (2020) |
+| 2025 | 0.60 | **1.48** | **6.87** | **17.6** (2020) | 1.40 | 2.84 | 8.6 (2020) |
+| Six years | 0.84 | 1.27 | 0 | 3.4 (2025) | 1.27 | 0 | 1.5 (2025) |
+
+**What it shows:**
+- **The price year moves the fixed array's connection about five times as much as the weather year.** The best DC/AC goes from 1.20 (2020) to 1.48 (2025), a span of 0.28. The weather alone spans 1.18–1.23 (#130). At 20,000 per MW it spans 1.13–1.38, and at 150,000 it spans 1.33–1.72.
+- **The cost of a wrong guess is lopsided.**
+  - A connection sized on 2025 (1.48) assumes the noon hours stay cheap. If prices were shaped like 2020's, it would lose 17.6 per kWp, 2.9% of the 600 per kWp investment. On the six years' mean it loses 6.9.
+  - The six-year choice (1.27) loses at most 3.4 in any year (2025), 0.6%.
+  - Making the connection too large for a future that turns out flat costs more than making it too small for one with cheap noon hours.
+- **A flat price is close to the six-year choice.** It gives 1.21 and loses 0.57 on the mean, but 5.4 if every year were like 2025.
+- **Switching off below zero halves the stakes.** Sized on 2025 it chooses 1.40 and loses 2.8 on the six years.
+- **The tracker hardly cares.** Its flatter profile clips little, so its best DC/AC stays within 1.33–1.39 at 50,000 per MW. No choice loses more than 0.15 on the six years or 0.51 in its worst year.
+
+So the price year matters more than the weather year, and only for fixed arrays. The app sizes on the price year chosen in the menu, and 2025 is the most extreme of the six: before fixing a large connection on it, compare it with an earlier year.
+
+**Limits:** one site; six past years are not a forecast of the next 25; each basis repeats one year's shape for the whole lifetime; the user's price is each year's mean.
 
 ### East–west layouts (issue #101)
 

@@ -175,6 +175,11 @@ All notable changes to this project are documented here. The format follows
   Warsaw 2020–2025: the clipped share at DC/AC 1.3 ranges from 0.37% to 0.67% by year, but
   the best connection of any year is within 0.04 DC/AC of the six years' and loses at most
   0.40 per kWp of NPV. One year is enough for the choice (#130).
+- **Study: which price year to size the connection on?** (`tools/connection-price-years.mjs`)
+  Warsaw, fixed 38°, 50,000 per MW: at market value the best DC/AC goes from 1.20 (2020
+  prices) to 1.48 (2025). Sized on 2025, the connection loses 17.6 per kWp of NPV if prices
+  are shaped like 2020's; sized on all six years, at most 3.4. Switching off below zero
+  halves the stakes, and the tracker stays within 1.33–1.39 (#132).
 
 ### Changed
 - The AI backend authenticates to the Claude API with workload identity federation:

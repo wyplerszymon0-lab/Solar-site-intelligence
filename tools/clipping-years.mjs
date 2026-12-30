@@ -15,7 +15,7 @@ const E = require('../economics.js');
 export const RATIOS = [1.1, 1.2, 1.3, 1.4, 1.5];
 export const COSTS = [20_000, 50_000, 150_000];
 export const INPUTS = { capex: 600, price: 0.10, rate: 0.06, lifetime: 25 };
-const STEPS = Array.from({ length: 121 }, (_, i) => Math.round((1 + i * 0.01) * 100) / 100); // DC/AC 1.00–2.20
+export const STEPS = Array.from({ length: 121 }, (_, i) => Math.round((1 + i * 0.01) * 100) / 100); // DC/AC 1.00–2.20
 export const LAYOUTS = {
   fixed: { tilt: 38, az: 180, options: {} },
   tracker: { tilt: 0, az: 180, options: { mounting: 'single-axis', trackerGcr: 0.35 } },
