@@ -4,6 +4,21 @@
 
 **[Live Demo →](https://wyplerszymon0-lab.github.io/Solar-site-intelligence/)**
 
+## In 60 seconds
+
+Upload a geodetic survey of a site, or click **Load Demo Data**. The app maps the points and works out the site's yield and best tilt from NASA POWER satellite data. It then sizes the rows, capacity, grid connection and economics, and writes an AI site report. Everything runs in the browser: no build, no sign-up, no API key.
+
+![The demo survey near Lisbon: points on the map, site statistics, charts and the economics inputs](docs/demo.gif)
+
+- **Validated, not fitted.** The yield is within 2.2% of PVGIS 5.3, the EU reference tool, on average over 11 sites and orientations. No parameter was fitted to it ([validation](#validation-against-pvgis)). The tracker, bifacial and row-shading models are checked against pvlib ([tracker](#single-axis-tracker-issue-49), [bifacial](#bifacial-modules-issue-67)).
+- **Energy at market value.** Six years of Polish day-ahead prices show Warsaw's solar energy falling from 1.04 to 0.58 of the average price between 2020 and 2025 ([every year](#every-year-from-2020-to-2025-issue-124)). The app prices each hour and sizes a battery behind the array.
+- **Decisions, not just numbers.** The grid connection is sized for the best NPV. Sizing it on the wrong price year can cost up to 2.9% of the investment, and the best hedge is worked out too ([which price year](#which-price-year-to-size-on-issue-132)).
+- **Built like production code.** There are 308 automated tests, CI with CodeQL and Dependabot, and changes go through issues and pull requests (65 merged so far). The AI backend runs on Google Cloud Run with no stored secrets ([backend](#ai-backend-google-cloud-run)).
+- **Negative results are kept.** Some hypotheses failed, and the README records them:
+  - the time-stamp explanation for the east–west gap ([#41](#why-east-and-west-arrays-were-the-largest-errors-issue-41)),
+  - hourly data beating the mean day ([#57](#hourly-data-instead-of-the-mean-day-issue-57)),
+  - east–west rows winning on a tight connection ([#101](#eastwest-layouts-issue-101)).
+
 ---
 
 ## Overview
